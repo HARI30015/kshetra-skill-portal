@@ -65,7 +65,14 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  transition: transform 280ms cubic-bezier(0.2,0.78,0.2,1), filter 280ms ease, box-shadow 280ms ease;
 }
+.liquid-button:hover {
+  transform: translateY(-3px) scale(1.025);
+  filter: brightness(1.08);
+  box-shadow: 0 10px 28px rgba(56,189,248,0.16), 0 0 18px var(--button-glow, rgba(125,211,252,0.25));
+}
+.liquid-button:active { transform: translateY(-1px) scale(0.98); }
 button:not([data-no-glass]) {
   position: relative;
   isolation: isolate;
@@ -233,8 +240,12 @@ button:not([data-no-glass]):not(.liquid-btn-premium):not(:disabled):active {
 @media (min-width: 768px) {
   nav.sidebar-collapsed,
   nav.sidebar-expanded { position: relative; }
+  nav.sidebar-collapsed,
+  nav.sidebar-expanded {
+    transition: width 360ms cubic-bezier(0.2,0.78,0.2,1), padding 360ms ease, box-shadow 360ms ease;
+  }
   nav.sidebar-collapsed {
-    width: 4.5rem;
+    width: 5.6rem;
     align-self: flex-start;
   }
   nav.sidebar-expanded {
@@ -245,18 +256,48 @@ button:not([data-no-glass]):not(.liquid-btn-premium):not(:disabled):active {
     justify-content: center;
   }
   nav.sidebar-collapsed .sidebar-label {
-    display: none;
+    max-width: 0;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateX(-0.5rem);
+    pointer-events: none;
+  }
+  nav.sidebar-expanded .sidebar-label {
+    max-width: 12rem;
+    opacity: 1;
+    transform: translateX(0);
+    transition: max-width 320ms ease, opacity 220ms ease, transform 320ms ease;
+  }
+  nav.sidebar-collapsed > a,
+  nav.sidebar-collapsed .sidebar-toggle,
+  nav.sidebar-collapsed .sidebar-link,
+  nav.sidebar-collapsed .sidebar-cta,
+  nav.sidebar-collapsed .sidebar-logout,
+  nav.sidebar-collapsed > div:not(.sidebar-toggle) {
+    transition: transform 260ms cubic-bezier(0.2,0.78,0.2,1), background-color 220ms ease, box-shadow 220ms ease;
   }
   nav.sidebar-collapsed .sidebar-link,
   nav.sidebar-collapsed .sidebar-cta,
   nav.sidebar-collapsed .sidebar-logout {
     justify-content: center;
+    width: 3.5rem;
+    min-height: 3.25rem;
+    margin-left: auto;
+    margin-right: auto;
     padding-left: 0.7rem;
     padding-right: 0.7rem;
   }
   nav.sidebar-collapsed .sidebar-cta,
   nav.sidebar-collapsed .sidebar-logout {
-    min-width: 2.7rem;
+    min-width: 3.5rem;
+  }
+  nav.sidebar-collapsed .sidebar-link:hover,
+  nav.sidebar-collapsed .sidebar-cta:hover,
+  nav.sidebar-collapsed .sidebar-logout:hover {
+    transform: translateY(-4px) scale(1.06);
+  }
+  nav.sidebar-collapsed .sidebar-link[aria-current='page'] {
+    box-shadow: 0 0 26px rgba(255,255,255,0.28);
   }
   nav.sidebar-expanded .sidebar-link,
   nav.sidebar-expanded .sidebar-cta,
