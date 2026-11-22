@@ -192,9 +192,9 @@ export default function Navbar() {
                     type="button"
                     aria-label="Open profile settings"
                     onClick={() => navigate('/dashboard#student-profile')}
-                    className="ml-2 rounded-full focus:outline-none focus:ring-2 focus:ring-white/70"
+                    className="sidebar-avatar ml-2 rounded-full focus:outline-none focus:ring-2 focus:ring-white/70"
                   >
-                    <Avatar name={profile?.full_name} email={profile?.email} avatarPath={profile?.avatar_path} size={34} />
+                    <Avatar name={profile?.full_name} email={profile?.email} avatarPath={profile?.avatar_path} size={sidebarExpanded ? 34 : 56} />
                   </button>
                   <motion.button
                     data-variant="secondary"

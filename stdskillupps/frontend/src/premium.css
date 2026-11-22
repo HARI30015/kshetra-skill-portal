@@ -308,6 +308,38 @@ button:not([data-no-glass]):not(.liquid-btn-premium):not(:disabled):active {
   .sidebar-icon > svg { width: 1.15rem; height: 1.15rem; }
   .sidebar-toggle { position: absolute; right: 0.65rem; top: 0.75rem; }
   nav.sidebar-collapsed .sidebar-toggle { right: 0.35rem; }
+  /* Collapsed rail: one neat column — every tile the same size, same
+     shape, even gaps (owner's call, 2026-11-22). The toggle joins the
+     column in-flow instead of straddling the edge, and the avatar tile
+     matches the rest (its size comes from Navbar.jsx: 56 when collapsed). */
+  nav.sidebar-collapsed { gap: 0.75rem; }
+  nav.sidebar-collapsed > div:not(.sidebar-toggle) {
+    margin-top: 0;
+    gap: 0.75rem;
+    align-items: center;
+  }
+  nav.sidebar-collapsed .sidebar-toggle {
+    position: static;
+  }
+  nav.sidebar-collapsed > a > div,
+  nav.sidebar-collapsed .sidebar-toggle,
+  nav.sidebar-collapsed .sidebar-link,
+  nav.sidebar-collapsed .sidebar-cta,
+  nav.sidebar-collapsed .sidebar-logout,
+  nav.sidebar-collapsed .sidebar-avatar {
+    width: 3.5rem;
+    height: 3.5rem;
+    min-height: 3.5rem;
+    border-radius: 0.75rem;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 0;
+    justify-content: center;
+  }
+  nav.sidebar-collapsed .sidebar-avatar img,
+  nav.sidebar-collapsed .sidebar-avatar span {
+    border-radius: 0.75rem;
+  }
 }
 /* Disabled buttons are greyed out on top of the JSX opacity. */
 .liquid-button:disabled { filter: grayscale(0.5); }
