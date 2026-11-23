@@ -304,6 +304,12 @@ button:not([data-no-glass]):not(.liquid-btn-premium):not(:disabled):active {
   nav.sidebar-expanded .sidebar-logout {
     gap: 0.65rem;
   }
+  /* Expanded state: the Get started CTA is a span, not a button, so it
+     has no button background — and its text-black label was unreadable
+     on the dark sidebar. White text keeps it a plain readable row. */
+  nav.sidebar-expanded .sidebar-cta {
+    color: #fff;
+  }
   .sidebar-icon { display: inline-flex; align-items: center; justify-content: center; }
   .sidebar-icon > svg { width: 1.15rem; height: 1.15rem; }
   .sidebar-toggle { position: absolute; right: 0.65rem; top: 0.75rem; }
