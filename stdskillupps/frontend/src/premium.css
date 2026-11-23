@@ -340,6 +340,19 @@ button:not([data-no-glass]):not(.liquid-btn-premium):not(:disabled):active {
   nav.sidebar-collapsed .sidebar-avatar span {
     border-radius: 0.75rem;
   }
+  /* The nav links are plain anchors, so centring needs a flex context. */
+  nav.sidebar-collapsed .sidebar-link {
+    display: flex;
+    align-items: center;
+  }
+  /* Get started is a span, not a button, so the button-only variant
+     backgrounds never applied to it — it showed as a bare dark icon.
+     Give it the primary tile in collapsed mode, with a white icon. */
+  nav.sidebar-collapsed .sidebar-cta {
+    background: linear-gradient(135deg, rgba(139,92,246,0.15), rgba(59,130,246,0.15));
+    color: #fff;
+    border: 1px solid rgba(226,239,255,0.25);
+  }
 }
 /* Disabled buttons are greyed out on top of the JSX opacity. */
 .liquid-button:disabled { filter: grayscale(0.5); }
