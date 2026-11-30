@@ -205,11 +205,13 @@ export default function Navbar() {
     ];
   }, [isAuthenticated, role]);
 
-  // The rows the orb can rest on: the nav links plus Sign in when signed
-  // out. Get started, the avatar and Logout are actions, not destinations
-  // the orb travels between.
+  // The rows the orb can rest on: the nav links plus Sign in and Get
+  // started when signed out. The avatar and Logout are actions, not
+  // destinations the orb travels between.
   const orbItems = useMemo(
-    () => (isAuthenticated ? links : [...links, { to: '/login', label: 'Sign in' }]),
+    () => (isAuthenticated
+      ? links
+      : [...links, { to: '/login', label: 'Sign in' }, { to: '/signup', label: 'Get started' }]),
     [isAuthenticated, links],
   );
 
@@ -337,6 +339,7 @@ export default function Navbar() {
                   </NavLink>
                   <Link to="/signup" {...prefetchProps('/signup')}>
                     <motion.span
+                      ref={desktopOrb.setItemRef(links.length + 1)}
                       data-variant="primary"
                       whileTap={{ scale: 0.98 }}
                       transition={{ duration: 0.08 }}
@@ -445,6 +448,7 @@ export default function Navbar() {
                     </NavLink>
                     <NavLink
                       to="/signup"
+                      ref={mobileOrb.setItemRef(links.length + 1)}
                       {...prefetchProps('/signup')}
                       onClick={() => setMenuOpen(false)}
                       data-variant="primary"

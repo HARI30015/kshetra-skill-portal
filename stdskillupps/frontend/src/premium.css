@@ -989,7 +989,8 @@ button.password-visibility-toggle {
 
 /* The orb's icon and label sit above the orb (z-index 1, and no isolation
    on the link, so they rise above the orb wrapper in the nav's stacking
-   context). */
+   context). They ignore pointer events, so a grab on the icon still reaches
+   the orb underneath — otherwise the icon would swallow the drag. */
 .liquid-nav-label {
   position: relative;
   z-index: 1;
@@ -1001,25 +1002,37 @@ button.password-visibility-toggle {
   z-index: 1;
 }
 
+.liquid-nav-link > .sidebar-icon,
+.liquid-nav-link > .liquid-nav-label,
+.sidebar-cta > .sidebar-icon,
+.sidebar-cta > .sidebar-label {
+  pointer-events: none;
+}
+
 /* Orb wrapper: one 56px square, absolutely placed at the top of the nav
    list; JS moves it vertically to the active row's centre. It is bigger
    than a row, so it protrudes above and below it like the reel's orb
-   protrudes from its bar. The wrapper itself ignores pointer events; the
-   orb inside takes them, so a grab starts a drag and clicks pass through
-   everywhere else. */
+   protrudes from its bar. In the reel the orb is centred on the active
+   icon, so it sits on the icon here too — the icon draws white on top of
+   it and the label starts clear of its right edge. The wrapper itself
+   ignores pointer events; the orb inside takes them, so a grab starts a
+   drag and clicks pass through everywhere else. */
 .liquid-nav-orb-wrap {
   position: absolute;
   z-index: 0;
   top: 0;
-  right: 0.75rem;
+  left: 1.625rem;
   width: 3.5rem;
   height: 3.5rem;
+  margin-left: -1.75rem;
   pointer-events: none;
   will-change: transform;
 }
 
 .liquid-nav-orb-wrap--mobile {
+  left: auto;
   right: 1rem;
+  margin-left: 0;
 }
 
 .liquid-nav-bulge {
@@ -1086,6 +1099,18 @@ button.password-visibility-toggle {
 }
 
 @media (min-width: 768px) {
+  /* Desktop: the orb is on the icon (left), so the label needs no right
+     padding — that was for the old right-end orb. */
+  .liquid-nav-label {
+    padding-right: 0;
+  }
+
+  /* The label starts clear of the orb's right edge (icon centre 26px +
+     28px orb radius = 54px; icon 20px + 20px gap = 56px). */
+  nav.sidebar-expanded .sidebar-link {
+    gap: 1.25rem;
+  }
+
   /* Collapsed rail: the orb sits dead-centre on the 3.5rem tile, with the
      icon drawn white on top of it — the reel look. The label is hidden
      here, so its right padding must go too, or it shoves the icon to the
