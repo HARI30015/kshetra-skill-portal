@@ -13,17 +13,6 @@ const linkBase =
 // Tailwind emits rounded-lg after rounded-full, so the pill would not be round.
 const linkShape = linkBase.replace('rounded-lg ', '');
 
-// Dark Neon Lens (2026-11-07, adapted from the me20.studio reel, option 2):
-// the ACTIVE tab sits inside a glowing white circular "lens" — a soft white
-// halo + a thin bright rim around the white pill. Monochrome only: the
-// reel's teal neon becomes white, and the glow is STATIC on the active tab
-// (never follows the mouse — the site's no-mouse-animation rule stands).
-// Desktop pill + mobile row share the same lens treatment.
-const lensActive =
-  'rounded-full bg-white font-semibold text-black shadow-[0_0_18px_4px_rgba(255,255,255,0.55),0_0_40px_12px_rgba(255,255,255,0.20)] ring-1 ring-white/80';
-const lensActiveMobile =
-  'rounded-full bg-white font-semibold text-black shadow-[0_0_16px_4px_rgba(255,255,255,0.45)] ring-1 ring-white/70';
-
 // Warm a destination page's chunk on hover / focus / touch, before the tap.
 // Same module paths App.jsx lazy-loads, so the browser reuses the same chunks.
 // Fire-and-forget: never blocks navigation, never shows a loader.
@@ -69,6 +58,23 @@ export default function Navbar() {
       links.push({ to: '/placements', label: 'Placements' });
     }
   }
+
+  // The amber orb uses a shared layoutId so Framer Motion springs it from the
+  // previous route to the next one, matching the supplied liquid-nav reel.
+  const liquidNavContent = (label, isActive, scope, icon = null) => (
+    <>
+      {isActive && (
+        <motion.span
+          layoutId={`liquid-nav-orb-${scope}`}
+          className="liquid-nav-orb"
+          transition={{ type: 'spring', stiffness: 430, damping: 28, mass: 0.72 }}
+          aria-hidden="true"
+        />
+      )}
+      {icon}
+      <span className="sidebar-label liquid-nav-label">{label}</span>
+    </>
+  );
 
   const handleLogout = async () => {
     setLeaving(true);
@@ -145,15 +151,15 @@ export default function Navbar() {
                   {...prefetchProps(l.to)}
                   title={!sidebarExpanded ? l.label : undefined}
                   className={({ isActive }) =>
-                    `sidebar-link ${linkShape} ${
-                      isActive
-                        ? lensActive
-                        : 'rounded-lg text-zinc-300 hover:bg-white/10 hover:text-white'
-                    }`
+                    `sidebar-link ${linkShape} liquid-nav-link ${isActive ? 'liquid-nav-link--active' : ''}`
                   }
                 >
-                  <span className="sidebar-icon h-5 w-5 shrink-0">{NAV_ICONS[l.label]}</span>
-                  <span className="sidebar-label">{l.label}</span>
+                  {({ isActive }) => liquidNavContent(
+                    l.label,
+                    isActive,
+                    'desktop',
+                    <span className="sidebar-icon h-5 w-5 shrink-0">{NAV_ICONS[l.label]}</span>,
+                  )}
                 </NavLink>
               ))}
               {!isAuthenticated ? (
@@ -163,15 +169,15 @@ export default function Navbar() {
                     {...prefetchProps('/login')}
                     title={!sidebarExpanded ? 'Sign in' : undefined}
                     className={({ isActive }) =>
-                      `sidebar-link ${linkShape} ${
-                        isActive
-                          ? lensActive
-                          : 'rounded-lg text-zinc-300 hover:bg-white/10 hover:text-white'
-                      }`
+                      `sidebar-link ${linkShape} liquid-nav-link ${isActive ? 'liquid-nav-link--active' : ''}`
                     }
                   >
-                    <span className="sidebar-icon h-5 w-5 shrink-0">{NAV_ICONS.Dashboard}</span>
-                    <span className="sidebar-label">Sign in</span>
+                    {({ isActive }) => liquidNavContent(
+                      'Sign in',
+                      isActive,
+                      'desktop',
+                      <span className="sidebar-icon h-5 w-5 shrink-0">{NAV_ICONS.Dashboard}</span>,
+                    )}
                   </NavLink>
                   <Link to="/signup" {...prefetchProps('/signup')}>
                     <motion.span
@@ -251,12 +257,10 @@ export default function Navbar() {
                     {...prefetchProps(l.to)}
                     onClick={() => setMenuOpen(false)}
                     className={({ isActive }) =>
-                      `block px-4 py-2.5 text-sm font-medium ${
-                        isActive ? lensActiveMobile : 'rounded-lg text-zinc-300'
-                      }`
+                      `liquid-nav-link liquid-nav-link--mobile ${isActive ? 'liquid-nav-link--active' : ''}`
                     }
                   >
-                    {l.label}
+                    {({ isActive }) => liquidNavContent(l.label, isActive, 'mobile')}
                   </NavLink>
                 ))}
                 {!isAuthenticated ? (
@@ -266,12 +270,10 @@ export default function Navbar() {
                       {...prefetchProps('/login')}
                       onClick={() => setMenuOpen(false)}
                       className={({ isActive }) =>
-                        `block px-4 py-2.5 text-sm font-medium ${
-                        isActive ? lensActiveMobile : 'rounded-lg text-zinc-300'
-                        }`
+                        `liquid-nav-link liquid-nav-link--mobile ${isActive ? 'liquid-nav-link--active' : ''}`
                       }
                     >
-                      Sign in
+                      {({ isActive }) => liquidNavContent('Sign in', isActive, 'mobile')}
                     </NavLink>
                     <NavLink
                       to="/signup"
