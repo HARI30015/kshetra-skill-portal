@@ -935,33 +935,50 @@ button.password-visibility-toggle {
 }
 
 
-/* Ember Nav: liquid-glass active navigation inspired by the supplied reel. */
+/* Ember Nav — the Instagram reel "Ember Nav" by @shardloop, adapted to a
+   vertical sidebar. One glossy amber sphere springs between nav rows (it
+   stretches along the direction of travel while moving and snaps back to a
+   circle at rest), a blurred amber halo travels with it so the bar seems to
+   bulge around the orb, and the orb can be grabbed and dragged to the
+   nearest row. The orb is positioned by JS (a single motion value), not by
+   layoutId, so the spring, the stretch and the drag never fight. */
+
 .liquid-nav-link {
   position: relative;
   display: flex;
   min-height: 2.75rem;
   align-items: center;
   overflow: hidden;
-  isolation: isolate;
   border: 1px solid transparent;
   border-radius: 0.75rem;
   color: rgba(228, 228, 231, 0.82);
-  transition: color 220ms ease, border-color 220ms ease, background-color 220ms ease, box-shadow 260ms ease, transform 260ms cubic-bezier(0.2, 0.78, 0.2, 1);
+  transition: color 220ms ease, border-color 220ms ease, background-color 220ms ease, box-shadow 260ms ease;
 }
+
+/* No lift on hover: the reel's items never move, and a hover transform
+   would turn the link into a stacking context and drop its icon behind
+   the orb. */
 .liquid-nav-link:hover,
 .liquid-nav-link:focus-visible {
   color: #fff;
   border-color: rgba(255, 255, 255, 0.18);
   background: rgba(255, 255, 255, 0.07);
-  transform: translateY(-2px);
   outline: none;
 }
+
 .liquid-nav-link--active {
   color: #fff7e8;
   border-color: rgba(251, 191, 36, 0.34);
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.10), rgba(245, 158, 11, 0.08));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 10px 28px rgba(245, 158, 11, 0.13);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.1),
+    rgba(245, 158, 11, 0.08)
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 10px 28px rgba(245, 158, 11, 0.13);
 }
+
 .liquid-nav-link--mobile {
   width: 100%;
   min-height: 2.9rem;
@@ -969,28 +986,94 @@ button.password-visibility-toggle {
   font-size: 0.875rem;
   font-weight: 600;
 }
-.liquid-nav-orb {
+
+/* The orb's icon and label sit above the orb (z-index 1, and no isolation
+   on the link, so they rise above the orb wrapper in the nav's stacking
+   context). */
+.liquid-nav-label {
+  position: relative;
+  z-index: 1;
+  padding-right: 2.85rem;
+}
+
+.liquid-nav-link > .sidebar-icon {
+  position: relative;
+  z-index: 1;
+}
+
+/* Orb wrapper: one 56px square, absolutely placed at the top of the nav
+   list; JS moves it vertically to the active row's centre. It is bigger
+   than a row, so it protrudes above and below it like the reel's orb
+   protrudes from its bar. The wrapper itself ignores pointer events; the
+   orb inside takes them, so a grab starts a drag and clicks pass through
+   everywhere else. */
+.liquid-nav-orb-wrap {
   position: absolute;
   z-index: 0;
+  top: 0;
+  right: 0.75rem;
+  width: 3.5rem;
+  height: 3.5rem;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.liquid-nav-orb-wrap--mobile {
+  right: 1rem;
+}
+
+.liquid-nav-bulge {
+  position: absolute;
+  left: 50%;
   top: 50%;
-  right: 0.9rem;
-  width: 2.25rem;
-  height: 2.25rem;
-  border: 1px solid rgba(255, 237, 180, 0.82);
+  width: 6.5rem;
+  height: 6.5rem;
   border-radius: 999px;
   pointer-events: none;
-  transform: translateY(-50%);
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(251, 191, 36, 0.5),
+    rgba(245, 158, 11, 0.22) 55%,
+    transparent 72%
+  );
+  filter: blur(14px);
+  opacity: 0.55;
+}
+
+.liquid-nav-orb {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(255, 237, 180, 0.82);
+  border-radius: 999px;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
   background:
-    radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.95) 0 5%, rgba(255, 237, 180, 0.9) 14%, transparent 35%),
-    radial-gradient(circle at 42% 38%, rgba(251, 191, 36, 0.86), rgba(180, 83, 9, 0.72) 62%, rgba(67, 33, 8, 0.42));
+    radial-gradient(
+      circle at 28% 22%,
+      rgba(255, 255, 255, 0.95) 0 5%,
+      rgba(255, 237, 180, 0.9) 14%,
+      transparent 35%
+    ),
+    radial-gradient(
+      circle at 42% 38%,
+      rgba(251, 191, 36, 0.86),
+      rgba(180, 83, 9, 0.72) 62%,
+      rgba(67, 33, 8, 0.42)
+    );
   box-shadow:
     inset 2px 2px 6px rgba(255, 255, 255, 0.58),
     inset -4px -5px 10px rgba(67, 33, 8, 0.38),
     0 0 16px rgba(251, 191, 36, 0.62),
     0 0 34px rgba(245, 158, 11, 0.25);
   filter: saturate(1.15);
-  will-change: transform, width, border-radius;
 }
+
+.liquid-nav-orb:active {
+  cursor: grabbing;
+}
+
 .liquid-nav-orb::after {
   content: '';
   position: absolute;
@@ -1001,31 +1084,32 @@ button.password-visibility-toggle {
   filter: blur(2px);
   transform: rotate(-18deg);
 }
-.liquid-nav-label {
-  position: relative;
-  z-index: 1;
-  padding-right: 2.85rem;
-}
-.liquid-nav-link > .sidebar-icon {
-  position: relative;
-  z-index: 1;
-}
-.liquid-nav-link--mobile .liquid-nav-orb {
-  right: 1rem;
-  width: 2rem;
-  height: 2rem;
-}
+
 @media (min-width: 768px) {
-  nav.sidebar-collapsed .liquid-nav-orb {
-    right: 0.625rem;
+  /* Collapsed rail: the orb sits dead-centre on the 3.5rem tile, with the
+     icon drawn white on top of it — the reel look. The label is hidden
+     here, so its right padding must go too, or it shoves the icon to the
+     tile's left edge and clips it (the bug in the 2026-11-30 screenshot). */
+  nav.sidebar-collapsed .liquid-nav-orb-wrap {
+    right: auto;
+    left: 50%;
+    margin-left: -1.75rem;
+  }
+
+  nav.sidebar-collapsed .liquid-nav-label {
+    padding-right: 0;
+  }
+
+  /* The collapsed rail lifts tiles on hover; the active tile must not
+     lift, or its transform would make it a stacking context and drop its
+     icon behind the orb. */
+  nav.sidebar-collapsed .sidebar-link[aria-current='page']:hover {
+    transform: none;
   }
 }
+
 @media (prefers-reduced-motion: reduce) {
   .liquid-nav-link {
-    transition: none !important;
-    transform: none !important;
-  }
-  .liquid-nav-orb {
     transition: none !important;
   }
 }

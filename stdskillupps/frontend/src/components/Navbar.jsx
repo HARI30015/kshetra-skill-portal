@@ -1,6 +1,14 @@
-import React, { useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import {
+  animate,
+  motion,
+  AnimatePresence,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+  useVelocity,
+} from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import Avatar from './Avatar';
 
@@ -34,6 +42,140 @@ const prefetchProps = (to) => {
   return { onMouseEnter: run, onFocus: run, onTouchStart: run };
 };
 
+// Ember orb — the Instagram reel "Ember Nav" by @shardloop, adapted to a
+// vertical sidebar. One glossy amber sphere springs between nav rows. It
+// stretches along the direction of travel while moving and snaps back to a
+// circle at rest, a blurred amber halo travels with it so the bar seems to
+// bulge around the orb, and the orb can be grabbed and dragged to the
+// nearest row, which navigates there. The orb is positioned by a single
+// motion value (the centre of the active row, measured live), so the spring,
+// the velocity stretch and the drag all drive the same value and never
+// fight each other.
+const EMBER_ORB_SIZE = 56;
+const EMBER_ORB_SPRING = { type: 'spring', stiffness: 480, damping: 23, mass: 0.7 };
+
+function useEmberOrb({ items, activeTo, draggable, enabled = true, onNavigate }) {
+  const containerRef = useRef(null);
+  const itemRefs = useRef([]);
+  const y = useMotionValue(0);
+  const reducedMotion = useReducedMotion();
+  const yVelocity = useVelocity(y);
+  // Reel stretch: ~15-25% wider along the travel axis while moving.
+  const scaleY = useTransform(
+    yVelocity,
+    [-1400, 0, 1400],
+    reducedMotion ? [1, 1, 1] : [1.22, 1, 1.22],
+  );
+  const scaleX = useTransform(
+    yVelocity,
+    [-1400, 0, 1400],
+    reducedMotion ? [1, 1, 1] : [0.86, 1, 0.86],
+  );
+  const animRef = useRef(null);
+  const readyRef = useRef(false);
+  const [visible, setVisible] = useState(false);
+
+  const centresRef = useRef([]);
+  const measure = useCallback(() => {
+    const container = containerRef.current;
+    if (!container) return [];
+    const top = container.getBoundingClientRect().top;
+    const centres = itemRefs.current.map((el) => {
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return r.top - top + r.height / 2;
+    });
+    centresRef.current = centres;
+    return centres;
+  }, []);
+
+  const activeIndex = items.findIndex((it) => it.to === activeTo);
+
+  const goToIndex = useCallback((index, instant = false) => {
+    const centre = centresRef.current[index];
+    if (centre == null) return;
+    const target = centre - EMBER_ORB_SIZE / 2;
+    animRef.current?.stop();
+    if (instant || reducedMotion) y.set(target);
+    else animRef.current = animate(y, target, EMBER_ORB_SPRING);
+  }, [reducedMotion, y]);
+
+  // Keep the orb on the active row whenever the route, the list, or the
+  // panel visibility changes. First placement is instant (no slide from
+  // the top); later moves spring.
+  useEffect(() => {
+    if (!enabled) {
+      readyRef.current = false;
+      setVisible(false);
+      return undefined;
+    }
+    const centres = measure();
+    if (activeIndex < 0 || centres[activeIndex] == null) {
+      setVisible(false);
+      return undefined;
+    }
+    setVisible(true);
+    const instant = !readyRef.current;
+    // Re-measure after paint so the first placement uses final layout.
+    const raf = requestAnimationFrame(() => {
+      measure();
+      goToIndex(activeIndex, instant);
+      readyRef.current = true;
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [activeIndex, enabled, goToIndex, items.length, measure]);
+
+  // Re-measure on resize so the orb stays centred on its row.
+  useEffect(() => {
+    if (!enabled) return undefined;
+    const container = containerRef.current;
+    if (!container || typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(() => {
+      measure();
+      if (activeIndex >= 0) goToIndex(activeIndex, true);
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [activeIndex, enabled, goToIndex, measure]);
+
+  const setItemRef = useCallback((index) => (el) => {
+    itemRefs.current[index] = el;
+  }, []);
+
+  const handleDragStart = useCallback(() => {
+    animRef.current?.stop();
+  }, []);
+
+  const handleDragEnd = useCallback(() => {
+    const centres = centresRef.current;
+    const currentCentre = y.get() + EMBER_ORB_SIZE / 2;
+    let best = -1;
+    let bestDist = Infinity;
+    centres.forEach((c, i) => {
+      if (c == null) return;
+      const d = Math.abs(c - currentCentre);
+      if (d < bestDist) { bestDist = d; best = i; }
+    });
+    if (best < 0) return;
+    goToIndex(best);
+    if (items[best] && items[best].to !== activeTo) onNavigate?.(items[best].to);
+  }, [activeTo, goToIndex, items, onNavigate, y]);
+
+  const dragProps = draggable
+    ? {
+        drag: 'y',
+        dragConstraints: containerRef,
+        dragElastic: 0.1,
+        dragMomentum: false,
+        onDragStart: handleDragStart,
+        onDragEnd: handleDragEnd,
+      }
+    : {};
+
+  return { containerRef, setItemRef, y, scaleX, scaleY, visible, dragProps };
+}
+
+
 const NAV_ICONS = {
   Dashboard: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><rect x="14" y="14" width="6" height="6" rx="1" /></svg>,
   Placements: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 8.5h16v10.25A1.25 1.25 0 0 1 18.75 20H5.25A1.25 1.25 0 0 1 4 18.75V8.5Z" /><path d="M8 8.5V6.75A1.75 1.75 0 0 1 9.75 5h4.5A1.75 1.75 0 0 1 16 6.75V8.5M4 12h16M10 12v1.5h4V12" /></svg>,
@@ -48,33 +190,42 @@ export default function Navbar() {
   const [sidebarExpanded, setSidebarExpanded] = useState(false);
   const [leaving, setLeaving] = useState(false);
 
-  const links = [];
-  if (isAuthenticated) {
+  const location = useLocation();
+  const links = useMemo(() => {
+    if (!isAuthenticated) return [];
     if (role === 'lecturer') {
-      links.push({ to: '/lecturer', label: 'Students' });
-      links.push({ to: '/placements', label: 'Placements' });
-    } else {
-      links.push({ to: '/dashboard', label: 'Dashboard' });
-      links.push({ to: '/placements', label: 'Placements' });
+      return [
+        { to: '/lecturer', label: 'Students' },
+        { to: '/placements', label: 'Placements' },
+      ];
     }
-  }
+    return [
+      { to: '/dashboard', label: 'Dashboard' },
+      { to: '/placements', label: 'Placements' },
+    ];
+  }, [isAuthenticated, role]);
 
-  // The amber orb uses a shared layoutId so Framer Motion springs it from the
-  // previous route to the next one, matching the supplied liquid-nav reel.
-  const liquidNavContent = (label, isActive, scope, icon = null) => (
-    <>
-      {isActive && (
-        <motion.span
-          layoutId={`liquid-nav-orb-${scope}`}
-          className="liquid-nav-orb"
-          transition={{ type: 'spring', stiffness: 430, damping: 28, mass: 0.72 }}
-          aria-hidden="true"
-        />
-      )}
-      {icon}
-      <span className="sidebar-label liquid-nav-label">{label}</span>
-    </>
+  // The rows the orb can rest on: the nav links plus Sign in when signed
+  // out. Get started, the avatar and Logout are actions, not destinations
+  // the orb travels between.
+  const orbItems = useMemo(
+    () => (isAuthenticated ? links : [...links, { to: '/login', label: 'Sign in' }]),
+    [isAuthenticated, links],
   );
+
+  const desktopOrb = useEmberOrb({
+    items: orbItems,
+    activeTo: location.pathname,
+    draggable: true,
+    onNavigate: (to) => navigate(to),
+  });
+  const mobileOrb = useEmberOrb({
+    items: orbItems,
+    activeTo: location.pathname,
+    draggable: false,
+    enabled: menuOpen,
+    onNavigate: (to) => { setMenuOpen(false); navigate(to); },
+  });
 
   const handleLogout = async () => {
     setLeaving(true);
@@ -143,10 +294,22 @@ export default function Navbar() {
               </svg>
             </button>
 
-            <div className="hidden items-center gap-1 md:mt-10 md:flex md:flex-col md:items-stretch md:gap-2">
-              {links.map((l) => (
+            <div ref={desktopOrb.containerRef} className="relative hidden items-center gap-1 md:mt-10 md:flex md:flex-col md:items-stretch md:gap-2">
+              {desktopOrb.visible && (
+                <motion.span
+                  className="liquid-nav-orb-wrap"
+                  style={{ y: desktopOrb.y, scaleX: desktopOrb.scaleX, scaleY: desktopOrb.scaleY }}
+                  {...desktopOrb.dragProps}
+                  aria-hidden="true"
+                >
+                  <span className="liquid-nav-bulge" />
+                  <span className="liquid-nav-orb" />
+                </motion.span>
+              )}
+              {links.map((l, i) => (
                 <NavLink
                   key={l.to}
+                  ref={desktopOrb.setItemRef(i)}
                   to={l.to}
                   {...prefetchProps(l.to)}
                   title={!sidebarExpanded ? l.label : undefined}
@@ -154,30 +317,23 @@ export default function Navbar() {
                     `sidebar-link ${linkShape} liquid-nav-link ${isActive ? 'liquid-nav-link--active' : ''}`
                   }
                 >
-                  {({ isActive }) => liquidNavContent(
-                    l.label,
-                    isActive,
-                    'desktop',
-                    <span className="sidebar-icon h-5 w-5 shrink-0">{NAV_ICONS[l.label]}</span>,
-                  )}
+                  <span className="sidebar-icon h-5 w-5 shrink-0">{NAV_ICONS[l.label]}</span>
+                  <span className="sidebar-label liquid-nav-label">{l.label}</span>
                 </NavLink>
               ))}
               {!isAuthenticated ? (
                 <>
                   <NavLink
                     to="/login"
+                    ref={desktopOrb.setItemRef(links.length)}
                     {...prefetchProps('/login')}
                     title={!sidebarExpanded ? 'Sign in' : undefined}
                     className={({ isActive }) =>
                       `sidebar-link ${linkShape} liquid-nav-link ${isActive ? 'liquid-nav-link--active' : ''}`
                     }
                   >
-                    {({ isActive }) => liquidNavContent(
-                      'Sign in',
-                      isActive,
-                      'desktop',
-                      <span className="sidebar-icon h-5 w-5 shrink-0">{NAV_ICONS.Dashboard}</span>,
-                    )}
+                    <span className="sidebar-icon h-5 w-5 shrink-0">{NAV_ICONS.Dashboard}</span>
+                    <span className="sidebar-label liquid-nav-label">Sign in</span>
                   </NavLink>
                   <Link to="/signup" {...prefetchProps('/signup')}>
                     <motion.span
@@ -245,14 +401,25 @@ export default function Navbar() {
           <AnimatePresence>
             {menuOpen && (
               <motion.div
+                ref={mobileOrb.containerRef}
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                className="glass mt-2 overflow-hidden p-2 md:hidden"
+                className="glass relative mt-2 overflow-hidden p-2 md:hidden"
               >
-                {links.map((l) => (
+                {mobileOrb.visible && (
+                  <motion.span
+                    className="liquid-nav-orb-wrap liquid-nav-orb-wrap--mobile"
+                    style={{ y: mobileOrb.y, scaleX: mobileOrb.scaleX, scaleY: mobileOrb.scaleY }}
+                    aria-hidden="true"
+                  >
+                    <span className="liquid-nav-orb" />
+                  </motion.span>
+                )}
+                {links.map((l, i) => (
                   <NavLink
                     key={l.to}
+                    ref={mobileOrb.setItemRef(i)}
                     to={l.to}
                     {...prefetchProps(l.to)}
                     onClick={() => setMenuOpen(false)}
@@ -260,20 +427,21 @@ export default function Navbar() {
                       `liquid-nav-link liquid-nav-link--mobile ${isActive ? 'liquid-nav-link--active' : ''}`
                     }
                   >
-                    {({ isActive }) => liquidNavContent(l.label, isActive, 'mobile')}
+                    <span className="sidebar-label liquid-nav-label">{l.label}</span>
                   </NavLink>
                 ))}
                 {!isAuthenticated ? (
                   <>
                     <NavLink
                       to="/login"
+                      ref={mobileOrb.setItemRef(links.length)}
                       {...prefetchProps('/login')}
                       onClick={() => setMenuOpen(false)}
                       className={({ isActive }) =>
                         `liquid-nav-link liquid-nav-link--mobile ${isActive ? 'liquid-nav-link--active' : ''}`
                       }
                     >
-                      {({ isActive }) => liquidNavContent('Sign in', isActive, 'mobile')}
+                      <span className="sidebar-label liquid-nav-label">Sign in</span>
                     </NavLink>
                     <NavLink
                       to="/signup"
