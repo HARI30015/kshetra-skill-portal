@@ -48,9 +48,11 @@ const prefetchProps = (to) => {
 // circle at rest, a blurred amber halo travels with it so the bar seems to
 // bulge around the orb, and the orb can be grabbed and dragged to the
 // nearest row, which navigates there. The orb is positioned by a single
-// motion value (the centre of the active row, measured live), so the spring,
-// the velocity stretch and the drag all drive the same value and never
-// fight each other.
+// motion value (the centre of the active row, measured live), so the spring
+// and the velocity stretch drive the same value. The drag is manual pointer
+// handling, not Framer's drag gesture: two live checks showed Framer's drag
+// never moved the orb at all, so the orb now follows the pointer 1:1 on
+// pointermove and snaps to the nearest row on release.
 const EMBER_ORB_SIZE = 56;
 const EMBER_ORB_SPRING = { type: 'spring', stiffness: 480, damping: 23, mass: 0.7 };
 
@@ -125,12 +127,14 @@ function useEmberOrb({ items, activeTo, draggable, enabled = true, onNavigate })
     return () => cancelAnimationFrame(raf);
   }, [activeIndex, enabled, goToIndex, items.length, measure]);
 
-  // Re-measure on resize so the orb stays centred on its row.
+  // Re-measure on resize so the orb stays centred on its row. Never
+  // reposition while the user is dragging the orb.
   useEffect(() => {
     if (!enabled) return undefined;
     const container = containerRef.current;
     if (!container || typeof ResizeObserver === 'undefined') return undefined;
     const observer = new ResizeObserver(() => {
+      if (draggingRef.current) return;
       measure();
       if (activeIndex >= 0) goToIndex(activeIndex, true);
     });
@@ -142,11 +146,20 @@ function useEmberOrb({ items, activeTo, draggable, enabled = true, onNavigate })
     itemRefs.current[index] = el;
   }, []);
 
-  const handleDragStart = useCallback(() => {
-    animRef.current?.stop();
+  // Manual drag: the orb follows the pointer 1:1 while held, then snaps to
+  // the nearest row and navigates there on release.
+  const dragStateRef = useRef(null);
+  const draggingRef = useRef(false);
+
+  const clampY = useCallback((value) => {
+    const centres = centresRef.current.filter((c) => c != null);
+    if (centres.length === 0) return value;
+    const min = Math.min(...centres) - EMBER_ORB_SIZE / 2;
+    const max = Math.max(...centres) - EMBER_ORB_SIZE / 2;
+    return Math.max(min, Math.min(max, value));
   }, []);
 
-  const handleDragEnd = useCallback(() => {
+  const snapToNearest = useCallback(() => {
     const centres = centresRef.current;
     const currentCentre = y.get() + EMBER_ORB_SIZE / 2;
     let best = -1;
@@ -161,18 +174,40 @@ function useEmberOrb({ items, activeTo, draggable, enabled = true, onNavigate })
     if (items[best] && items[best].to !== activeTo) onNavigate?.(items[best].to);
   }, [activeTo, goToIndex, items, onNavigate, y]);
 
-  const dragProps = draggable
+  const handleOrbPointerDown = useCallback((e) => {
+    if (!draggable) return;
+    e.preventDefault();
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch {
+      /* pointer capture is best-effort */
+    }
+    animRef.current?.stop();
+    draggingRef.current = true;
+    dragStateRef.current = { startClientY: e.clientY, startY: y.get() };
+  }, [draggable, y]);
+
+  const handleOrbPointerMove = useCallback((e) => {
+    const drag = dragStateRef.current;
+    if (!drag) return;
+    y.set(clampY(drag.startY + (e.clientY - drag.startClientY)));
+  }, [clampY, y]);
+
+  const endOrbDrag = useCallback(() => {
+    if (!dragStateRef.current) return;
+    dragStateRef.current = null;
+    draggingRef.current = false;
+    snapToNearest();
+  }, [snapToNearest]);
+
+  const orbProps = draggable
     ? {
-        drag: 'y',
-        dragConstraints: containerRef,
-        dragElastic: 0.1,
-        dragMomentum: false,
-        onDragStart: handleDragStart,
-        onDragEnd: handleDragEnd,
+        onPointerDown: handleOrbPointerDown,
+        onPointerMove: handleOrbPointerMove,
+        onPointerUp: endOrbDrag,
+        onPointerCancel: endOrbDrag,
       }
     : {};
 
-  return { containerRef, setItemRef, y, scaleX, scaleY, visible, dragProps };
+  return { containerRef, setItemRef, y, scaleX, scaleY, visible, orbProps };
 }
 
 
@@ -301,11 +336,10 @@ export default function Navbar() {
                 <motion.span
                   className="liquid-nav-orb-wrap"
                   style={{ y: desktopOrb.y, scaleX: desktopOrb.scaleX, scaleY: desktopOrb.scaleY }}
-                  {...desktopOrb.dragProps}
                   aria-hidden="true"
                 >
                   <span className="liquid-nav-bulge" />
-                  <span className="liquid-nav-orb" />
+                  <span className="liquid-nav-orb" {...desktopOrb.orbProps} />
                 </motion.span>
               )}
               {links.map((l, i) => (
@@ -416,7 +450,7 @@ export default function Navbar() {
                     style={{ y: mobileOrb.y, scaleX: mobileOrb.scaleX, scaleY: mobileOrb.scaleY }}
                     aria-hidden="true"
                   >
-                    <span className="liquid-nav-orb" />
+                    <span className="liquid-nav-orb" {...mobileOrb.orbProps} />
                   </motion.span>
                 )}
                 {links.map((l, i) => (
