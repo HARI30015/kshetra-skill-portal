@@ -336,7 +336,7 @@ button:not([data-no-glass]):not(.liquid-btn-premium):not(:disabled):active {
     width: 3.5rem;
     height: 3.5rem;
     min-height: 3.5rem;
-    border-radius: 0.75rem;
+    border-radius: 1.75rem;
     margin-left: auto;
     margin-right: auto;
     padding: 0;
@@ -344,7 +344,7 @@ button:not([data-no-glass]):not(.liquid-btn-premium):not(:disabled):active {
   }
   nav.sidebar-collapsed .sidebar-avatar img,
   nav.sidebar-collapsed .sidebar-avatar span {
-    border-radius: 0.75rem;
+    border-radius: 1.75rem;
   }
   /* The nav links are plain anchors, so centring needs a flex context. */
   nav.sidebar-collapsed .sidebar-link {
@@ -950,7 +950,7 @@ button.password-visibility-toggle {
   align-items: center;
   overflow: hidden;
   border: 1px solid transparent;
-  border-radius: 0.75rem;
+  border-radius: 999px;
   color: rgba(228, 228, 231, 0.82);
   transition: color 220ms ease, border-color 220ms ease, background-color 220ms ease, box-shadow 260ms ease;
 }
@@ -969,23 +969,26 @@ button.password-visibility-toggle {
   color: #fff7e8;
 }
 
-/* The sidebar panel itself: transparent glass, not a dark box. A faint
-   white tint + blur lets the starfield behind show through; no heavy
-   border, no shadow. The rows inside carry no background boxes at all —
-   the amber orb is the only highlight. */
+/* The sidebar panel itself: transparent glass, not a dark box. Barely
+   there at all — a faint white tint + light blur so the stars and glow
+   behind show through, no border, no shadow, and very round corners.
+   The rows inside carry no background boxes at all — the amber orb is
+   the only highlight. */
 nav.sidebar-glass,
 .sidebar-glass {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
-  -webkit-backdrop-filter: blur(20px) saturate(1.3);
-  backdrop-filter: blur(20px) saturate(1.3);
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01));
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  backdrop-filter: blur(12px) saturate(1.3);
+  border: none;
+  border-radius: 2rem;
   box-shadow: none;
 }
 
-/* The collapse toggle is a bare chevron, not a boxed button. */
+/* The collapse toggle is a bare round chevron, not a boxed button. */
 .sidebar-toggle {
   background: transparent;
   border: none;
+  border-radius: 999px;
   box-shadow: none;
 }
 
