@@ -295,7 +295,7 @@ export default function Navbar() {
         className="fixed inset-x-0 top-0 z-40 md:inset-y-0 md:left-0 md:right-auto md:w-64"
       >
         <div className="mx-auto h-full max-w-7xl px-4 pt-4 md:p-4">
-          <nav className={`glass flex items-center justify-between px-4 py-3 sm:px-6 md:h-full md:flex-col md:items-stretch md:justify-start md:px-2 md:py-4 ${sidebarExpanded ? 'sidebar-expanded' : 'sidebar-collapsed'}`}>
+          <nav className={`glass sidebar-glass flex items-center justify-between px-4 py-3 sm:px-6 md:h-full md:flex-col md:items-stretch md:justify-start md:px-2 md:py-4 ${sidebarExpanded ? 'sidebar-expanded' : 'sidebar-collapsed'}`}>
             <Link to="/" className="flex items-center gap-2">
               {/* Logo: a thin white rocket on a curved orbit with two tiny stars,
                   on a black tile. Inline SVG, white only. */}
@@ -448,7 +448,7 @@ export default function Navbar() {
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                className="glass relative mt-2 overflow-hidden p-2 md:hidden"
+                className="glass sidebar-glass relative mt-2 overflow-hidden p-2 md:hidden"
               >
                 {links.map((l, i) => (
                   <NavLink
