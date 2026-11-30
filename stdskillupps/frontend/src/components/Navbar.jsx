@@ -332,16 +332,6 @@ export default function Navbar() {
             </button>
 
             <div ref={desktopOrb.containerRef} className="relative hidden items-center gap-1 md:mt-10 md:flex md:flex-col md:items-stretch md:gap-2">
-              {desktopOrb.visible && (
-                <motion.span
-                  className="liquid-nav-orb-wrap"
-                  style={{ y: desktopOrb.y, scaleX: desktopOrb.scaleX, scaleY: desktopOrb.scaleY }}
-                  aria-hidden="true"
-                >
-                  <span className="liquid-nav-bulge" />
-                  <span className="liquid-nav-orb" {...desktopOrb.orbProps} />
-                </motion.span>
-              )}
               {links.map((l, i) => (
                 <NavLink
                   key={l.to}
@@ -408,6 +398,22 @@ export default function Navbar() {
                   </motion.button>
                 </>
               )}
+              {/* The orb renders LAST on purpose: it shares the rows' paint
+                  layer, so tree order decides what is on top. Rendered first
+                  it sat underneath the rows and the row swallowed every
+                  pointer event, so the drag never started. Rendered last it
+                  sits above the row backgrounds (still below the icons,
+                  which are z-index 1) and the grab reaches it. */}
+              {desktopOrb.visible && (
+                <motion.span
+                  className="liquid-nav-orb-wrap"
+                  style={{ y: desktopOrb.y, scaleX: desktopOrb.scaleX, scaleY: desktopOrb.scaleY }}
+                  aria-hidden="true"
+                >
+                  <span className="liquid-nav-bulge" />
+                  <span className="liquid-nav-orb" {...desktopOrb.orbProps} />
+                </motion.span>
+              )}
             </div>
 
             {/* Mobile: avatar + menu toggle */}
@@ -444,15 +450,6 @@ export default function Navbar() {
                 exit={{ opacity: 0, height: 0 }}
                 className="glass relative mt-2 overflow-hidden p-2 md:hidden"
               >
-                {mobileOrb.visible && (
-                  <motion.span
-                    className="liquid-nav-orb-wrap liquid-nav-orb-wrap--mobile"
-                    style={{ y: mobileOrb.y, scaleX: mobileOrb.scaleX, scaleY: mobileOrb.scaleY }}
-                    aria-hidden="true"
-                  >
-                    <span className="liquid-nav-orb" {...mobileOrb.orbProps} />
-                  </motion.span>
-                )}
                 {links.map((l, i) => (
                   <NavLink
                     key={l.to}
@@ -502,6 +499,17 @@ export default function Navbar() {
                   >
                     Logout
                   </button>
+                )}
+                {/* Orb renders last, same reason as desktop: it must sit
+                    above the rows to be seen and grabbed, not under them. */}
+                {mobileOrb.visible && (
+                  <motion.span
+                    className="liquid-nav-orb-wrap liquid-nav-orb-wrap--mobile"
+                    style={{ y: mobileOrb.y, scaleX: mobileOrb.scaleX, scaleY: mobileOrb.scaleY }}
+                    aria-hidden="true"
+                  >
+                    <span className="liquid-nav-orb" {...mobileOrb.orbProps} />
+                  </motion.span>
                 )}
               </motion.div>
             )}
