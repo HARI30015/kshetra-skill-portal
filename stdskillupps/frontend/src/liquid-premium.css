@@ -5,8 +5,7 @@
 
 /* ---------- Base Button ---------- */
 .liquid-btn-premium,
-button:not([data-no-liquid]),
-.btn {
+button:not([data-no-liquid]) {
   position: relative;
   isolation: isolate;
   cursor: pointer;
@@ -175,8 +174,6 @@ button:not([data-no-liquid]),
 .liquid-secondary { --liquid-accent: 56, 189, 248; }
 .liquid-ghost { --liquid-accent: 228, 228, 231; }
 .liquid-danger { --liquid-accent: 244, 63, 94; }
-.liquid-success { --liquid-accent: 16, 185, 129; }
-.liquid-gold { --liquid-accent: 251, 191, 36; }
 
 .liquid-btn-premium:hover {
   border-color: rgba(var(--liquid-accent, 255, 255, 255), 0.5);

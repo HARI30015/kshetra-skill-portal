@@ -57,10 +57,6 @@
 
 /* Plain keyframes used by custom classes below (Tailwind only emits
    keyframes when its own animation utilities are used). */
-@keyframes std-shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
 @keyframes std-gradient {
   0%, 100% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }

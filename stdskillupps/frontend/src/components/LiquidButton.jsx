@@ -28,7 +28,6 @@ export default function LiquidButton({
   const sizes = {
     sm: 'px-5 py-2.5 text-sm',
     md: 'px-7 py-3.5 text-base',
-    lg: 'px-9 py-4 text-lg',
   };
 
   const variantStyles = {
@@ -36,8 +35,6 @@ export default function LiquidButton({
     secondary: 'liquid-secondary',
     ghost: 'liquid-ghost',
     danger: 'liquid-danger',
-    success: 'liquid-success',
-    gold: 'liquid-gold',
   };
 
   // Track mouse position for liquid distortion. Written straight to the

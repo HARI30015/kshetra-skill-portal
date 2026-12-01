@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 export default function DashboardTabs({ items, label = 'Dashboard sections' }) {
   const ids = items.map((item) => item.id);

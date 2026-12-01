@@ -75,5 +75,3 @@ export const getHealth = () => api.get('/health').then((r) => r.data);
 export const getTodayPlan = () => api.get('/recommendations/me/today').then((r) => r.data);
 export const completeTask = (taskId) =>
   api.post(`/recommendations/me/today/${taskId}/complete`).then((r) => r.data);
-export const updateAimCompany = (profileId, company) =>
-  updateProfile(profileId, { aim_company: company });

@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { useReducedMotion } from 'framer-motion';
 
 // Aurora gradient bubbles for the student + lecturer dashboards: the same

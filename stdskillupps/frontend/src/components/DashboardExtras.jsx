@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 /* All visuals here are display-only, monochrome, and computed from real
    data passed in by Dashboard.jsx. Nothing is invented: when data is
