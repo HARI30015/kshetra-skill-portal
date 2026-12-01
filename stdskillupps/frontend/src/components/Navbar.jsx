@@ -53,7 +53,7 @@ const prefetchProps = (to) => {
 // handling, not Framer's drag gesture: two live checks showed Framer's drag
 // never moved the orb at all, so the orb now follows the pointer 1:1 on
 // pointermove and snaps to the nearest row on release.
-const EMBER_ORB_SIZE = 56;
+const EMBER_ORB_SIZE = 20; // Same size as the row icons (owner's call, 2026-12-01).
 const EMBER_ORB_SPRING = { type: 'spring', stiffness: 480, damping: 23, mass: 0.7 };
 
 function useEmberOrb({ items, activeTo, draggable, enabled = true, onNavigate }) {
@@ -321,7 +321,8 @@ export default function Navbar() {
             <button
               type="button"
               data-no-glass
-              className="sidebar-toggle hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl text-zinc-300 transition hover:text-white md:inline-flex"
+              data-no-liquid
+              className="sidebar-toggle hidden h-9 w-9 shrink-0 items-center justify-center text-zinc-300 transition hover:text-white md:inline-flex"
               onClick={() => setSidebarExpanded((open) => !open)}
               aria-label={sidebarExpanded ? 'Collapse sidebar' : 'Expand sidebar'}
               aria-expanded={sidebarExpanded}
@@ -368,7 +369,7 @@ export default function Navbar() {
                       whileTap={{ scale: 0.98 }}
                       transition={{ duration: 0.08 }}
                       title={!sidebarExpanded ? 'Get started' : undefined}
-                      className="liquid-button sidebar-cta ml-1 inline-flex items-center rounded-lg px-4 py-2 text-sm font-semibold text-black"
+                      className="liquid-button sidebar-cta inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm font-semibold text-black"
                     >
                       <span className="sidebar-icon h-5 w-5 shrink-0">{NAV_ICONS.Placements}</span>
                       <span className="sidebar-label">Get started</span>
@@ -381,17 +382,19 @@ export default function Navbar() {
                     type="button"
                     aria-label="Open profile settings"
                     onClick={() => navigate('/dashboard#student-profile')}
-                    className="sidebar-avatar ml-2 rounded-full focus:outline-none focus:ring-2 focus:ring-white/70"
+                    className="sidebar-avatar h-11 w-11 shrink-0 self-center rounded-full p-0 focus:outline-none focus:ring-2 focus:ring-white/70"
                   >
-                    <Avatar name={profile?.full_name} email={profile?.email} avatarPath={profile?.avatar_path} size={sidebarExpanded ? 34 : 56} />
+                    <Avatar name={profile?.full_name} email={profile?.email} avatarPath={profile?.avatar_path} size={sidebarExpanded ? 44 : 56} />
                   </button>
                   <motion.button
                     data-variant="secondary"
+                    data-no-glass
+                    data-no-liquid
                     whileTap={{ scale: 0.98 }}
                     transition={{ duration: 0.08 }}
                     onClick={() => setConfirmOpen(true)}
                     title={!sidebarExpanded ? 'Logout' : undefined}
-                    className="liquid-button sidebar-logout ml-1 inline-flex items-center rounded-lg px-4 py-2 text-sm font-semibold text-zinc-200 transition"
+                    className="liquid-button sidebar-logout inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm font-semibold text-zinc-200 transition"
                   >
                     <span className="sidebar-icon h-5 w-5 shrink-0">{NAV_ICONS.Students}</span>
                     <span className="sidebar-label">Logout</span>
