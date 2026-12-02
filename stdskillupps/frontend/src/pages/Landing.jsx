@@ -61,24 +61,28 @@ export default function Landing() {
               <RocketMark />
             </motion.div>
 
-            <motion.p variants={fadeUp} className="mb-5 text-xs font-semibold tracking-[0.3em] text-[#7CFFC4] sm:text-sm">
-              [ LIVING INTERFACE ]
-            </motion.p>
+            {/* Ivory bloom panel over the starfield — the rocket stays on
+                the dark starfield above it; only the hero text + Get
+                Started live inside the light panel. */}
+            <div className="landing-hero-card mx-auto mt-2 w-full max-w-3xl">
+              <motion.p variants={fadeUp} className="bloom-kicker mb-5">
+                [ LIVING INTERFACE ]
+              </motion.p>
 
-            <motion.h1 variants={fadeUp} className="landing-display text-5xl leading-[1.1] tracking-tight sm:text-7xl">
-              Build a{' '}
-              <span className="bg-gradient-to-r from-[#d9c8ea] via-[#fde7d8] to-[#e5f0f8] bg-clip-text text-transparent">
-                brighter
-              </span>{' '}
-              placement<br className="hidden sm:block" /> path.
-            </motion.h1>
+              <motion.h1 variants={fadeUp} className="bloom-display text-5xl leading-[1.1] tracking-tight sm:text-7xl">
+                Build a{' '}
+                <span className="bg-gradient-to-r from-[#15213b] via-[#5e4a7d] to-[#8c668a] bg-clip-text text-transparent">
+                  brighter
+                </span>{' '}
+                placement<br className="hidden sm:block" /> path.
+              </motion.h1>
 
-            <motion.p variants={fadeUp} className="mt-6 w-full px-4 text-base text-zinc-300 sm:text-lg">
-              Master DSA, track progress, and land your dream placement with guided prep, real-time analytics, and 2000+ company questions.
-            </motion.p>
-            <motion.p variants={fadeUp} className="mt-3 w-full px-4 text-sm leading-relaxed text-zinc-400 sm:text-base">
-              stdskillupps keeps your coding progress, year-wise preparation plan, and real placement drives together in one place.
-            </motion.p>
+              <motion.p variants={fadeUp} className="mt-6 w-full px-4 text-base text-[var(--bloom-muted)] sm:text-lg">
+                Master DSA, track progress, and land your dream placement with guided prep, real-time analytics, and 2000+ company questions.
+              </motion.p>
+              <motion.p variants={fadeUp} className="mt-3 w-full px-4 text-sm leading-relaxed text-[var(--bloom-muted)] sm:text-base">
+                stdskillupps keeps your coding progress, year-wise preparation plan, and real placement drives together in one place.
+              </motion.p>
 
             <div
               className="relative mt-9 flex min-h-[120px] flex-col items-center justify-center"
@@ -144,6 +148,7 @@ export default function Landing() {
                   </motion.div>
                 )}
               </AnimatePresence>
+            </div>
             </div>
           </motion.main>
         </div>

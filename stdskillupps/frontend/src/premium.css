@@ -1398,3 +1398,49 @@ body:has(.bloom-page) {
 @media (prefers-reduced-motion: reduce) {
   .bloom-page .dashboard-tabs { animation: none !important; }
 }
+
+/* Primary actions are solid navy pills with white text — on dark and on
+   light. Added after the live check (2026-12-03): Get Started read black
+   on the landing and Sign In read white on the login card, because the
+   near-transparent liquid-glass base (0,1,1) and the white bloom-page
+   button rules (0,2,1) both beat the old faint primary treatment.
+   These 0,2,1 selectors beat the liquid-glass base, and they sit last
+   in this file so they win the 0,2,1 ties against the white bloom rules.
+   Secondary / ghost / danger keep their own treatments. */
+button.liquid-button[data-variant='primary'],
+button.liquid-btn-premium.liquid-primary {
+  background: var(--bloom-ink);
+  background-image: none;
+  border-color: rgba(21, 33, 59, 0.12);
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(21, 33, 59, 0.18);
+  --button-glow: rgba(21, 33, 59, 0.25);
+}
+/* Keep the premium hover glow on navy primaries (the base hover rule
+   is outranked by the solid rule above, so restate it here in navy). */
+button.liquid-button[data-variant='primary']:hover,
+button.liquid-btn-premium.liquid-primary:hover {
+  border-color: rgba(21, 33, 59, 0.5);
+  box-shadow:
+    0 15px 50px -10px rgba(21, 33, 59, 0.4),
+    0 0 30px rgba(21, 33, 59, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* Landing hero card: an ivory bloom panel floating over the dark
+   starfield. Only the hero text + Get Started live inside it — the
+   rocket stays on the starfield above it, and the footer stays dark
+   below it. Solid ivory (not translucent) so the ink text is fully
+   readable over the starfield. */
+.landing-hero-card {
+  background: var(--bloom-ivory);
+  border: 1px solid var(--bloom-line);
+  border-radius: var(--bloom-radius);
+  box-shadow: var(--bloom-shadow);
+  padding: 2.5rem 1.25rem 2.75rem;
+}
+@media (min-width: 640px) {
+  .landing-hero-card {
+    padding: 3rem 2.5rem 3.25rem;
+  }
+}
