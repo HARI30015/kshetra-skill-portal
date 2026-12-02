@@ -1172,30 +1172,6 @@ body:has(.bloom-page) {
   background: rgba(255, 255, 255, 0.72);
   color: var(--bloom-ink);
 }
-.bloom-chip {
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid var(--bloom-line);
-  border-radius: var(--bloom-pill);
-  padding: 0.35rem 0.68rem;
-  background: rgba(255, 255, 255, 0.68);
-  color: var(--bloom-muted);
-  font-size: 0.7rem;
-  font-weight: 800;
-}
-.bloom-input {
-  width: 100%;
-  border: 1px solid rgba(21, 33, 59, 0.14);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.82);
-  color: var(--bloom-ink);
-  padding: 0.8rem 0.9rem;
-  outline: none;
-}
-.bloom-input:focus {
-  border-color: #a98cc8;
-  box-shadow: 0 0 0 4px rgba(169, 140, 200, 0.18);
-}
 /* Tier filter chips (Placements): navy when selected, soft white when not. */
 .bloom-page .bloom-filter--active {
   background: var(--bloom-ink);

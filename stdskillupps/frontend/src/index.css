@@ -55,13 +55,6 @@
   }
 }
 
-/* Plain keyframes used by custom classes below (Tailwind only emits
-   keyframes when its own animation utilities are used). */
-@keyframes std-gradient {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-}
-
 @layer utilities {
   @media (min-width: 768px) {
     .has-sidebar {
@@ -75,13 +68,6 @@
 
   .glass-strong {
     @apply bg-black/70 backdrop-blur-2xl border border-white/30 rounded-3xl shadow-glass;
-  }
-
-  .text-gradient {
-    @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(90deg, #ffffff, #a1a1aa, #ffffff, #d4d4d8, #ffffff);
-    background-size: 200% auto;
-    animation: std-gradient 8s ease infinite;
   }
 
   .noise-overlay {
