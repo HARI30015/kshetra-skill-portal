@@ -322,10 +322,10 @@ function ProfileWait({ onRetry, onLogout, loggingOut }) {
     setBusy(false);
   };
   return (
-    <PageWrapper>
+    <PageWrapper className="bloom-page">
       <main className="w-full px-4 pb-16 pt-28">
-        <h1 className="text-3xl font-extrabold text-white">
-          Welcome back 👋 <span className="text-gradient">getting your dashboard ready…</span>
+        <h1 className="bloom-display text-3xl sm:text-4xl">
+          Welcome back 👋 getting your dashboard ready…
         </h1>
         <div className="mt-8 grid gap-6 lg:grid-cols-3">
           {[0, 1, 2].map((i) => (
@@ -869,7 +869,7 @@ export default function Dashboard() {
             key={s.total_solved}
             initial={{ scale: 0.85, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="text-gradient text-5xl font-extrabold"
+            className="text-5xl font-extrabold text-[var(--bloom-ink)]"
           >
             <AnimatedCounter value={s.total_solved} />
           </motion.div>
@@ -1007,7 +1007,7 @@ export default function Dashboard() {
   /* ---------- render ---------- */
 
   return (
-    <PageWrapper>
+    <PageWrapper className="bloom-page">
       <main className="w-full px-4 pb-24 pt-28 lg:pr-[20rem]">
         <aside className="fixed right-5 top-24 z-20 hidden w-64 space-y-4 lg:block">
           <div className="glass-strong p-5">
@@ -1041,8 +1041,8 @@ export default function Dashboard() {
             Every number below comes from live data (login history, LeetCode
             stats, stored plan) — never mock numbers. */}
         <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-zinc-400">Your placement journey</p>
-          <h1 className="mt-2 text-3xl font-extrabold text-white sm:text-4xl">
+          <p className="bloom-kicker">Your placement journey</p>
+          <h1 className="bloom-display mt-2 text-4xl sm:text-5xl">
             Good {daypart}, {firstName}.
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-zinc-300 sm:text-base">
@@ -1050,21 +1050,21 @@ export default function Dashboard() {
           </p>
 
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
-            <div className="rounded-2xl border border-white/10 bg-white/[0.06] px-5 py-4">
+            <div className="bloom-card bloom-card--sage px-5 py-4">
               <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">Preparation streak</p>
               <p className="mt-2 text-3xl font-extrabold text-white">{String(streakDays).padStart(2, '0')} days</p>
               <p className="mt-1 text-xs text-zinc-400">
                 {streakDays > 0 ? `+${weekLogins} this week` : 'Sign in daily to build your streak'}
               </p>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/[0.06] px-5 py-4">
+            <div className="bloom-card bloom-card--blue px-5 py-4">
               <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">Problems solved</p>
               <p className="mt-2 text-3xl font-extrabold text-white">{totalSolved}</p>
               <p className="mt-1 text-xs text-zinc-400">
                 {s ? `Easy ${s.easy_solved || 0} · Medium ${s.medium_solved || 0} · Hard ${s.hard_solved || 0}` : 'Not linked yet — add your LeetCode username'}
               </p>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/[0.06] px-5 py-4">
+            <div className="bloom-card bloom-card--lavender px-5 py-4">
               <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">Placement readiness</p>
               <p className="mt-2 text-3xl font-extrabold text-white">{readiness === null ? '—' : `${readiness}%`}</p>
               <p className="mt-1 text-xs text-zinc-400">{readinessLabel}</p>
@@ -1108,6 +1108,7 @@ export default function Dashboard() {
                         <button
                           type="button"
                           data-no-liquid
+                          data-no-glass
                           onClick={() => handleCompleteTask(t.id)}
                           className="rounded-full border border-emerald-500/50 bg-emerald-500/20 px-4 py-2 text-emerald-300 hover:bg-emerald-500/30"
                         >
@@ -1144,7 +1145,7 @@ export default function Dashboard() {
 
         {todayLoaded && weekInfo && Object.keys(weekProblems).length > 0 && (
           <div className="mt-6">
-            <GlassCard delay={0.05}>
+            <GlassCard delay={0.05} tone="lavender">
               <div className="p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h3 className="text-xl font-bold text-white">
@@ -1218,7 +1219,7 @@ export default function Dashboard() {
         />
 
         <section id="student-profile" className="mt-6 scroll-mt-32">
-          <GlassCard delay={0.05}>
+          <GlassCard delay={0.05} tone="peach">
             <div className="grid gap-7 lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,0.85fr)]">
               <div>
                 <div className="flex flex-wrap items-center gap-4">
@@ -1407,7 +1408,7 @@ export default function Dashboard() {
 
         <section id="student-progress" className="mt-6 scroll-mt-32">
           {/* LeetCode */}
-          <GlassCard delay={0.1}>
+          <GlassCard delay={0.1} tone="blue">
             <div className="grid gap-6 md:grid-cols-[minmax(0,1.2fr)_minmax(220px,0.8fr)]">
               <div>
                 <h2 className="text-lg font-bold text-white">LeetCode activity</h2>
@@ -1481,7 +1482,7 @@ export default function Dashboard() {
 
           <section id="student-plan" className="mt-6 scroll-mt-32">
           {/* My plan */}
-          <GlassCard delay={0.15}>
+          <GlassCard delay={0.15} tone="lavender">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg font-bold text-white">🧠 My plan</h2>
               <TapButton onClick={() => doGenerate()} loading={planBusy}>
@@ -1498,7 +1499,7 @@ export default function Dashboard() {
 
             <div className="mt-6">
               <p className="mb-2.5 text-sm font-semibold text-zinc-300">
-                📚 Core languages for <span className="text-gradient">{field || 'SWE'}</span>
+                📚 Core languages for <span className="text-[var(--bloom-ink)]">{field || 'SWE'}</span>
               </p>
               <div className="grid gap-3 sm:grid-cols-3">
                 {languages.map((lang) => (
@@ -1521,7 +1522,7 @@ export default function Dashboard() {
 
         <section id="student-growth" className="mt-6 grid scroll-mt-32 gap-6 lg:grid-cols-3">
           {/* Streak + badges (real data only) */}
-          <GlassCard delay={0.18} className="lg:col-span-1">
+          <GlassCard delay={0.18} className="lg:col-span-1" tone="sage">
             <h2 className="text-lg font-bold text-white">Achievements</h2>
             <AchievementsCard stats={s} streakDays={streakDays} />
           </GlassCard>
@@ -1543,7 +1544,7 @@ export default function Dashboard() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 16 }}
-              className="max-w-md rounded-2xl border border-white/30 bg-zinc-900/90 px-4 py-3 text-center text-sm font-medium text-zinc-200 shadow-lg"
+              className="bloom-toast max-w-md rounded-2xl border border-white/30 bg-zinc-900/90 px-4 py-3 text-center text-sm font-medium text-zinc-200 shadow-lg"
             >
               {toastMsg}
             </motion.div>

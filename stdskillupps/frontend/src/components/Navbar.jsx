@@ -314,15 +314,15 @@ export default function Navbar() {
                   <path d="M 38 34.5 L 38.9 37.1 L 41.5 38 L 38.9 38.9 L 38 41.5 L 37.1 38.9 L 34.5 38 L 37.1 37.1 Z" fill="#fff" stroke="none" />
                 </svg>
               </motion.div>
-              <span className="sidebar-label text-lg font-extrabold tracking-tight text-white">
-                std<span className="text-gradient">skillupps</span>
+              <span className="sidebar-label text-lg font-extrabold tracking-tight text-[var(--bloom-ink)]">
+                std<span className="sidebar-wordmark-gradient">skillupps</span>
               </span>
             </Link>
             <button
               type="button"
               data-no-glass
               data-no-liquid
-              className="sidebar-toggle hidden h-9 w-9 shrink-0 items-center justify-center text-zinc-300 transition hover:text-white md:inline-flex"
+              className="sidebar-toggle hidden h-9 w-9 shrink-0 items-center justify-center text-[var(--bloom-muted)] transition hover:text-[var(--bloom-ink)] md:inline-flex"
               onClick={() => setSidebarExpanded((open) => !open)}
               aria-label={sidebarExpanded ? 'Collapse sidebar' : 'Expand sidebar'}
               aria-expanded={sidebarExpanded}
@@ -394,7 +394,7 @@ export default function Navbar() {
                     transition={{ duration: 0.08 }}
                     onClick={() => setConfirmOpen(true)}
                     title={!sidebarExpanded ? 'Logout' : undefined}
-                    className="liquid-button sidebar-logout inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm font-semibold text-zinc-200 transition"
+                    className="liquid-button sidebar-logout inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm font-semibold text-[var(--bloom-ink)] transition"
                   >
                     <span className="sidebar-icon h-5 w-5 shrink-0">{NAV_ICONS.Students}</span>
                     <span className="sidebar-label">Logout</span>
@@ -433,7 +433,7 @@ export default function Navbar() {
               )}
               <button
                 data-variant="ghost"
-                className="liquid-button rounded-lg p-2 text-zinc-200 hover:bg-white/10"
+                className="liquid-button rounded-lg p-2 text-[var(--bloom-ink)] hover:bg-[rgba(21,33,59,0.06)]"
                 onClick={() => setMenuOpen((v) => !v)}
                 aria-label="Toggle menu"
               >
@@ -498,7 +498,7 @@ export default function Navbar() {
                       setMenuOpen(false);
                       setConfirmOpen(true);
                     }}
-                    className="liquid-button block w-full rounded-lg px-4 py-2.5 text-left text-sm font-medium text-zinc-200"
+                    className="liquid-button block w-full rounded-lg px-4 py-2.5 text-left text-sm font-medium text-[var(--bloom-ink)]"
                   >
                     Logout
                   </button>

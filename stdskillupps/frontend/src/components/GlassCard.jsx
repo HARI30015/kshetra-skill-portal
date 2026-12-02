@@ -10,7 +10,12 @@ import { motion } from 'framer-motion';
 // but never received the click. The card is now plain 2D: same glass look,
 // same fade-in, and every button inside it works.
 // eslint-disable-next-line no-unused-vars
-export default function GlassCard({ children, className = '', delay = 0, hover = false, tilt = false, glow = false, onClick, depth = 1 }) {
+export default function GlassCard({ children, className = '', delay = 0, hover = false, tilt = false, glow = false, onClick, depth = 1, tone = '' }) {
+  // Bloom tone (2026-12-03): when a pastel tone is given, the card renders
+  // as a bloom card in that tone instead of the dark glass-3d surface.
+  // Without a tone it keeps glass-3d, which the bloom-page overrides turn
+  // into a light ivory card.
+  const surface = tone ? `bloom-card bloom-card--${tone}` : 'glass-3d';
   return (
     <motion.div
       initial={{ opacity: 0, y: 60, scale: 0.95 }}
@@ -19,7 +24,7 @@ export default function GlassCard({ children, className = '', delay = 0, hover =
       whileHover={hover ? { y: -10, scale: 1.02 } : undefined}
       whileTap={onClick ? { scale: 0.97 } : undefined}
       onClick={onClick}
-      className={`glass-3d relative overflow-hidden p-6 ${glow ? 'gradient-border' : ''} ${
+      className={`${surface} relative overflow-hidden p-6 ${glow ? 'gradient-border' : ''} ${
         hover ? 'card-hover' : ''
       } ${onClick ? 'cursor-pointer' : ''} ${className}`}
     >

@@ -132,7 +132,7 @@ export default function LiquidButton({
           transition={{ repeat: Infinity, duration: 0.9, ease: 'linear' }}
         >
           <div className="absolute inset-0 rounded-full border-2 border-white/20" />
-          <div className="absolute inset-0 rounded-full border-2 border-t-white border-r-transparent border-b-transparent border-l-transparent" />
+          <div className="absolute inset-0 rounded-full border-2 border-t-current border-r-transparent border-b-transparent border-l-transparent" />
         </motion.div>
       )}
 

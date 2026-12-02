@@ -65,15 +65,12 @@ export default function Landing() {
               [ LIVING INTERFACE ]
             </motion.p>
 
-            <motion.h1 variants={fadeUp} className="text-5xl font-extrabold leading-[1.1] tracking-tight text-white sm:text-7xl">
-              Turn your{' '}
-              <span className="bg-gradient-to-r from-white via-zinc-300 to-zinc-500 bg-clip-text text-transparent">
-                coding grind
+            <motion.h1 variants={fadeUp} className="landing-display text-5xl leading-[1.1] tracking-tight sm:text-7xl">
+              Build a{' '}
+              <span className="bg-gradient-to-r from-[#d9c8ea] via-[#fde7d8] to-[#e5f0f8] bg-clip-text text-transparent">
+                brighter
               </span>{' '}
-              into a<br className="hidden sm:block" /> placement{' '}
-              <span className="bg-gradient-to-r from-white via-zinc-300 to-zinc-500 bg-clip-text text-transparent">
-                offer
-              </span>
+              placement<br className="hidden sm:block" /> path.
             </motion.h1>
 
             <motion.p variants={fadeUp} className="mt-6 w-full px-4 text-base text-zinc-300 sm:text-lg">

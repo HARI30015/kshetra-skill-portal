@@ -26,13 +26,13 @@ export function ProgressRing({ value, max, size = 56, stroke = 5, children }) {
   return (
     <div className="relative inline-flex shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90" aria-hidden="true">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(21,33,59,0.14)" strokeWidth={stroke} />
         <circle
           cx={size / 2}
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="#fff"
+          stroke="#15213b"
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={c}

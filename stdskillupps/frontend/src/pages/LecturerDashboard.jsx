@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import PageWrapper from '../components/PageWrapper';
+import BloomShell from '../components/BloomShell';
 import GlassCard from '../components/GlassCard';
 import AnimatedButton from '../components/AnimatedButton';
 import AnimatedInput from '../components/AnimatedInput';
@@ -236,7 +236,7 @@ export default function LecturerDashboard() {
 
   const statusColor = (status) => {
     switch ((status || '').toLowerCase()) {
-      case 'placed': return 'bg-white text-black border-white';
+      case 'placed': return 'bg-white text-black border-[var(--bloom-line)]';
       case 'active': return 'bg-white/15 text-white border-white/40';
       case 'inactive': return 'bg-transparent text-zinc-400 border-white/15';
       default: return 'bg-white/5 text-zinc-300 border-white/20';
@@ -244,8 +244,7 @@ export default function LecturerDashboard() {
   };
 
   return (
-    <PageWrapper>
-      <main className="w-full px-4 pb-16 pt-28">
+    <BloomShell eyebrow="Lecturer console" title="Lecturer Console 👩‍🏫">
         <AnimatePresence>
           {notice && (
             <motion.div
@@ -259,14 +258,6 @@ export default function LecturerDashboard() {
           )}
         </AnimatePresence>
 
-        <motion.h1
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-3xl font-extrabold text-white"
-        >
-          Lecturer <span className="text-gradient">Console</span> 👩‍🏫
-        </motion.h1>
-
         <DashboardTabs
           label="Lecturer dashboard sections"
           items={[
@@ -278,7 +269,7 @@ export default function LecturerDashboard() {
         <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(360px,0.85fr)]">
           <section id="lecturer-students" className="scroll-mt-32">
         {/* Students table */}
-        <GlassCard delay={0.1} className="overflow-hidden p-0">
+        <GlassCard delay={0.1} className="overflow-hidden p-0" tone="blue">
           <div className="flex flex-wrap items-center justify-between gap-3 p-6 pb-4">
             <h2 className="text-lg font-bold text-white">🎓 Students ({filteredStudents.length})</h2>
             <AnimatedButton onClick={handleSyncAll} loading={syncingAll} className="px-4 py-2.5 text-sm">
@@ -368,7 +359,7 @@ export default function LecturerDashboard() {
 
           <section id="lecturer-placements" className="scroll-mt-32">
         {/* Placements manager */}
-        <GlassCard delay={0.15}>
+        <GlassCard delay={0.15} tone="sage">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-lg font-bold text-white">🏢 Placement Drives ({placements.length})</h2>
             <AnimatedButton onClick={() => openPlacementModal()} className="px-5 py-2.5 text-sm">
@@ -514,7 +505,6 @@ export default function LecturerDashboard() {
             </Modal>
           )}
         </AnimatePresence>
-      </main>
-    </PageWrapper>
+    </BloomShell>
   );
 }

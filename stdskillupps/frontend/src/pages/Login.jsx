@@ -228,6 +228,7 @@ export default function Login() {
       <button
         type="button"
         data-no-liquid
+        data-no-glass
         onClick={backToLogin}
         className="font-semibold text-zinc-300 underline underline-offset-2 hover:text-white"
       >
@@ -245,7 +246,7 @@ export default function Login() {
   }
 
   return (
-    <PageWrapper>
+    <PageWrapper className="bloom-page">
       <main className="flex min-h-screen items-center justify-center px-4 pb-10 pt-24">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
@@ -254,14 +255,14 @@ export default function Login() {
           className="w-full max-w-md"
         >
           <motion.div
-            className="glass-3d rounded-[2rem] p-6 sm:p-8"
+            className="bloom-card rounded-[2rem] p-6 sm:p-8"
           >
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.15 }}
             >
-              <h1 className="text-2xl font-extrabold text-white" style={{ textShadow: '0 4px 20px rgba(255,255,255,0.4)' }}>{title}</h1>
+              <h1 className="bloom-display text-3xl">{title}</h1>
               <p className="mt-1 text-sm text-zinc-300">{subtitle}</p>
             </motion.div>
 
@@ -318,6 +319,7 @@ export default function Login() {
                     <button
                       type="button"
                       data-no-liquid
+                      data-no-glass
                       onClick={startForgot}
                       className="text-xs font-semibold text-zinc-300 underline underline-offset-2 hover:text-white"
                     >
@@ -385,6 +387,7 @@ export default function Login() {
                     type="button"
                     disabled={cooldown > 0 || loading}
                     data-no-liquid
+                    data-no-glass
                     onClick={() => sendCode()}
                     className="font-semibold text-zinc-200 underline underline-offset-2 hover:text-white disabled:cursor-not-allowed disabled:no-underline disabled:opacity-60"
                   >

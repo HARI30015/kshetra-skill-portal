@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import PageWrapper from '../components/PageWrapper';
+import BloomShell from '../components/BloomShell';
 import GlassCard from '../components/GlassCard';
 
 const COMPANIES = [
@@ -475,15 +475,12 @@ export default function Placements() {
   }, [query, level]);
 
   return (
-    <PageWrapper>
-      <main className="w-full px-4 pb-16 pt-28">
-        <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-3xl font-extrabold text-white">
-          Placement <span className="text-gradient">targets</span>
-        </motion.h1>
-        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-zinc-300">
-          A practical starting map for a 4th-year BTech CSE student: who hires, what roles to watch, the approximate package signal, and the preparation level needed.
-        </p>
-        <div className="mt-4 rounded-2xl border border-amber-200/25 bg-amber-100/[0.08] p-4 text-xs leading-relaxed text-amber-50/90">
+    <BloomShell
+      eyebrow="Placements"
+      title="Placement targets"
+      subtitle="A practical starting map for a 4th-year BTech CSE student: who hires, what roles to watch, the approximate package signal, and the preparation level needed."
+    >
+        <div className="rounded-2xl border border-amber-200/25 bg-amber-100/[0.08] p-4 text-xs leading-relaxed text-amber-50/90">
           Package figures are approximate annual India CTC/total-compensation benchmarks from public company and salary sources, not guaranteed offers or take-home pay. They vary by year, role, location, hiring track, stock/bonus and written offer. Always verify the current official job notice.
         </div>
 
@@ -500,8 +497,9 @@ export default function Placements() {
                 key={item}
                 type="button"
                 data-no-liquid
+                data-no-glass
                 onClick={() => setLevel(item)}
-                className={`liquid-button rounded-full border px-4 py-1.5 text-xs font-semibold ${level === item ? 'border-transparent bg-white text-black shadow-glow' : 'border-white/20 bg-white/10 text-zinc-300'}`}
+                className={`rounded-full border px-4 py-1.5 text-xs font-semibold ${level === item ? 'bloom-filter--active' : 'bloom-filter--inactive'}`}
               >
                 {item}
               </button>
@@ -535,7 +533,6 @@ export default function Placements() {
           ))}
         </div>
         {filtered.length === 0 && <GlassCard className="mt-6 text-center text-sm text-zinc-300">No company matches this search.</GlassCard>}
-      </main>
-    </PageWrapper>
+    </BloomShell>
   );
 }

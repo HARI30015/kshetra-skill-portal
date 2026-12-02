@@ -46,7 +46,7 @@ export default function AnimatedInput({
     <label className="block">
       {label && (
         <motion.span
-          animate={{ color: focused ? '#f8fafc' : '#d4d4d8' }}
+          animate={{ color: focused ? '#15213b' : '#687083' }}
           transition={{ duration: 0.14 }}
           className="mb-1.5 block text-sm font-medium"
         >
@@ -55,10 +55,10 @@ export default function AnimatedInput({
       )}
       <motion.div
         animate={{
-          borderColor: focused ? 'rgba(186, 230, 253, 0.72)' : 'rgba(255, 255, 255, 0.20)',
+          borderColor: focused ? 'rgba(169, 140, 200, 0.72)' : 'rgba(21, 33, 59, 0.14)',
           boxShadow: focused
-            ? '0 0 0 2px rgba(56,189,248,0.18), inset 0 1px 0 rgba(255,255,255,0.18), 0 8px 24px rgba(2,132,199,0.12)'
-            : 'inset 0 1px 0 rgba(255,255,255,0.10), 0 4px 16px rgba(0,0,0,0.18)',
+            ? '0 0 0 4px rgba(169,140,200,0.18), inset 0 1px 0 rgba(255,255,255,0.5), 0 8px 24px rgba(78,64,103,0.10)'
+            : 'inset 0 1px 0 rgba(255,255,255,0.5), 0 4px 16px rgba(78,64,103,0.08)',
         }}
         transition={{ duration: 0.16, ease: 'easeOut' }}
         className="relative overflow-hidden rounded-xl border bg-white/[0.08] backdrop-blur-xl"

@@ -222,23 +222,23 @@ export default function Signup() {
   const stepIndex = ['details', 'code', 'password'].indexOf(step);
 
   return (
-    <PageWrapper>
+    <PageWrapper className="bloom-page">
       <main className="flex min-h-screen items-center justify-center px-4 pb-10 pt-24">
         <motion.div
           key={step}
           initial={{ opacity: 0, y: 14, scale: 0.985 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.22, ease: 'easeOut' }}
-          className="glass-3d w-full max-w-md rounded-[2rem] p-6 sm:p-8"
+          className="bloom-card w-full max-w-md rounded-[2rem] p-6 sm:p-8"
         >
-          <h1 className="text-2xl font-extrabold text-white">{title}</h1>
+          <h1 className="bloom-display text-3xl">{title}</h1>
           <p className="mt-1 text-sm text-zinc-300">{subtitle}</p>
 
           <div className="mt-5 flex items-center gap-2" aria-label={`Step ${stepIndex + 1} of 3`}>
             {['details', 'code', 'password'].map((name, index) => (
               <div
                 key={name}
-                className={`h-1.5 flex-1 rounded-full ${index <= stepIndex ? 'bg-sky-100' : 'bg-white/10'}`}
+                className={`h-1.5 flex-1 rounded-full ${index <= stepIndex ? 'bg-[var(--bloom-ink)]' : 'bg-[rgba(217,200,234,0.5)]'}`}
               />
             ))}
           </div>
@@ -312,7 +312,7 @@ export default function Signup() {
                                 <motion.span
                                   initial={{ scale: 0 }}
                                   animate={{ scale: 1 }}
-                                  className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full border border-white bg-black text-[10px] text-white shadow"
+                                  className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full border border-[var(--bloom-ink)] bg-[var(--bloom-ivory)] text-[10px] text-[var(--bloom-ink)] shadow"
                                 >
                                   ✓
                                 </motion.span>
@@ -354,6 +354,7 @@ export default function Signup() {
                   type="button"
                   disabled={cooldown > 0 || loading || resending}
                   data-no-liquid
+                  data-no-glass
                   onClick={handleResendCode}
                   className="rounded-full px-2 py-1 font-semibold text-sky-100 underline underline-offset-4 transition-colors hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
                 >
@@ -361,6 +362,7 @@ export default function Signup() {
                 </button>
                 <button
                   type="button"
+                  data-no-glass
                   onClick={() => { setStep('details'); setCode(''); setError(''); setInfo(''); }}
                   className="rounded-full px-2 py-1 text-zinc-300 underline underline-offset-4 transition-colors hover:text-white"
                 >

@@ -154,7 +154,7 @@ export default function Onboarding() {
                   <motion.span
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
-                    className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full border border-white bg-black text-sm text-white shadow"
+                    className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full border border-[var(--bloom-ink)] bg-[var(--bloom-ivory)] text-sm text-[var(--bloom-ink)] shadow"
                   >
                     ✓
                   </motion.span>
@@ -208,7 +208,7 @@ export default function Onboarding() {
             href={LEETCODE_URL}
             target="_blank"
             rel="noreferrer"
-            className="liquid-button mt-4 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white"
+            className="liquid-button bloom-button bloom-button--soft mt-4 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold"
           >
             🔗 Not signed in? Open leetcode.com to sign in first ↗
           </a>
@@ -247,7 +247,7 @@ export default function Onboarding() {
                   <motion.span
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
-                    className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full border border-white bg-black text-xs text-white shadow"
+                    className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full border border-[var(--bloom-ink)] bg-[var(--bloom-ivory)] text-xs text-[var(--bloom-ink)] shadow"
                   >
                     ✓
                   </motion.span>
@@ -266,13 +266,13 @@ export default function Onboarding() {
   const current = steps[step];
 
   return (
-    <PageWrapper>
+    <PageWrapper className="bloom-page">
       <main className="flex min-h-screen w-full flex-col justify-center px-4 pb-10 pt-28">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="glass-strong overflow-hidden p-8"
+          className="bloom-card overflow-hidden p-8"
         >
           {/* Progress bar */}
           <div className="mb-8">
@@ -280,9 +280,9 @@ export default function Onboarding() {
               <span>Step {step + 1} of {totalSteps}</span>
               <span>{Math.round(((step + 1) / totalSteps) * 100)}%</span>
             </div>
-            <div className="h-2 overflow-hidden rounded-full bg-white/10">
+            <div className="h-2 overflow-hidden rounded-full bg-[rgba(217,200,234,0.5)]">
               <motion.div
-                className="h-full rounded-full bg-white"
+                className="h-full rounded-full bg-[var(--bloom-ink)]"
                 animate={{ width: `${((step + 1) / totalSteps) * 100}%` }}
                 transition={{ type: 'spring', stiffness: 120, damping: 20 }}
               />
@@ -299,7 +299,7 @@ export default function Onboarding() {
               exit="exit"
               transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
             >
-              <h1 className="text-2xl font-extrabold text-white">{current.title}</h1>
+              <h1 className="bloom-display text-3xl">{current.title}</h1>
               <p className="mb-6 mt-1 text-sm text-zinc-300">{current.subtitle}</p>
               {current.body}
             </motion.div>

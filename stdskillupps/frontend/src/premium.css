@@ -210,10 +210,10 @@ button:not([data-no-glass]):not(.liquid-btn-premium):not(:disabled):active {
     gap: 0.65rem;
   }
   /* Expanded state: the Get started CTA is a span, not a button, so it
-     has no button background — and its text-black label was unreadable
-     on the dark sidebar. White text keeps it a plain readable row. */
+     has no button background — and on the light Bloom sidebar its
+     text-black label is readable as-is, so it stays ink. */
   nav.sidebar-expanded .sidebar-cta {
-    color: #fff;
+    color: var(--bloom-ink);
   }
   .sidebar-icon { display: inline-flex; align-items: center; justify-content: center; }
   .sidebar-icon > svg { width: 1.15rem; height: 1.15rem; }
@@ -258,10 +258,11 @@ button:not([data-no-glass]):not(.liquid-btn-premium):not(:disabled):active {
   }
   /* Get started is a span, not a button, so the button-only variant
      backgrounds never applied to it — it showed as a bare dark icon.
-     Give it the primary tile in collapsed mode, with a white icon. */
+     Give it the primary tile in collapsed mode, with an ink icon on
+     the light Bloom sidebar. */
   nav.sidebar-collapsed .sidebar-cta {
     background: transparent;
-    color: #fff;
+    color: var(--bloom-ink);
     border: 1px solid transparent;
   }
 }
@@ -855,7 +856,7 @@ button.password-visibility-toggle {
   overflow: hidden;
   border: 1px solid transparent;
   border-radius: 999px;
-  color: rgba(228, 228, 231, 0.82);
+  color: rgba(21, 33, 59, 0.82);
   transition: color 220ms ease, border-color 220ms ease, background-color 220ms ease, box-shadow 260ms ease;
 }
 
@@ -865,27 +866,26 @@ button.password-visibility-toggle {
    orb alone marks where you are. */
 .liquid-nav-link:hover,
 .liquid-nav-link:focus-visible {
-  color: #fff;
+  color: var(--bloom-ink);
   outline: none;
 }
 
 .liquid-nav-link--active {
-  color: #fff7e8;
+  color: var(--bloom-ink);
 }
 
-/* The sidebar panel itself: transparent glass, not a dark box. Barely
-   there at all — a faint white tint + light blur so the stars and glow
-   behind show through, no border, no shadow, and very round corners.
-   The rows inside carry no background boxes at all — the amber orb is
-   the only highlight. */
+/* The sidebar panel itself: a light ivory/white glass panel (Bloom,
+   2026-12-03), not the old faint dark tint. The rows inside carry no
+   background boxes at all — the amber orb is the only highlight, and it
+   is unchanged (still amber, still 20px, still draggable). */
 nav.sidebar-glass,
 .sidebar-glass {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.62));
   -webkit-backdrop-filter: blur(12px) saturate(1.3);
   backdrop-filter: blur(12px) saturate(1.3);
-  border: none;
+  border: 1px solid var(--bloom-line);
   border-radius: 2rem;
-  box-shadow: none;
+  box-shadow: var(--bloom-shadow);
 }
 
 /* The collapse toggle is a bare round chevron, not a boxed button. */
@@ -894,6 +894,15 @@ nav.sidebar-glass,
   border: none;
   border-radius: 999px;
   box-shadow: none;
+}
+
+/* Sidebar wordmark: ink "std" + a navy-to-lilac gradient "skillupps"
+   on the light Bloom panel (the old white gradient is unreadable here). */
+.sidebar-wordmark-gradient {
+  background: linear-gradient(90deg, #15213b, #8c668a 55%, #a98cc8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .liquid-nav-link--mobile {
@@ -1047,4 +1056,345 @@ nav.sidebar-glass,
   .liquid-nav-link {
     transition: none !important;
   }
+}
+
+/* ================================================================
+   PASTEL BLOOM THEME (2026-12-03, owner's call)
+   A bright editorial wellness-style visual system layered over the
+   existing dark galaxy site. Visual only: no route, API, auth,
+   planner or data rule changes anywhere in this block.
+
+   SCOPING: the bloom layer is keyed on `.bloom-page`, which wraps
+   the app pages (Dashboard, Placements, Lecturer, Login, Signup,
+   Onboarding). The landing has NO .bloom-page, so its dark starfield
+   is untouched. The sidebar orb's white icon and the dark logout
+   modal also sit outside .bloom-page and keep their colours.
+   Never add a global .text-white override — it would break white
+   text on dark surfaces (landing, navy buttons, the orb icon).
+   ================================================================ */
+
+:root {
+  --bloom-ivory: #fbfaf7;
+  --bloom-paper: #ffffff;
+  --bloom-ink: #15213b;
+  --bloom-muted: #687083;
+  --bloom-lavender: #eee8f7;
+  --bloom-peach: #fde7d8;
+  --bloom-blue: #e5f0f8;
+  --bloom-sage: #e6f0e7;
+  --bloom-lilac: #d9c8ea;
+  --bloom-line: rgba(21, 33, 59, 0.12);
+  --bloom-shadow: 0 18px 50px rgba(78, 64, 103, 0.10);
+  --bloom-radius: 24px;
+  --bloom-pill: 999px;
+}
+
+/* Page canvas: warm ivory with soft lavender (top-left) and powder-blue
+   (top-right) washes. Opaque, so it covers the dark aurora / starfield /
+   motionscape fixed backgrounds behind the app pages. */
+.bloom-page {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 4% 5%, rgba(238, 232, 247, 0.9), transparent 26rem),
+    radial-gradient(circle at 96% 16%, rgba(229, 240, 248, 0.92), transparent 28rem),
+    var(--bloom-ivory);
+  color: var(--bloom-ink);
+}
+
+/* Hide the dark fixed backgrounds while a bloom page is showing — they
+   sit behind the opaque ivory canvas and only cost GPU. The landing
+   starfield is untouched (landing has no .bloom-page). */
+body:has(.bloom-page) .auroraglass,
+body:has(.bloom-page) .login-motionscape {
+  display: none;
+}
+body:has(.bloom-page) {
+  background-color: var(--bloom-ivory);
+  background-image: none;
+}
+
+/* --- Bloom component classes (PDF §2) --- */
+
+.bloom-display {
+  font-family: "Libertinus Serif", Georgia, "Times New Roman", serif;
+  letter-spacing: -0.045em;
+  color: var(--bloom-ink);
+}
+
+/* Landing headline: the same editorial serif, but in ivory for the dark
+   starfield. Never use the dark-ink bloom-display here — it would vanish
+   on the dark background. */
+.landing-display {
+  font-family: "Libertinus Serif", Georgia, "Times New Roman", serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #fbfaf7;
+}
+.bloom-kicker {
+  color: #8c668a;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.bloom-card {
+  border: 1px solid var(--bloom-line);
+  border-radius: var(--bloom-radius);
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: var(--bloom-shadow);
+  -webkit-backdrop-filter: blur(16px) saturate(112%);
+  backdrop-filter: blur(16px) saturate(112%);
+}
+.bloom-card--lavender { background: linear-gradient(135deg, #f3eef9, #e9e1f4); }
+.bloom-card--peach { background: linear-gradient(135deg, #fff0e5, #fbdcca); }
+.bloom-card--blue { background: linear-gradient(135deg, #edf6fb, #dfedf6); }
+.bloom-card--sage { background: linear-gradient(135deg, #f0f7ef, #deecdf); }
+.bloom-button {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  border: 1px solid rgba(21, 33, 59, 0.12);
+  border-radius: var(--bloom-pill);
+  padding: 0.7rem 1.1rem;
+  background: var(--bloom-ink);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  transition: transform 220ms ease, box-shadow 220ms ease, background 220ms ease;
+}
+.bloom-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(21, 33, 59, 0.18);
+}
+.bloom-button--soft {
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--bloom-ink);
+}
+.bloom-chip {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--bloom-line);
+  border-radius: var(--bloom-pill);
+  padding: 0.35rem 0.68rem;
+  background: rgba(255, 255, 255, 0.68);
+  color: var(--bloom-muted);
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+.bloom-input {
+  width: 100%;
+  border: 1px solid rgba(21, 33, 59, 0.14);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.82);
+  color: var(--bloom-ink);
+  padding: 0.8rem 0.9rem;
+  outline: none;
+}
+.bloom-input:focus {
+  border-color: #a98cc8;
+  box-shadow: 0 0 0 4px rgba(169, 140, 200, 0.18);
+}
+/* Tier filter chips (Placements): navy when selected, soft white when not. */
+.bloom-page .bloom-filter--active {
+  background: var(--bloom-ink);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 8px 20px rgba(21, 33, 59, 0.22);
+}
+.bloom-page .bloom-filter--inactive {
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--bloom-muted);
+  border-color: var(--bloom-line);
+}
+.bloom-page .bloom-filter--inactive:hover {
+  background: var(--bloom-lavender);
+  color: var(--bloom-ink);
+}
+/* The dark toast (Dashboard) keeps light text on its dark zinc pill. */
+.bloom-page .bloom-toast {
+  color: #e4e4e7;
+}
+
+/* --- Scoped light overrides: the former dark-glass surfaces, only
+   inside .bloom-page. --- */
+
+/* Glass panels become light cards. */
+.bloom-page .glass,
+.bloom-page .glass-strong,
+.bloom-page .glass-3d {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: var(--bloom-line);
+  color: var(--bloom-ink);
+  box-shadow: var(--bloom-shadow);
+  -webkit-backdrop-filter: blur(16px) saturate(112%);
+  backdrop-filter: blur(16px) saturate(112%);
+}
+
+/* Text: white / zinc on dark becomes ink / muted on light. Buttons keep
+   their own colours (see the button rules below) — they do not get
+   their colour from a text-white class, so this is safe for them. */
+.bloom-page .text-white { color: var(--bloom-ink); }
+.bloom-page .hover\:text-white:hover { color: var(--bloom-ink); }
+.bloom-page .text-zinc-200,
+.bloom-page .text-zinc-300,
+.bloom-page .text-zinc-400,
+.bloom-page .text-zinc-500,
+.bloom-page .text-gray-400 { color: var(--bloom-muted); }
+.bloom-page .group:hover .group-hover\:text-zinc-200 { color: var(--bloom-ink); }
+.bloom-page .text-slate-100 { color: var(--bloom-ink); }
+.bloom-page .placeholder-zinc-400::placeholder { color: var(--bloom-muted); }
+
+/* Borders and translucent white surfaces become light. */
+.bloom-page [class*="border-white"] { border-color: var(--bloom-line); }
+.bloom-page [class*="border-t-white"] { border-top-color: var(--bloom-ink); }
+.bloom-page [class*="border-r-white"] { border-right-color: var(--bloom-ink); }
+.bloom-page [class*="bg-white/"] { background-color: rgba(255, 255, 255, 0.72); }
+.bloom-page [class*="bg-sky-100"] { background-color: var(--bloom-blue); }
+.bloom-page [class*="border-sky-100"] { border-color: var(--bloom-line); }
+.bloom-page [class*="text-sky-100"] { color: #1d4ed8; }
+
+/* Accent chips: emerald / amber text and fills darken for light cards. */
+.bloom-page [class*="text-emerald-300"] { color: #047857; }
+.bloom-page [class*="bg-emerald-500"] { background-color: rgba(16, 185, 129, 0.12); }
+.bloom-page [class*="border-emerald-500"] { border-color: rgba(4, 120, 87, 0.35); }
+.bloom-page [class*="text-amber-300"] { color: #b45309; }
+.bloom-page [class*="bg-amber-500"] { background-color: rgba(245, 158, 11, 0.14); }
+.bloom-page [class*="border-amber-500"] { border-color: rgba(180, 83, 9, 0.35); }
+.bloom-page [class*="text-amber-50"] { color: #92400e; }
+.bloom-page [class*="bg-amber-100"] { background-color: var(--bloom-peach); }
+.bloom-page [class*="border-amber-200"] { border-color: var(--bloom-lilac); }
+
+/* Placement tier chips (LEVEL_STYLES): the pastel -100 texts are
+   unreadable on light cards, so they darken; the -200/30 borders get a
+   visible tint. The -200/10 backgrounds stay as a subtle pastel wash. */
+.bloom-page [class*="text-fuchsia-100"] { color: #86198f; }
+.bloom-page [class*="text-emerald-100"] { color: #047857; }
+.bloom-page [class*="text-zinc-100"] { color: var(--bloom-ink); }
+.bloom-page [class*="border-fuchsia-200"] { border-color: rgba(134, 25, 143, 0.3); }
+.bloom-page [class*="border-sky-200"] { border-color: rgba(29, 78, 216, 0.3); }
+.bloom-page [class*="border-emerald-200"] { border-color: rgba(4, 120, 87, 0.3); }
+.bloom-page [class*="border-zinc-200"] { border-color: var(--bloom-line); }
+
+/* Buttons on bloom pages. Native buttons get a soft white pill; the
+   data-variant rules below (later in this block, same specificity)
+   give primary/secondary/ghost/danger their bloom colours. The
+   LiquidButton component gets the same treatment via
+   .liquid-btn-premium. */
+.bloom-page button:not([data-no-glass]) {
+  background-color: rgba(255, 255, 255, 0.72);
+  background-image: none;
+  border-color: var(--bloom-line);
+  color: var(--bloom-ink);
+  box-shadow: 0 6px 18px rgba(78, 64, 103, 0.10);
+}
+.bloom-page button:not([data-no-liquid]) {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: var(--bloom-line);
+  color: var(--bloom-ink);
+  box-shadow: 0 6px 18px rgba(78, 64, 103, 0.10);
+}
+.bloom-page button[data-variant='primary'] {
+  background: var(--bloom-ink);
+  color: #fff;
+  border-color: rgba(21, 33, 59, 0.12);
+  box-shadow: 0 10px 24px rgba(21, 33, 59, 0.18);
+  --button-glow: rgba(21, 33, 59, 0.25);
+}
+.bloom-page button[data-variant='secondary'] {
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--bloom-ink);
+  border-color: var(--bloom-line);
+  box-shadow: 0 6px 18px rgba(78, 64, 103, 0.10);
+  --button-glow: rgba(21, 33, 59, 0.15);
+}
+.bloom-page button[data-variant='ghost'] {
+  background: transparent;
+  color: var(--bloom-ink);
+  border-color: var(--bloom-line);
+  box-shadow: none;
+  --button-glow: rgba(21, 33, 59, 0.15);
+}
+.bloom-page button[data-variant='danger'] {
+  background: #fde8e8;
+  color: #9f1239;
+  border-color: rgba(159, 18, 57, 0.25);
+  box-shadow: 0 6px 18px rgba(159, 18, 57, 0.12);
+  --button-glow: rgba(159, 18, 57, 0.25);
+}
+.bloom-page button[data-variant='gold'] {
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  color: #92400e;
+  border-color: rgba(180, 83, 9, 0.3);
+  box-shadow: 0 6px 18px rgba(180, 83, 9, 0.14);
+  --button-glow: rgba(180, 83, 9, 0.25);
+}
+/* LiquidButton (AnimatedButton) on bloom pages: navy primary, soft
+   white secondary / ghost, rose danger. The white liquid layers are
+   glints that read fine on navy and vanish on white. */
+.bloom-page .liquid-btn-premium {
+  background: var(--bloom-ink);
+  border-color: rgba(21, 33, 59, 0.12);
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(21, 33, 59, 0.18);
+}
+.bloom-page .liquid-btn-premium.liquid-secondary,
+.bloom-page .liquid-btn-premium.liquid-ghost {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: var(--bloom-line);
+  color: var(--bloom-ink);
+  box-shadow: 0 6px 18px rgba(78, 64, 103, 0.10);
+}
+.bloom-page .liquid-btn-premium.liquid-danger {
+  background: #fde8e8;
+  border-color: rgba(159, 18, 57, 0.25);
+  color: #9f1239;
+  box-shadow: 0 6px 18px rgba(159, 18, 57, 0.12);
+}
+.bloom-page .liquid-primary { --liquid-accent: 21, 33, 59; }
+.bloom-page .liquid-secondary { --liquid-accent: 21, 33, 59; }
+.bloom-page .liquid-ghost { --liquid-accent: 21, 33, 59; }
+.bloom-page .liquid-danger { --liquid-accent: 159, 18, 57; }
+/* The dark text-shadow under LiquidButton labels would smudge on the
+   light secondary / ghost / danger buttons — drop it there. */
+.bloom-page .liquid-btn-premium.liquid-secondary .text-shadow-liquid,
+.bloom-page .liquid-btn-premium.liquid-ghost .text-shadow-liquid,
+.bloom-page .liquid-btn-premium.liquid-danger .text-shadow-liquid {
+  text-shadow: none;
+}
+
+/* DashboardTabs segmented control, re-skinned as a light pill rail
+   with a navy active tab. The dark breathe animation is off here. */
+.bloom-page .dashboard-tabs {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: var(--bloom-line);
+  box-shadow: var(--bloom-shadow);
+  animation: none;
+}
+.bloom-page .dashboard-tab {
+  color: var(--bloom-muted);
+}
+.bloom-page .dashboard-tab:hover {
+  transform: translateY(-2px) scale(1.025);
+  border-color: var(--bloom-lilac);
+  color: var(--bloom-ink);
+  background: var(--bloom-lavender);
+  box-shadow: 0 8px 22px rgba(78, 64, 103, 0.12);
+}
+.bloom-page .dashboard-tab[aria-current='location'] {
+  color: #fff;
+  background: var(--bloom-ink);
+  box-shadow: 0 8px 22px rgba(21, 33, 59, 0.22);
+}
+
+/* The roadmap connector line and the milestone ring track read as
+   lilac on ivory instead of white-on-dark. */
+.bloom-page [class*="bg-white/25"] { background-color: var(--bloom-lilac); }
+
+@media (max-width: 767px) {
+  .bloom-page .dashboard-tabs { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bloom-page .dashboard-tabs { animation: none !important; }
 }
