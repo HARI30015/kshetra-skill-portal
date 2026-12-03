@@ -26,7 +26,7 @@ export function getInitials(name, email) {
   return '';
 }
 
-export default function Avatar({ name, email, avatarPath, size = 36, solid = false, className = '' }) {
+export default function Avatar({ name, email, avatarPath, size = 36, solid = false, tone = '', className = '' }) {
   const [photoUrl, setPhotoUrl] = useState('');
   const initials = getInitials(name, email);
 
@@ -60,7 +60,11 @@ export default function Avatar({ name, email, avatarPath, size = 36, solid = fal
 
   if (!initials) return null;
   const frameClass = `inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full border font-bold ${
-    solid ? 'border-white bg-white text-black shadow-glow' : 'border-white/40 bg-white/10 text-white'
+    tone
+      ? `bloom-avatar--${tone}`
+      : solid
+        ? 'border-white bg-white text-black shadow-glow'
+        : 'border-white/40 bg-white/10 text-white'
   } ${className}`;
   const style = { width: size, height: size, fontSize: Math.max(Math.round(size * 0.38), 11) };
 

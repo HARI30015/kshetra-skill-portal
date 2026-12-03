@@ -463,6 +463,16 @@ const LEVEL_STYLES = {
   Mass: 'border-zinc-200/30 bg-zinc-200/10 text-zinc-100',
 };
 
+const MONOGRAM_TONES = ['lavender', 'peach', 'blue', 'sage', 'lilac'];
+
+// Monogram letters from the short name: first letter, or the first
+// letters of the first two words ("JP Morgan Chase" -> "JM").
+const monogram = (name) => {
+  const words = String(name || '').split(/\s+/).filter(Boolean);
+  if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+  return (words[0]?.[0] || '?').toUpperCase();
+};
+
 export default function Placements() {
   const [query, setQuery] = useState('');
   const [level, setLevel] = useState('All');
@@ -512,9 +522,14 @@ export default function Placements() {
             <motion.div key={item.company} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(index * 0.04, 0.35) }}>
               <GlassCard className="h-full">
                 <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h2 className="text-lg font-bold text-white">{item.company}</h2>
-                    <p className="mt-1 text-sm text-zinc-300">{item.roles}</p>
+                  <div className="flex items-start gap-3">
+                    <span className={`bloom-monogram bloom-monogram--${MONOGRAM_TONES[index % MONOGRAM_TONES.length]}`} aria-hidden="true">
+                      {monogram(item.short)}
+                    </span>
+                    <div>
+                      <h2 className="text-lg font-bold text-white">{item.company}</h2>
+                      <p className="mt-1 text-sm text-zinc-300">{item.roles}</p>
+                    </div>
                   </div>
                   <span className={`shrink-0 rounded-full border px-3 py-1 text-[11px] font-bold ${LEVEL_STYLES[item.level]}`}>
                     {item.level}

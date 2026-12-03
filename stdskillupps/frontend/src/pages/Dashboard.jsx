@@ -325,7 +325,7 @@ function ProfileWait({ onRetry, onLogout, loggingOut }) {
     <PageWrapper className="bloom-page">
       <main className="w-full px-4 pb-16 pt-28">
         <h1 className="bloom-display text-3xl sm:text-4xl">
-          Welcome back 👋 getting your dashboard ready…
+          Welcome back — getting your dashboard ready…
         </h1>
         <div className="mt-8 grid gap-6 lg:grid-cols-3">
           {[0, 1, 2].map((i) => (
@@ -1012,7 +1012,7 @@ export default function Dashboard() {
         <aside className="fixed right-5 top-24 z-20 hidden w-64 space-y-4 lg:block">
           <div className="glass-strong p-5">
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-sky-100/70">Related for you</p>
-            <h2 className="mt-2 text-lg font-extrabold text-white">{field || 'SWE'} preparation</h2>
+            <h2 className="bloom-display mt-2 text-2xl">{field || 'SWE'} preparation</h2>
             <p className="mt-2 text-xs leading-relaxed text-zinc-300">
               Your sidebar companion for the next placement step.
             </p>
@@ -1090,7 +1090,7 @@ export default function Dashboard() {
             <GlassCard delay={0.05}>
               <div className="p-6">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xl font-bold text-white">
+                  <h3 className="bloom-display text-2xl">
                     Today&apos;s Map → {planMeta?.aim || profile?.aim_company || 'Your Aim'}
                   </h3>
                   <span className="rounded-full border border-emerald-500/40 bg-emerald-500/20 px-3 py-1 text-xs text-emerald-300">
@@ -1148,7 +1148,7 @@ export default function Dashboard() {
             <GlassCard delay={0.05} tone="lavender">
               <div className="p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h3 className="text-xl font-bold text-white">
+                  <h3 className="bloom-display text-2xl">
                     This week&apos;s problems · Week {weekInfo.week} · {weekInfo.topic}
                   </h3>
                   {weekInfo.focus && (
@@ -1185,7 +1185,7 @@ export default function Dashboard() {
         <div className="mt-6">
           <GlassCard delay={0.05}>
             <div className="p-6">
-              <h3 className="text-xl font-bold text-white">Practice platforms</h3>
+              <h3 className="bloom-display text-2xl">Practice platforms</h3>
               <p className="mt-1 text-sm text-zinc-300">Where your problems come from — open any platform to practise more.</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {PRACTICE_PLATFORMS.map((p) => (
@@ -1218,9 +1218,10 @@ export default function Dashboard() {
           ]}
         />
 
-        <section id="student-profile" className="mt-6 scroll-mt-32">
+        <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
+        <section id="student-profile" className="scroll-mt-32">
           <GlassCard delay={0.05} tone="peach">
-            <div className="grid gap-7 lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,0.85fr)]">
+            <div className="grid gap-7 2xl:grid-cols-[minmax(0,1.15fr)_minmax(280px,0.85fr)]">
               <div>
                 <div className="flex flex-wrap items-center gap-4">
                   <Avatar name={profile.full_name} email={profile.email} avatarPath={profile.avatar_path} size={68} solid />
@@ -1387,7 +1388,7 @@ export default function Dashboard() {
               </div>
 
               <aside className="rounded-3xl border border-white/15 bg-white/[0.045] p-5">
-                <h3 className="text-lg font-bold text-white">Connected coding profiles</h3>
+                <h3 className="bloom-display text-2xl">Connected coding profiles</h3>
                 <p className="mt-1 text-sm text-zinc-400">Edit your handles here; stats and sync tools are below.</p>
                 <div className="mt-4 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.05] p-4">
@@ -1406,12 +1407,12 @@ export default function Dashboard() {
           </GlassCard>
         </section>
 
-        <section id="student-progress" className="mt-6 scroll-mt-32">
+        <section id="student-progress" className="scroll-mt-32">
           {/* LeetCode */}
           <GlassCard delay={0.1} tone="blue">
-            <div className="grid gap-6 md:grid-cols-[minmax(0,1.2fr)_minmax(220px,0.8fr)]">
+            <div className="grid gap-6 2xl:grid-cols-[minmax(0,1.2fr)_minmax(220px,0.8fr)]">
               <div>
-                <h2 className="text-lg font-bold text-white">LeetCode activity</h2>
+                <h2 className="bloom-display text-2xl">LeetCode activity</h2>
                 <div className="mt-4 rounded-2xl border border-white/10 bg-white/[0.045] px-4 py-3 text-sm">
                   <span className="text-zinc-400">Username</span>
                   <div className="mt-1">
@@ -1479,12 +1480,13 @@ export default function Dashboard() {
             </div>
           </GlassCard>
           </section>
+        </div>
 
           <section id="student-plan" className="mt-6 scroll-mt-32">
           {/* My plan */}
           <GlassCard delay={0.15} tone="lavender">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-lg font-bold text-white">🧠 My plan</h2>
+              <h2 className="bloom-display flex items-center gap-2.5 text-2xl"><span className="bloom-icon-chip bloom-icon-chip--blue">M</span><span>My plan</span></h2>
               <TapButton onClick={() => doGenerate()} loading={planBusy}>
                 {planBusy ? 'Generating…' : r ? '✨ Regenerate' : '✨ Generate'}
               </TapButton>
@@ -1523,13 +1525,13 @@ export default function Dashboard() {
         <section id="student-growth" className="mt-6 grid scroll-mt-32 gap-6 lg:grid-cols-3">
           {/* Streak + badges (real data only) */}
           <GlassCard delay={0.18} className="lg:col-span-1" tone="sage">
-            <h2 className="text-lg font-bold text-white">Achievements</h2>
+            <h2 className="bloom-display text-2xl">Achievements</h2>
             <AchievementsCard stats={s} streakDays={streakDays} />
           </GlassCard>
 
           {/* Year roadmap (read-only) */}
           <GlassCard delay={0.2} className="lg:col-span-2">
-            <h2 className="text-lg font-bold text-white">Your year roadmap</h2>
+            <h2 className="bloom-display text-2xl">Your year roadmap</h2>
             <YearRoadmap year={year} guides={YEAR_GUIDE} languages={r?.recommended_languages} />
           </GlassCard>
         </section>

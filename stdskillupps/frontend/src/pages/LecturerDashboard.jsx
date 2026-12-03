@@ -243,8 +243,11 @@ export default function LecturerDashboard() {
     }
   };
 
+  // Pastel avatar tones, cycled per student row.
+  const AVATAR_TONES = ['lavender', 'peach', 'blue', 'sage', 'lilac'];
+
   return (
-    <BloomShell eyebrow="Lecturer console" title="Lecturer Console 👩‍🏫">
+    <BloomShell eyebrow="Lecturer console" title={<span className="inline-flex items-center gap-3"><span className="bloom-icon-chip bloom-icon-chip--lg bloom-icon-chip--sage">L</span>Lecturer Console</span>}>
         <AnimatePresence>
           {notice && (
             <motion.div
@@ -271,7 +274,7 @@ export default function LecturerDashboard() {
         {/* Students table */}
         <GlassCard delay={0.1} className="overflow-hidden p-0" tone="blue">
           <div className="flex flex-wrap items-center justify-between gap-3 p-6 pb-4">
-            <h2 className="text-lg font-bold text-white">🎓 Students ({filteredStudents.length})</h2>
+            <h2 className="bloom-display flex items-center gap-2.5 text-2xl"><span className="bloom-icon-chip">S</span><span>Students ({filteredStudents.length})</span></h2>
             <AnimatedButton onClick={handleSyncAll} loading={syncingAll} className="px-4 py-2.5 text-sm">
               {syncingAll ? 'Syncing…' : '🔄 Sync all LeetCode'}
             </AnimatedButton>
@@ -308,7 +311,7 @@ export default function LecturerDashboard() {
                       >
                         <td className="px-6 py-3.5 font-semibold text-white">
                           <span className="flex items-center gap-3">
-                            <Avatar name={s.full_name} email={s.email} avatarPath={s.avatar_path} size={34} />
+                            <Avatar name={s.full_name} email={s.email} avatarPath={s.avatar_path} size={34} tone={AVATAR_TONES[i % AVATAR_TONES.length]} />
                             <span>{s.full_name}</span>
                           </span>
                         </td>
@@ -361,7 +364,7 @@ export default function LecturerDashboard() {
         {/* Placements manager */}
         <GlassCard delay={0.15} tone="sage">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg font-bold text-white">🏢 Placement Drives ({placements.length})</h2>
+            <h2 className="bloom-display flex items-center gap-2.5 text-2xl"><span className="bloom-icon-chip bloom-icon-chip--peach">P</span><span>Placement Drives ({placements.length})</span></h2>
             <AnimatedButton onClick={() => openPlacementModal()} className="px-5 py-2.5 text-sm">
               + Add placement
             </AnimatedButton>

@@ -1095,8 +1095,9 @@ nav.sidebar-glass,
 .bloom-page {
   min-height: 100vh;
   background:
-    radial-gradient(circle at 4% 5%, rgba(238, 232, 247, 0.9), transparent 26rem),
-    radial-gradient(circle at 96% 16%, rgba(229, 240, 248, 0.92), transparent 28rem),
+    radial-gradient(circle at 4% 5%, rgba(238, 232, 247, 0.95), transparent 34rem),
+    radial-gradient(circle at 96% 16%, rgba(229, 240, 248, 0.95), transparent 36rem),
+    radial-gradient(circle at 8% 72%, rgba(253, 231, 216, 0.55), transparent 30rem),
     var(--bloom-ivory);
   color: var(--bloom-ink);
 }
@@ -1149,6 +1150,57 @@ body:has(.bloom-page) {
 .bloom-card--peach { background: linear-gradient(135deg, #fff0e5, #fbdcca); }
 .bloom-card--blue { background: linear-gradient(135deg, #edf6fb, #dfedf6); }
 .bloom-card--sage { background: linear-gradient(135deg, #f0f7ef, #deecdf); }
+
+/* Company monogram (Placements) — a pastel circle with the company's
+   initials. Heading icon chip — a small pastel square with a letter.
+   Avatar tones — pastel initials circles. Pure CSS/text, no images. */
+.bloom-monogram {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  color: var(--bloom-ink);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.bloom-monogram--lavender { background: var(--bloom-lavender); }
+.bloom-monogram--peach { background: var(--bloom-peach); }
+.bloom-monogram--blue { background: var(--bloom-blue); }
+.bloom-monogram--sage { background: var(--bloom-sage); }
+.bloom-monogram--lilac { background: var(--bloom-lilac); }
+
+.bloom-icon-chip {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.6rem;
+  background: var(--bloom-lavender);
+  color: var(--bloom-ink);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+.bloom-icon-chip--lg {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.75rem;
+  font-size: 1.05rem;
+}
+.bloom-icon-chip--peach { background: var(--bloom-peach); }
+.bloom-icon-chip--blue { background: var(--bloom-blue); }
+.bloom-icon-chip--sage { background: var(--bloom-sage); }
+
+.bloom-avatar--lavender { background: var(--bloom-lavender); border-color: transparent; color: var(--bloom-ink); }
+.bloom-avatar--peach { background: var(--bloom-peach); border-color: transparent; color: var(--bloom-ink); }
+.bloom-avatar--blue { background: var(--bloom-blue); border-color: transparent; color: var(--bloom-ink); }
+.bloom-avatar--sage { background: var(--bloom-sage); border-color: transparent; color: var(--bloom-ink); }
+.bloom-avatar--lilac { background: var(--bloom-lilac); border-color: transparent; color: var(--bloom-ink); }
 .bloom-button {
   display: inline-flex;
   min-height: 42px;
