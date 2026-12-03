@@ -1106,7 +1106,8 @@ nav.sidebar-glass,
    sit behind the opaque ivory canvas and only cost GPU. The landing
    starfield is untouched (landing has no .bloom-page). */
 body:has(.bloom-page) .auroraglass,
-body:has(.bloom-page) .login-motionscape {
+body:has(.bloom-page) .login-motionscape,
+body:has(.bloom-page) .std-background3d {
   display: none;
 }
 body:has(.bloom-page) {
