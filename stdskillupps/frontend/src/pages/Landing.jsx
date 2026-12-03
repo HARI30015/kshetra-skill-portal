@@ -24,11 +24,11 @@ const fadeUp = {
 function RocketMark() {
   return (
     <div
-      className="mx-auto mb-7 flex h-24 w-24 items-center justify-center rounded-[2rem] border border-white/45 bg-white/[0.08] shadow-[0_0_48px_rgba(255,255,255,0.24),inset_0_1px_0_rgba(255,255,255,0.35)] backdrop-blur-2xl sm:h-28 sm:w-28"
+      className="mx-auto mb-7 flex h-24 w-24 items-center justify-center rounded-[2rem] border-0 bg-[#e0e5ec] shadow-[8px_8px_16px_#b8bec9,-8px_-8px_16px_#ffffff] sm:h-28 sm:w-28"
       aria-label="stdskillupps rocket logo"
       role="img"
     >
-      <svg viewBox="0 0 48 48" width="68" height="68" fill="none" stroke="#fff" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <svg viewBox="0 0 48 48" width="68" height="68" fill="none" stroke="#15213b" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M 9 37 C 10 22 20 10 30 11 C 37 12 40 22 38 37" strokeWidth="1.5" />
         <g transform="rotate(45 24 24)">
           <path d="M 24 5 C 27 11 28.5 17 28.5 23 C 28.5 27 26.5 30 24 31.5 C 21.5 30 19.5 27 19.5 23 C 19.5 17 21 11 24 5 Z" />
@@ -36,8 +36,8 @@ function RocketMark() {
           <path d="M 20.5 25 L 13.5 30.5 Q 17.5 29.5 20.5 27.5 Z" />
           <path d="M 27.5 25 L 34.5 30.5 Q 30.5 29.5 27.5 27.5 Z" />
         </g>
-        <path d="M 10 7.5 L 10.9 10.1 L 13.5 11 L 10.9 11.9 L 10 14.5 L 9.1 11.9 L 6.5 11 L 9.1 10.1 Z" fill="#fff" stroke="none" />
-        <path d="M 38 34.5 L 38.9 37.1 L 41.5 38 L 38.9 38.9 L 38 41.5 L 37.1 38.9 L 34.5 38 L 37.1 37.1 Z" fill="#fff" stroke="none" />
+        <path d="M 10 7.5 L 10.9 10.1 L 13.5 11 L 10.9 11.9 L 10 14.5 L 9.1 11.9 L 6.5 11 L 9.1 10.1 Z" fill="#ff4d6d" stroke="none" />
+        <path d="M 38 34.5 L 38.9 37.1 L 41.5 38 L 38.9 38.9 L 38 41.5 L 37.1 38.9 L 34.5 38 L 37.1 37.1 Z" fill="#ff4d6d" stroke="none" />
       </svg>
     </div>
   );
@@ -61,9 +61,8 @@ export default function Landing() {
               <RocketMark />
             </motion.div>
 
-            {/* Ivory bloom panel over the starfield — the rocket stays on
-                the dark starfield above it; only the hero text + Get
-                Started live inside the light panel. */}
+            {/* Neumorphic landing: the rocket sits on a raised light-grey
+                tile above the hero card; the starfield is gone. */}
             <div className="landing-hero-card mx-auto mt-2 w-full max-w-3xl">
               <motion.p variants={fadeUp} className="bloom-kicker mb-5">
                 [ LIVING INTERFACE ]
