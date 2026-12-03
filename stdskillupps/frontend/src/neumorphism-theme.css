@@ -1,0 +1,317 @@
+:root {
+  --neu-surface: #e0e5ec;
+  --neu-text: #2f3a4a;
+  --neu-muted: #6d7a8d;
+  --neu-shadow-dark: #b8bec9;
+  --neu-shadow-light: #ffffff;
+  --neu-accent: linear-gradient(90deg, #ff4d6d, #ff9a3d);
+  --neu-raised-card: 8px 8px 16px var(--neu-shadow-dark), -8px -8px 16px var(--neu-shadow-light);
+  --neu-raised-button: 6px 6px 12px var(--neu-shadow-dark), -6px -6px 12px var(--neu-shadow-light);
+  --neu-pressed: inset 5px 5px 10px var(--neu-shadow-dark), inset -5px -5px 10px var(--neu-shadow-light);
+  --neu-small-radius: 14px;
+  --neu-card-radius: 22px;
+  --neu-pill: 999px;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  background: var(--neu-surface) !important;
+  color: var(--neu-text) !important;
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* Remove the former dark/aurora/starfield presentation. The application
+   structure and all route behavior remain unchanged. */
+.noise-overlay,
+.landing-starfield,
+.login-motionscape,
+.auroraglass,
+.background-3d,
+.background3d {
+  background: var(--neu-surface) !important;
+}
+.landing-starfield__field,
+.landing-starfield__streaks,
+.landing-shooting-star,
+.login-motionscape__aurora,
+.login-motionscape__glow,
+.login-motionscape__starfield,
+.login-motionscape__streaks,
+.auroraglass__atmosphere,
+.auroraglass__glow,
+.auroraglass__bubbles,
+.auroraglass__vignette {
+  display: none !important;
+}
+
+/* One surface everywhere: no borders, no blur, no glass gradients. */
+.glass,
+.glass-strong,
+.glass-3d,
+.card-hover,
+.dashboard-card,
+.bloom-page,
+.bloom-card,
+.bloom-card--lavender,
+.bloom-card--peach,
+.bloom-card--blue,
+.bloom-card--sage {
+  border: 0 !important;
+  border-radius: var(--neu-card-radius) !important;
+  background: var(--neu-surface) !important;
+  box-shadow: var(--neu-raised-card) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Make old Tailwind text colors readable on the light surface. */
+.text-white,
+.text-zinc-100,
+.text-zinc-200,
+.text-zinc-300,
+.text-zinc-400,
+.text-slate-100,
+.text-slate-200,
+.text-slate-300,
+.text-slate-400 {
+  color: var(--neu-text) !important;
+}
+.text-zinc-500,
+.text-zinc-600,
+.text-slate-500,
+.text-slate-600 {
+  color: var(--neu-muted) !important;
+}
+
+/* Cards and panels stay the same colour as the page; depth comes from paired shadows. */
+section,
+article,
+aside {
+  --tw-bg-opacity: 1;
+}
+
+/* Raised controls. Keep the existing React click handlers and Framer Motion. */
+button:not([data-no-neumorph]),
+.liquid-button,
+.liquid-btn-premium,
+.bloom-button {
+  border: 0 !important;
+  border-radius: var(--neu-pill) !important;
+  background: var(--neu-surface) !important;
+  color: var(--neu-text) !important;
+  box-shadow: var(--neu-raised-button) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  text-shadow: none !important;
+}
+button:not([data-no-neumorph]):hover:not(:disabled),
+.liquid-button:hover,
+.liquid-btn-premium:hover,
+.bloom-button:hover {
+  transform: translateY(-1px);
+  filter: none !important;
+  box-shadow: 8px 8px 16px var(--neu-shadow-dark), -8px -8px 16px var(--neu-shadow-light) !important;
+}
+button:not([data-no-neumorph]):active:not(:disabled),
+.liquid-button:active,
+.liquid-btn-premium:active,
+.bloom-button:active {
+  transform: none;
+  box-shadow: var(--neu-pressed) !important;
+}
+button:disabled,
+.liquid-button:disabled,
+.liquid-btn-premium:disabled {
+  color: var(--neu-muted) !important;
+  box-shadow: 3px 3px 7px var(--neu-shadow-dark), -3px -3px 7px var(--neu-shadow-light) !important;
+}
+
+/* Hide the old liquid-glass layers; LiquidButton click, loading, disabled,
+   keyboard and route behavior remain owned by React. */
+.liquid-base,
+.liquid-highlight,
+.liquid-turbulence,
+.liquid-chromatic,
+.liquid-specular,
+.liquid-depth,
+.liquid-border,
+.liquid-bg,
+.light-sweep,
+.inner-glow {
+  display: none !important;
+}
+.liquid-ripple {
+  display: none !important;
+}
+
+/* The reference uses one coloured action at a time. Primary actions receive
+   the pink-to-orange gradient; other variants remain the neutral surface. */
+button[data-variant="primary"],
+button.liquid-primary,
+.liquid-btn-premium.liquid-primary,
+.bloom-button:not(.bloom-button--soft) {
+  background: var(--neu-accent) !important;
+  color: #ffffff !important;
+  box-shadow: 6px 6px 12px rgba(184, 190, 201, .95), -6px -6px 12px #ffffff !important;
+}
+button[data-variant="primary"]:active,
+button.liquid-primary:active,
+.liquid-btn-premium.liquid-primary:active,
+.bloom-button:not(.bloom-button--soft):active {
+  box-shadow: inset 4px 4px 8px rgba(196, 52, 79, .36), inset -4px -4px 8px rgba(255, 255, 255, .34) !important;
+}
+
+/* Inputs, OTP boxes, search, selects and dropdown wells are pressed inward. */
+input,
+textarea,
+select,
+.input,
+.search-input,
+.dropdown,
+[role="combobox"],
+[role="listbox"] {
+  border: 0 !important;
+  border-radius: var(--neu-small-radius) !important;
+  background: var(--neu-surface) !important;
+  color: var(--neu-text) !important;
+  box-shadow: var(--neu-pressed) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--neu-muted) !important;
+  opacity: 1;
+}
+input:focus,
+textarea:focus,
+select:focus,
+[role="combobox"]:focus,
+[role="listbox"]:focus {
+  outline: none !important;
+  box-shadow: var(--neu-pressed), 0 0 0 3px rgba(255, 109, 126, .34) !important;
+}
+
+/* Sidebar: same surface and raised rows; active orb keeps the existing
+   springing layoutId behavior while adopting the pink-orange accent. */
+nav.glass,
+nav.sidebar-collapsed,
+nav.sidebar-expanded,
+.sidebar-link,
+.sidebar-cta,
+.sidebar-logout,
+.sidebar-toggle,
+.sidebar-avatar {
+  border: 0 !important;
+  background: var(--neu-surface) !important;
+  color: var(--neu-text) !important;
+  box-shadow: var(--neu-raised-button) !important;
+}
+.sidebar-link[aria-current="page"],
+.sidebar-link.liquid-nav-link--active {
+  box-shadow: var(--neu-pressed) !important;
+}
+.sidebar-link:hover,
+.sidebar-cta:hover,
+.sidebar-logout:hover,
+.sidebar-toggle:hover {
+  transform: translateY(-1px);
+}
+.liquid-nav-orb {
+  border: 0 !important;
+  background: var(--neu-accent) !important;
+  box-shadow: 3px 3px 8px rgba(184, 190, 201, .92), -3px -3px 8px #ffffff !important;
+}
+.liquid-nav-orb::after {
+  display: none;
+}
+
+/* Dashboard tabs, chips and selected filters. */
+.dashboard-tabs,
+.dashboard-tab,
+.bloom-chip {
+  border: 0 !important;
+  background: var(--neu-surface) !important;
+  color: var(--neu-text) !important;
+  box-shadow: var(--neu-raised-button) !important;
+}
+.dashboard-tab[aria-current="location"],
+.dashboard-tab[aria-selected="true"],
+[aria-pressed="true"],
+[aria-checked="true"] {
+  background: var(--neu-surface) !important;
+  color: #e64067 !important;
+  box-shadow: var(--neu-pressed) !important;
+}
+.dashboard-tab::before {
+  display: none !important;
+}
+
+/* Progress rails and bars use the only accent colour. */
+progress,
+.progress-track,
+.progress-rail,
+[role="progressbar"] {
+  border: 0 !important;
+  border-radius: var(--neu-pill) !important;
+  background: var(--neu-surface) !important;
+  box-shadow: var(--neu-pressed) !important;
+}
+progress::-webkit-progress-value,
+progress::-moz-progress-bar,
+.progress-fill,
+.progress-bar,
+[role="progressbar"] > * {
+  border-radius: inherit;
+  background: var(--neu-accent) !important;
+}
+
+/* Toasts, loaders, dialogs and the fullscreen button use the same raised skin. */
+[role="dialog"],
+[role="alert"],
+.toast,
+.loader,
+.fullscreen-button {
+  border: 0 !important;
+  background: var(--neu-surface) !important;
+  color: var(--neu-text) !important;
+  box-shadow: var(--neu-raised-card) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+*:focus-visible {
+  outline: none !important;
+  box-shadow: 0 0 0 3px rgba(255, 109, 126, .35), var(--neu-raised-button) !important;
+}
+
+@media (max-width: 767px) {
+  .glass,
+  .glass-strong,
+  .glass-3d,
+  .bloom-card { box-shadow: 5px 5px 10px var(--neu-shadow-dark), -5px -5px 10px var(--neu-shadow-light) !important; }
+  input,
+  textarea,
+  select,
+  .input,
+  .search-input { box-shadow: inset 4px 4px 8px var(--neu-shadow-dark), inset -4px -4px 8px var(--neu-shadow-light) !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  button:not([data-no-neumorph]):hover,
+  .liquid-button:hover,
+  .liquid-btn-premium:hover,
+  .bloom-button:hover { transform: none !important; }
+}
