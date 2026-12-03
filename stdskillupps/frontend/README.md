@@ -1,7 +1,7 @@
 # stdskillupps — Frontend
 
 Student placement-preparation platform. React 18 + Vite 5 + Tailwind CSS 3 + Framer Motion 11.
-Dark glassmorphism UI, mobile-first, animated on every screen.
+Neumorphism UI (light grey surface, soft shadows, pink-to-orange accent), mobile-first, animated on every screen.
 
 ## Prerequisites
 
@@ -14,7 +14,7 @@ Dark glassmorphism UI, mobile-first, animated on every screen.
 ```bash
 cd frontend
 npm install
-cp .env.example .env
+cp ../../.env.example .env
 ```
 
 Fill in `.env`:
@@ -39,7 +39,7 @@ npm run preview # preview the production build
 | --- | --- | --- |
 | `/` | Everyone | Animated landing page |
 | `/login`, `/signup` | Guests | Glass auth cards |
-| `/onboarding` | Students (first login) | 4-step animated setup: year → field → LeetCode → campus-track |
+| `/onboarding` | Students (first login) | 4-step animated setup: year → field → LeetCode → aim company |
 | `/dashboard` | Students | Profile, LeetCode stats sync, year timeline, AI guidance plan, resources |
 | `/lecturer` | Lecturers | Students table with edit modal + placements CRUD |
 | `/placements` | Students, Lecturers | Searchable/filterable placement drives |
@@ -57,7 +57,7 @@ npm run preview # preview the production build
 src/
   main.jsx            # React root, router, auth provider
   App.jsx             # Routes + AnimatePresence page transitions
-  index.css           # Tailwind + fonts, scrollbar, glass/text-gradient/shimmer utilities
+  index.css           # Tailwind + fonts, scrollbar, glass utilities
   supabaseClient.js   # Supabase client
   api.js              # Axios wrapper + every backend endpoint function
   context/AuthContext.jsx

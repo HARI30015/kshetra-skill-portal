@@ -212,17 +212,17 @@ function useResource(key, fetcher, enabled) {
 /* Small UI pieces                                                     */
 /* ------------------------------------------------------------------ */
 
-function Spinner({ size = 20 }) {
+function Spinner() {
   return (
     <span
       aria-hidden="true"
       className="inline-block animate-spin rounded-full border-2 border-white/20 border-t-white"
-      style={{ width: size, height: size }}
+      style={{ width: 20, height: 20 }}
     />
   );
 }
 
-function TapButton({ children, onClick, loading, disabled, variant = 'primary', type = 'button', className = '' }) {
+function TapButton({ children, onClick, loading, variant = 'primary', type = 'button', className = '' }) {
   // Dashboard buttons render the premium LiquidButton (merged 2026-11-21).
   // The old white-pill primary style is gone by design — monochrome glass
   // with the variant as a hover glow, per the new button system.
@@ -231,7 +231,6 @@ function TapButton({ children, onClick, loading, disabled, variant = 'primary', 
       type={type}
       onClick={onClick}
       loading={loading}
-      disabled={disabled}
       variant={variant}
       size="sm"
       className={className}
@@ -241,14 +240,14 @@ function TapButton({ children, onClick, loading, disabled, variant = 'primary', 
   );
 }
 
-function CardLoading({ label, waking, compact }) {
+function CardLoading({ label, waking }) {
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     const t = setTimeout(() => setSlow(true), 5000);
     return () => clearTimeout(t);
   }, []);
   return (
-    <div className={`flex flex-col items-center gap-3 text-center ${compact ? 'mt-3 py-2' : 'mt-8 py-6'}`}>
+    <div className="flex flex-col items-center gap-3 text-center mt-8 py-6">
       <Spinner />
       <p className="text-sm text-zinc-300">{label}</p>
       {(slow || waking) && (
@@ -260,9 +259,9 @@ function CardLoading({ label, waking, compact }) {
   );
 }
 
-function CardError({ message, onRetry, busy, compact }) {
+function CardError({ message, onRetry, busy }) {
   return (
-    <div className={`rounded-2xl border border-white/30 bg-white/10 p-4 text-center ${compact ? 'mt-3' : 'mt-6'}`}>
+    <div className="rounded-2xl border border-white/30 bg-white/10 p-4 text-center mt-6">
       <p className="text-sm text-zinc-200">{message}</p>
       <TapButton variant="secondary" onClick={onRetry} loading={busy} className="mt-3">
         ↻ Retry
@@ -271,7 +270,8 @@ function CardError({ message, onRetry, busy, compact }) {
   );
 }
 
-function AnimatedCounter({ value, duration = 0.9 }) {
+function AnimatedCounter({ value }) {
+  const duration = 0.9;
   const [display, setDisplay] = useState(0);
   useEffect(() => {
     let raf;
@@ -421,8 +421,6 @@ export default function Dashboard() {
   const avatarInputRef = useRef(null);
   const autoSyncKey = useRef('');
   const autoPlanKey = useRef('');
-  const statsRef = useRef(null);
-  statsRef.current = stats.data;
 
   const doSync = useCallback(
     async (opts = {}) => {

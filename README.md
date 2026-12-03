@@ -3,7 +3,7 @@
 A personalised placement preparation platform for students.
 Live site: https://stdskillupps.vercel.app
 
-Students link their LeetCode and CampusTrack profiles, get year-based
+Students link their LeetCode profile, get year-based
 learning guidance (2nd year: language recommendations from profile
 comparison; 3rd year: faster training; 4th year: intensive), and track
 placement readiness. Lecturers can view all student profiles and statuses.

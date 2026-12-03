@@ -10,8 +10,6 @@ venv/
 
 # Node
 node_modules/
-frontend/build/
-frontend/.cache/
 dist/
 
 # OS / local files

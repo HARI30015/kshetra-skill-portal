@@ -3,7 +3,7 @@ import { supabase } from './supabaseClient';
 
 const baseURL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
-export const api = axios.create({
+const api = axios.create({
   baseURL,
   headers: { 'Content-Type': 'application/json' },
   // The backend runs on a free tier that sleeps when idle and can take

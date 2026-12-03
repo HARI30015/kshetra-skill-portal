@@ -32,8 +32,6 @@ export default function AnimatedInput({
   autoComplete,
   inputMode,
   showPasswordToggle = false,
-  min,
-  max,
   maxLength,
   disabled = false,
 }) {
@@ -73,8 +71,6 @@ export default function AnimatedInput({
           required={required}
           autoComplete={autoComplete}
           inputMode={inputMode}
-          min={min}
-          max={max}
           maxLength={maxLength}
           disabled={disabled}
           onFocus={() => setFocused(true)}

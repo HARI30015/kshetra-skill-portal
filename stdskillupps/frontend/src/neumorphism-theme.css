@@ -30,13 +30,10 @@ body {
 .noise-overlay,
 .landing-starfield,
 .login-motionscape,
-.auroraglass,
-.background-3d,
-.background3d {
+.auroraglass {
   background: var(--neu-surface) !important;
 }
 .landing-starfield__field,
-.landing-starfield__streaks,
 .landing-shooting-star,
 .login-motionscape__aurora,
 .login-motionscape__glow,
@@ -54,7 +51,6 @@ body {
 .glass-strong,
 .glass-3d,
 .card-hover,
-.dashboard-card,
 .bloom-page,
 .bloom-card,
 .bloom-card--lavender,
@@ -75,16 +71,10 @@ body {
 .text-zinc-200,
 .text-zinc-300,
 .text-zinc-400,
-.text-slate-100,
-.text-slate-200,
-.text-slate-300,
-.text-slate-400 {
+.text-slate-100 {
   color: var(--neu-text) !important;
 }
-.text-zinc-500,
-.text-zinc-600,
-.text-slate-500,
-.text-slate-600 {
+.text-zinc-500 {
   color: var(--neu-muted) !important;
 }
 
@@ -139,10 +129,7 @@ button:disabled,
 .liquid-chromatic,
 .liquid-specular,
 .liquid-depth,
-.liquid-border,
-.liquid-bg,
-.light-sweep,
-.inner-glow {
+.liquid-border {
   display: none !important;
 }
 .liquid-ripple {
@@ -169,12 +156,7 @@ button.liquid-primary:active,
 /* Inputs, OTP boxes, search, selects and dropdown wells are pressed inward. */
 input,
 textarea,
-select,
-.input,
-.search-input,
-.dropdown,
-[role="combobox"],
-[role="listbox"] {
+select {
   border: 0 !important;
   border-radius: var(--neu-small-radius) !important;
   background: var(--neu-surface) !important;
@@ -190,9 +172,7 @@ textarea::placeholder {
 }
 input:focus,
 textarea:focus,
-select:focus,
-[role="combobox"]:focus,
-[role="listbox"]:focus {
+select:focus {
   outline: none !important;
   box-shadow: var(--neu-pressed), 0 0 0 3px rgba(255, 109, 126, .34) !important;
 }
@@ -233,8 +213,7 @@ nav.sidebar-expanded,
 
 /* Dashboard tabs, chips and selected filters. */
 .dashboard-tabs,
-.dashboard-tab,
-.bloom-chip {
+.dashboard-tab {
   border: 0 !important;
   background: var(--neu-surface) !important;
   color: var(--neu-text) !important;
@@ -252,39 +231,6 @@ nav.sidebar-expanded,
   display: none !important;
 }
 
-/* Progress rails and bars use the only accent colour. */
-progress,
-.progress-track,
-.progress-rail,
-[role="progressbar"] {
-  border: 0 !important;
-  border-radius: var(--neu-pill) !important;
-  background: var(--neu-surface) !important;
-  box-shadow: var(--neu-pressed) !important;
-}
-progress::-webkit-progress-value,
-progress::-moz-progress-bar,
-.progress-fill,
-.progress-bar,
-[role="progressbar"] > * {
-  border-radius: inherit;
-  background: var(--neu-accent) !important;
-}
-
-/* Toasts, loaders, dialogs and the fullscreen button use the same raised skin. */
-[role="dialog"],
-[role="alert"],
-.toast,
-.loader,
-.fullscreen-button {
-  border: 0 !important;
-  background: var(--neu-surface) !important;
-  color: var(--neu-text) !important;
-  box-shadow: var(--neu-raised-card) !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-}
-
 *:focus-visible {
   outline: none !important;
   box-shadow: 0 0 0 3px rgba(255, 109, 126, .35), var(--neu-raised-button) !important;
@@ -297,9 +243,7 @@ progress::-moz-progress-bar,
   .bloom-card { box-shadow: 5px 5px 10px var(--neu-shadow-dark), -5px -5px 10px var(--neu-shadow-light) !important; }
   input,
   textarea,
-  select,
-  .input,
-  .search-input { box-shadow: inset 4px 4px 8px var(--neu-shadow-dark), inset -4px -4px 8px var(--neu-shadow-light) !important; }
+  select { box-shadow: inset 4px 4px 8px var(--neu-shadow-dark), inset -4px -4px 8px var(--neu-shadow-light) !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {

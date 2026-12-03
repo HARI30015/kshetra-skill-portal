@@ -24,8 +24,8 @@ import { galaxyUrl } from '../assets/galaxy';
 // To PREVIEW without editing code, open any page of the site with ?bg=<name>
 // (e.g. https://stdskillupps.vercel.app/login?bg=spiral). The preview lasts for
 // that browser tab only (sessionStorage); the saved default is DEFAULT_BG_THEME.
-export const BG_THEMES = ['nebula', 'starfield', 'spiral', 'milkyway'];
-export const DEFAULT_BG_THEME = 'nebula';
+const BG_THEMES = ['nebula', 'starfield', 'spiral', 'milkyway'];
+const DEFAULT_BG_THEME = 'nebula';
 
 const W = (a) => `rgba(255,255,255,${a})`;
 

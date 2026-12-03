@@ -8,7 +8,7 @@ const first = (s) => Array.from(String(s || ''))[0] || '';
 
 // Initials from the display name; falls back to the email's local part.
 // Returns '' when neither is available.
-export function getInitials(name, email) {
+function getInitials(name, email) {
   const n = String(name || '').trim();
   if (n) {
     const parts = n.split(/\s+/).filter(Boolean);
@@ -26,7 +26,7 @@ export function getInitials(name, email) {
   return '';
 }
 
-export default function Avatar({ name, email, avatarPath, size = 36, solid = false, tone = '', className = '' }) {
+export default function Avatar({ name, email, avatarPath, size = 36, solid = false, tone = '' }) {
   const [photoUrl, setPhotoUrl] = useState('');
   const initials = getInitials(name, email);
 
@@ -65,7 +65,7 @@ export default function Avatar({ name, email, avatarPath, size = 36, solid = fal
       : solid
         ? 'border-white bg-white text-black shadow-glow'
         : 'border-white/40 bg-white/10 text-white'
-  } ${className}`;
+  }`;
   const style = { width: size, height: size, fontSize: Math.max(Math.round(size * 0.38), 11) };
 
   return photoUrl ? (

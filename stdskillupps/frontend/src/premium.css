@@ -92,18 +92,6 @@ button[data-variant='danger'] {
   background: linear-gradient(135deg, rgba(244, 63, 94, 0.15), rgba(225, 29, 72, 0.15));
   --button-glow: rgba(244, 63, 94, 0.5);
 }
-button[data-variant='success'] {
-  color: #eafff3;
-  border-color: rgba(110,231,183,0.42);
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(5, 150, 105, 0.15));
-  --button-glow: rgba(16, 185, 129, 0.5);
-}
-button[data-variant='gold'] {
-  color: #fff8e7;
-  border-color: rgba(253,230,138,0.46);
-  background: linear-gradient(135deg, rgba(251, 191, 36, 0.15), rgba(245, 158, 11, 0.15));
-  --button-glow: rgba(251, 191, 36, 0.5);
-}
 button[data-variant='ghost'] {
   color: #e2e8f0;
   border-color: rgba(255, 255, 255, 0.1);
@@ -144,11 +132,7 @@ button:not([data-no-glass]):not(.liquid-btn-premium):not(:disabled):active {
 /* Desktop sidebar: a quiet icon rail that expands into the full navigation. */
 @media (min-width: 768px) {
   nav.sidebar-collapsed,
-  nav.sidebar-expanded { position: relative; }
-  nav.sidebar-collapsed,
-  nav.sidebar-expanded {
-    transition: width 360ms cubic-bezier(0.2,0.78,0.2,1), padding 360ms ease, box-shadow 360ms ease;
-  }
+  nav.sidebar-expanded { position: relative; transition: width 360ms cubic-bezier(0.2,0.78,0.2,1), padding 360ms ease, box-shadow 360ms ease; }
   nav.sidebar-collapsed {
     width: 5.6rem;
     align-self: flex-start;
@@ -405,7 +389,6 @@ button:not([data-no-motion]):focus-visible {
   button:not([data-no-glass])::before { transition: none !important; opacity: 0 !important; transform: none !important; }
   button:not([data-no-glass])::after { transition: none !important; }
   button:not([data-no-motion]):focus-visible { animation: none !important; }
-  .dashboard-tab { transition: none !important; }
 }
 
 /* Aurora gradient bubbles background for student and lecturer dashboards.
@@ -1075,7 +1058,6 @@ nav.sidebar-glass,
 
 :root {
   --bloom-ivory: #fbfaf7;
-  --bloom-paper: #ffffff;
   --bloom-ink: #15213b;
   --bloom-muted: #687083;
   --bloom-lavender: #eee8f7;
@@ -1123,15 +1105,6 @@ body:has(.bloom-page) {
   color: var(--bloom-ink);
 }
 
-/* Landing headline: the same editorial serif, but in ivory for the dark
-   starfield. Never use the dark-ink bloom-display here — it would vanish
-   on the dark background. */
-.landing-display {
-  font-family: "Libertinus Serif", Georgia, "Times New Roman", serif;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: #fbfaf7;
-}
 .bloom-kicker {
   color: #8c668a;
   font-size: 0.68rem;
@@ -1352,13 +1325,6 @@ body:has(.bloom-page) {
   box-shadow: 0 6px 18px rgba(159, 18, 57, 0.12);
   --button-glow: rgba(159, 18, 57, 0.25);
 }
-.bloom-page button[data-variant='gold'] {
-  background: linear-gradient(135deg, #fef3c7, #fde68a);
-  color: #92400e;
-  border-color: rgba(180, 83, 9, 0.3);
-  box-shadow: 0 6px 18px rgba(180, 83, 9, 0.14);
-  --button-glow: rgba(180, 83, 9, 0.25);
-}
 /* LiquidButton (AnimatedButton) on bloom pages: navy primary, soft
    white secondary / ghost, rose danger. The white liquid layers are
    glints that read fine on navy and vanish on white. */
@@ -1421,9 +1387,6 @@ body:has(.bloom-page) {
    lilac on ivory instead of white-on-dark. */
 .bloom-page [class*="bg-white/25"] { background-color: var(--bloom-lilac); }
 
-@media (max-width: 767px) {
-  .bloom-page .dashboard-tabs { animation: none; }
-}
 @media (prefers-reduced-motion: reduce) {
   .bloom-page .dashboard-tabs { animation: none !important; }
 }

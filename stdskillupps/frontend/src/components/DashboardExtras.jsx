@@ -14,7 +14,7 @@ function nextMilestone(value, steps) {
 }
 
 // Slim ring. `value` / `max` decide the fill; children render in the middle.
-export function ProgressRing({ value, max, size = 56, stroke = 5, children }) {
+function ProgressRing({ value, max, size = 56, stroke = 5, children }) {
   const target = max > 0 ? Math.min(Math.max(value / max, 0), 1) : 0;
   const [shown, setShown] = useState(0);
   useEffect(() => {

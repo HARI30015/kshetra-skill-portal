@@ -17,8 +17,6 @@ export default function LiquidButton({
   variant = 'primary',
   className = '',
   size = 'md',
-  fullWidth = false,
-  icon = null,
 }) {
   const reduceMotion = useReducedMotion();
   const buttonRef = useRef(null);
@@ -87,7 +85,7 @@ export default function LiquidButton({
       whileHover={reduceMotion ? undefined : { scale: 1.04, y: -2 }}
       whileTap={reduceMotion ? undefined : { scale: 0.96 }}
       transition={{ type: 'spring', stiffness: 450, damping: 22, mass: 0.6 }}
-      className={`liquid-btn-premium relative inline-flex touch-manipulation select-none items-center justify-center gap-2.5 overflow-hidden rounded-full font-semibold disabled:cursor-not-allowed disabled:opacity-40 ${variantStyles[variant]} ${sizes[size]} ${fullWidth ? 'w-full' : ''} ${className}`}
+      className={`liquid-btn-premium relative inline-flex touch-manipulation select-none items-center justify-center gap-2.5 overflow-hidden rounded-full font-semibold disabled:cursor-not-allowed disabled:opacity-40 ${variantStyles[variant]} ${sizes[size]} ${className}`}
     >
       {/* Layer 1: Base liquid body with mouse-tracking gradient */}
       <div className="liquid-base absolute inset-0" />
@@ -138,7 +136,6 @@ export default function LiquidButton({
 
       {/* Content */}
       <span className={`relative z-20 flex items-center gap-2.5 text-shadow-liquid ${loading ? 'opacity-60' : ''}`}>
-        {icon && <span className="liquid-icon">{icon}</span>}
         {children}
       </span>
     </motion.button>
