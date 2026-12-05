@@ -266,8 +266,12 @@ nav.sidebar-expanded,
    rail, all variants — is transparent frosted glass, so the
    Neumorphism background theme shows through the button.
    Recipe (from the GlassButton component): white tint
-   rgba(255,255,255,0.10), backdrop blur(14px) saturate(1.25)
-   brightness(1.04), 1.5px white border, soft outer shadow.
+   rgba(255,255,255,0.10), backdrop blur(14px) saturate(1.25),
+   1.5px white border, soft outer shadow. NOTE 2026-12-05: the
+   recipe's brightness(1.04) was REMOVED — on the near-white
+   Neumorphism background it brightened the backdrop past white
+   (clipped to pure white), so buttons looked solid white instead
+   of see-through. Without it the button shows the true backdrop.
    The white top-reflection gradient is deliberately NOT included —
    it would make the top of the button non-transparent.
    Shapes, sizes, padding and layout are untouched: this block only
@@ -303,8 +307,8 @@ button.liquid-primary,
 .sidebar-link,
 .dashboard-tab {
   background: rgba(255, 255, 255, 0.10) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(1.25) brightness(1.04) !important;
-  backdrop-filter: blur(14px) saturate(1.25) brightness(1.04) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.25) !important;
+  backdrop-filter: blur(14px) saturate(1.25) !important;
   border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
   color: #15213b !important;
   box-shadow:
