@@ -403,15 +403,30 @@ button:focus-visible,
 }
 
 /* Drop the white diagonal light-sweep layer (premium.css
-   button::before): a near-opaque white band that would flash across
-   the transparent button on hover. The faint ::after inner edge is
-   kept — it is a hairline border, not a fill. */
+   button::before) and the inner-edge layer (premium.css
+   button::after): the sweep is a near-opaque white band that would
+   flash across the transparent button on hover, and the ::after's
+   dark bottom inset shadow was darkening the middle of the submit
+   button. The faint ::after inner edge is NOT kept — the glass
+   rule's own 1.5px white border replaces it.
+   Specificity note: the premium sweep/edge rules are
+   button:not([data-no-glass])::before/::after (0,1,2), which beats
+   plain button::before (0,0,2), so the :not([data-no-glass])
+   selectors are mirrored here too. */
 button::before,
+button::after,
 .liquid-button::before,
+.liquid-button::after,
 .liquid-btn-premium::before,
+.liquid-btn-premium::after,
 .bloom-button::before,
+.bloom-button::after,
 .sidebar-link::before,
-.dashboard-tab::before {
+.sidebar-link::after,
+.dashboard-tab::before,
+.dashboard-tab::after,
+button:not([data-no-glass])::before,
+button:not([data-no-glass])::after {
   display: none !important;
 }
 
