@@ -272,6 +272,16 @@ nav.sidebar-expanded,
    Neumorphism background it brightened the backdrop past white
    (clipped to pure white), so buttons looked solid white instead
    of see-through. Without it the button shows the true backdrop.
+   NOTE 2026-12-05 #2: the blur itself was then REMOVED too —
+   jsdom proved every button's computed background is the 10%
+   tint, yet the live signup buttons still measured 19–25 points
+   off the card (pills 249, submit centre 205 vs card 224), which
+   only the backdrop-filter's live sampling can do (it was pulling
+   colours from behind the card's layer). On this site's uniform
+   Neumorphism surfaces a blur is a visual no-op anyway — the
+   card behind is one flat colour — so the tint + border + shadow
+   carry the glass look alone, and the buttons now read the true
+   card colour through the tint.
    The white top-reflection gradient is deliberately NOT included —
    it would make the top of the button non-transparent.
    Shapes, sizes, padding and layout are untouched: this block only
@@ -307,8 +317,8 @@ button.liquid-primary,
 .sidebar-link,
 .dashboard-tab {
   background: rgba(255, 255, 255, 0.10) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(1.25) !important;
-  backdrop-filter: blur(14px) saturate(1.25) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
   border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
   color: #15213b !important;
   box-shadow:
