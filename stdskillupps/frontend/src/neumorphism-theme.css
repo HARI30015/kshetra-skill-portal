@@ -259,3 +259,149 @@ nav.sidebar-expanded,
   .liquid-btn-premium:hover,
   .bloom-button:hover { transform: none !important; }
 }
+
+/* ================================================================
+   SITE-WIDE TRANSPARENT GLASS BUTTONS (2026-12-05, user request)
+   Every button on the site — landing, auth, dashboard, sidebar
+   rail, all variants — is transparent frosted glass, so the
+   Neumorphism background theme shows through the button.
+   Recipe (from the GlassButton component): white tint
+   rgba(255,255,255,0.10), backdrop blur(14px) saturate(1.25)
+   brightness(1.04), 1.5px white border, soft outer shadow.
+   The white top-reflection gradient is deliberately NOT included —
+   it would make the top of the button non-transparent.
+   Shapes, sizes, padding and layout are untouched: this block only
+   changes fill, border, shadow, blur and text colour.
+   REVERT: delete this whole block and the Neumorphism button rules
+   above take over again.
+   How it wins: every selector below mirrors (or extends) the
+   Neumorphism button selectors, so specificity ties and this block —
+   being later in this file, the last stylesheet loaded — wins.
+   All fill properties use !important.
+   NOTE: .sidebar-link and .dashboard-tab are <a> elements, not
+   <button>s, but they ARE the sidebar rail buttons and dashboard
+   tabs the user sees — so they are covered too. The orange ember
+   orb (.liquid-nav-orb) is a div highlight, not a button, and is
+   deliberately NOT touched.
+   ================================================================ */
+
+/* Base: transparent glass, dark text (white text would vanish on the
+   light theme once the fill goes transparent). Icons use
+   currentColor, so they follow the text colour automatically. */
+button:not([data-no-neumorph]),
+button,
+.liquid-button,
+.liquid-btn-premium,
+.bloom-button,
+.sidebar-link,
+.dashboard-tab {
+  background: rgba(255, 255, 255, 0.10) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.25) brightness(1.04) !important;
+  backdrop-filter: blur(14px) saturate(1.25) brightness(1.04) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+  color: #15213b !important;
+  box-shadow:
+    0 7px 14px rgba(20, 30, 50, 0.16),
+    0 1px 2px rgba(20, 30, 50, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0 rgba(20, 30, 50, 0.10) !important;
+  text-shadow: none !important;
+}
+
+/* Hover: slightly brighter glass (+0.06 opacity, per the recipe).
+   Transform/filter are left alone — the existing hover lift and
+   Framer Motion springs keep working as before. */
+button:not([data-no-neumorph]):hover:not(:disabled),
+button:hover:not(:disabled),
+.liquid-button:hover,
+.liquid-btn-premium:hover,
+.bloom-button:hover,
+.sidebar-link:hover,
+.dashboard-tab:hover {
+  background: rgba(255, 255, 255, 0.16) !important;
+  box-shadow:
+    0 9px 18px rgba(20, 30, 50, 0.18),
+    0 1px 2px rgba(20, 30, 50, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -1px 0 rgba(20, 30, 50, 0.10) !important;
+}
+
+/* Press: shadow collapses, like the recipe's press depth. Transform
+   is left alone — Framer Motion owns it on LiquidButton, and the
+   global CSS press scale owns it on native buttons. */
+button:not([data-no-neumorph]):active:not(:disabled),
+button:active:not(:disabled),
+.liquid-button:active,
+.liquid-btn-premium:active,
+.bloom-button:active,
+.sidebar-link:active,
+.dashboard-tab:active {
+  background: rgba(255, 255, 255, 0.16) !important;
+  box-shadow:
+    0 3px 7px rgba(20, 30, 50, 0.12),
+    inset 0 2px 6px rgba(20, 30, 50, 0.12),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.50) !important;
+}
+
+/* Disabled: muted text, soft shadow — the Neumorphism rule's intent. */
+button:disabled,
+.liquid-button:disabled,
+.liquid-btn-premium:disabled,
+.bloom-button:disabled,
+.sidebar-link:disabled,
+.dashboard-tab:disabled {
+  color: #6d7a8d !important;
+  box-shadow:
+    0 3px 7px rgba(20, 30, 50, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.40) !important;
+}
+
+/* Keyboard focus: keep the pink focus ring, over the glass shadow. */
+button:focus-visible,
+.liquid-button:focus-visible,
+.liquid-btn-premium:focus-visible,
+.bloom-button:focus-visible,
+.sidebar-link:focus-visible,
+.dashboard-tab:focus-visible {
+  outline: none !important;
+  box-shadow:
+    0 0 0 3px rgba(255, 109, 126, 0.35),
+    0 7px 14px rgba(20, 30, 50, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55) !important;
+}
+
+/* Active tab / pressed toggle: deeper tint + pink text (the existing
+   wayfinding signal), pressed-in shadow. */
+.dashboard-tab[aria-current="location"],
+.dashboard-tab[aria-selected="true"],
+[aria-pressed="true"],
+[aria-checked="true"] {
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: #e64067 !important;
+  box-shadow:
+    inset 5px 5px 10px rgba(20, 30, 50, 0.12),
+    inset -5px -5px 10px rgba(255, 255, 255, 0.60) !important;
+}
+
+/* Drop the white diagonal light-sweep layer (premium.css
+   button::before): a near-opaque white band that would flash across
+   the transparent button on hover. The faint ::after inner edge is
+   kept — it is a hairline border, not a fill. */
+button::before,
+.liquid-button::before,
+.liquid-btn-premium::before,
+.bloom-button::before,
+.sidebar-link::before,
+.dashboard-tab::before {
+  display: none !important;
+}
+
+/* The dark label shadow from the old liquid system would smudge
+   under dark text on glass — drop it inside buttons. */
+button .text-shadow-liquid,
+.liquid-button .text-shadow-liquid,
+.liquid-btn-premium .text-shadow-liquid,
+.sidebar-link .text-shadow-liquid,
+.dashboard-tab .text-shadow-liquid {
+  text-shadow: none !important;
+}
