@@ -277,7 +277,10 @@ nav.sidebar-expanded,
    How it wins: every selector below mirrors (or extends) the
    Neumorphism button selectors, so specificity ties and this block —
    being later in this file, the last stylesheet loaded — wins.
-   All fill properties use !important.
+   All fill properties use !important. The primary gradient rule
+   above uses two-class selectors (.liquid-btn-premium.liquid-primary,
+   .bloom-button:not(.bloom-button--soft)), so those selectors are
+   mirrored here too — otherwise the pink-orange gradient would win.
    NOTE: .sidebar-link and .dashboard-tab are <a> elements, not
    <button>s, but they ARE the sidebar rail buttons and dashboard
    tabs the user sees — so they are covered too. The orange ember
@@ -290,6 +293,10 @@ nav.sidebar-expanded,
    currentColor, so they follow the text colour automatically. */
 button:not([data-no-neumorph]),
 button,
+button[data-variant="primary"],
+button.liquid-primary,
+.liquid-btn-premium.liquid-primary,
+.bloom-button:not(.bloom-button--soft),
 .liquid-button,
 .liquid-btn-premium,
 .bloom-button,
@@ -313,6 +320,10 @@ button,
    Framer Motion springs keep working as before. */
 button:not([data-no-neumorph]):hover:not(:disabled),
 button:hover:not(:disabled),
+button[data-variant="primary"]:hover:not(:disabled),
+button.liquid-primary:hover:not(:disabled),
+.liquid-btn-premium.liquid-primary:hover:not(:disabled),
+.bloom-button:not(.bloom-button--soft):hover:not(:disabled),
 .liquid-button:hover,
 .liquid-btn-premium:hover,
 .bloom-button:hover,
@@ -331,6 +342,10 @@ button:hover:not(:disabled),
    global CSS press scale owns it on native buttons. */
 button:not([data-no-neumorph]):active:not(:disabled),
 button:active:not(:disabled),
+button[data-variant="primary"]:active:not(:disabled),
+button.liquid-primary:active:not(:disabled),
+.liquid-btn-premium.liquid-primary:active:not(:disabled),
+.bloom-button:not(.bloom-button--soft):active:not(:disabled),
 .liquid-button:active,
 .liquid-btn-premium:active,
 .bloom-button:active,
