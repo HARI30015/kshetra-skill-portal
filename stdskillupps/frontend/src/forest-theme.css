@@ -1264,5 +1264,9 @@ body:has(.onboarding-page) .sidebar-glass {
   color: #173B32 !important;
 }
 #student-weekly-schedule .from-zinc-900\/80 {
-  --tw-gradient-from: rgba(251, 246, 234, 0.95) !important;
+  /* Short, light fade: the old 64px / 95%-cream fade washed the last
+     visible lines pale in the collapsed view. 24px / 70% only softens
+     the cut-off line; lines above stay fully dark. */
+  height: 1.5rem !important;
+  --tw-gradient-from: rgba(251, 246, 234, 0.7) !important;
 }
