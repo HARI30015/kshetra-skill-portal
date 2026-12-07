@@ -3,21 +3,31 @@
    The user's own research: reference image
    stdskillupps-theme-forest-beige-purple.png (dashboard mockup).
 
-   REPLACES the Neumorphism light-grey theme (neumorphism-theme.css)
-   and the transparent glass-button look, site-wide. Loaded LAST in
+   REPLACES the Neumorphism light-grey theme (neumorphism-theme.css),
+   site-wide — EXCEPT buttons, which keep the pre-theme transparent
+   glass look (restored 2026-12-07, user: "I need old buttons style").
+   Loaded LAST in
    main.jsx (after neumorphism-theme.css) so these rules win the
    cascade; the Neumorphism file is left intact underneath, so
    deleting this file + its import restores the old look.
 
+   NOTE 2026-12-07 (user: "I need old buttons style, dont change
+   the buttons style and animations"): the button rules that were
+   in this file were REMOVED, so every button renders with the
+   pre-theme transparent glass look from neumorphism-theme.css
+   (10% white tint, 1.5px white border, dark navy #15213b text,
+   hover lift + Framer Motion springs intact). Forest backgrounds,
+   cream cards, dark green sidebar and text colours stay as they are.
+
    PALETTE (two dominants + one unusual accent):
-     forest green  #173B32 — sidebar, dark text, headings, primary CTA
+     forest green  #173B32 — sidebar, dark text, headings
      warm beige    #F1E9D8 — page background / canvas
      warm cream    #FBF6EA — cards, panels, inputs, modals
      muted green   #B8D8C0 — soft success / secondary tints
-     electric purple #8B5CF6 — SPARINGLY: "Generate my plan" (.forest-
-       generate-btn), key progress indicators, selected focus chip,
-       kicker. ~85-90% of the UI stays green / beige / cream / muted
-       green; purple is never a general background.
+     electric purple #8B5CF6 — SPARINGLY: key progress indicators,
+       selected focus chip, kicker. (Buttons are old glass now — see
+       note above.) ~85-90% of the UI stays green / beige / cream /
+       muted green; purple is never a general background.
 
    HOW IT WORKS: the old theme was built on two token sets, so this
    file mostly redefines those tokens and then restyles the same
@@ -29,8 +39,9 @@
    JSX (bg-white/10, text-zinc-300, border-white/20, ...) are remapped
    to the forest palette with attribute selectors. No markup was
    duplicated and no feature, route, API or behaviour was touched.
-   The only JSX change is className-only: the two "Generate my plan"
-   buttons in Dashboard.jsx carry .forest-generate-btn (purple).
+   JSX changes are className-only hooks (auth/onboarding page
+   wrappers); the .forest-generate-btn hook was removed when buttons
+   were restored to the old glass look.
    ================================================================ */
 
 :root {
@@ -367,22 +378,6 @@ body:has(.bloom-page) {
 .bloom-icon-chip--blue { background: var(--bloom-blue) !important; }
 .bloom-icon-chip--sage { background: var(--bloom-sage) !important; }
 
-/* Placement tier filter chips. */
-.bloom-page .bloom-filter--active {
-  background: var(--forest) !important;
-  color: var(--forest-cream) !important;
-  border-color: transparent !important;
-  box-shadow: 0 8px 20px rgba(23, 59, 50, 0.22) !important;
-}
-.bloom-page .bloom-filter--inactive {
-  background: var(--forest-cream) !important;
-  color: var(--forest-muted-text) !important;
-  border-color: var(--forest-line) !important;
-}
-.bloom-page .bloom-filter--inactive:hover {
-  background: rgba(184, 216, 192, 0.35) !important;
-  color: var(--forest) !important;
-}
 
 /* Toast: a dark forest pill with cream text (kept dark by design). */
 .bloom-page .bloom-toast {
@@ -394,230 +389,20 @@ body:has(.bloom-page) {
   color: var(--forest-cream) !important;
 }
 
-/* Dashboard tabs: cream pill rail, forest active tab. */
-.dashboard-tabs,
-.dashboard-tab {
-  border: 1px solid var(--forest-line) !important;
-  background: var(--forest-cream) !important;
-  color: var(--forest-muted-text) !important;
-  box-shadow: var(--forest-shadow) !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-  animation: none !important;
-}
-.dashboard-tab {
-  box-shadow: none !important;
-}
-.dashboard-tab:hover {
-  color: var(--forest) !important;
-  background: rgba(184, 216, 192, 0.35) !important;
-  border-color: rgba(23, 59, 50, 0.20) !important;
-}
-.dashboard-tab[aria-current="location"],
-.dashboard-tab[aria-selected="true"] {
-  background: var(--forest) !important;
-  color: var(--forest-cream) !important;
-  box-shadow: 0 8px 20px rgba(23, 59, 50, 0.22) !important;
-}
-.dashboard-tab::before {
-  display: none !important;
-}
+/* Dashboard tabs: intentionally NOT styled here — the pre-theme
+   glass rules in neumorphism-theme.css own them (restored
+   2026-12-07 per the user: old buttons style on every dashboard). */
 
-/* ---------------------------------------------------------------- */
-/* Buttons. Base = cream with forest text and a thin forest border.  */
-/* Primary = forest green. The single most important action          */
-/* ("Generate my plan", .forest-generate-btn) = electric purple.     */
-/* The old liquid layers and the white light-sweep stay hidden.      */
-/* ---------------------------------------------------------------- */
-
-button:not([data-no-neumorph]),
-button,
-button[data-variant="primary"],
-button.liquid-primary,
-.liquid-btn-premium.liquid-primary,
-.bloom-button:not(.bloom-button--soft),
-.liquid-button,
-.liquid-btn-premium,
-.bloom-button,
-.sidebar-link,
-.dashboard-tab {
-  background: var(--forest-cream) !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-  border: 1px solid var(--forest-line-strong) !important;
-  color: var(--forest) !important;
-  box-shadow: var(--forest-shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
-  text-shadow: none !important;
-}
-
-button:not([data-no-neumorph]):hover:not(:disabled),
-button:hover:not(:disabled),
-button[data-variant="primary"]:hover:not(:disabled),
-button.liquid-primary:hover:not(:disabled),
-.liquid-btn-premium.liquid-primary:hover:not(:disabled),
-.bloom-button:not(.bloom-button--soft):hover:not(:disabled),
-.liquid-button:hover,
-.liquid-btn-premium:hover,
-.bloom-button:hover,
-.sidebar-link:hover,
-.dashboard-tab:hover {
-  background: #FFFFFF !important;
-  filter: none !important;
-  box-shadow: 0 8px 20px rgba(23, 59, 50, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
-}
-
-button:not([data-no-neumorph]):active:not(:disabled),
-button:active:not(:disabled),
-button[data-variant="primary"]:active:not(:disabled),
-button.liquid-primary:active:not(:disabled),
-.liquid-btn-premium.liquid-primary:active:not(:disabled),
-.bloom-button:not(.bloom-button--soft):active:not(:disabled),
-.liquid-button:active,
-.liquid-btn-premium:active,
-.bloom-button:active,
-.sidebar-link:active,
-.dashboard-tab:active {
-  box-shadow: 0 2px 8px rgba(23, 59, 50, 0.12), inset 0 2px 6px rgba(23, 59, 50, 0.10) !important;
-}
-
-button:disabled,
-.liquid-button:disabled,
-.liquid-btn-premium:disabled,
-.bloom-button:disabled,
-.sidebar-link:disabled,
-.dashboard-tab:disabled {
-  color: var(--forest-muted-text) !important;
-  box-shadow: 0 2px 8px rgba(23, 59, 50, 0.08) !important;
-}
-
-/* Primary CTA: forest green, cream text. */
-button[data-variant="primary"],
-button.liquid-primary,
-.liquid-btn-premium.liquid-primary,
-.bloom-button:not(.bloom-button--soft),
-.liquid-button[data-variant="primary"] {
-  background: var(--forest) !important;
-  border-color: rgba(23, 59, 50, 0.50) !important;
-  color: var(--forest-cream) !important;
-  box-shadow: 0 8px 20px rgba(23, 59, 50, 0.28) !important;
-  --button-glow: rgba(23, 59, 50, 0.25);
-}
-button[data-variant="primary"]:hover:not(:disabled),
-button.liquid-primary:hover:not(:disabled),
-.liquid-btn-premium.liquid-primary:hover:not(:disabled),
-.bloom-button:not(.bloom-button--soft):hover:not(:disabled),
-.liquid-button[data-variant="primary"]:hover:not(:disabled) {
-  background: var(--forest-soft) !important;
-  box-shadow: 0 12px 26px rgba(23, 59, 50, 0.34) !important;
-}
-
-/* The most important action — "Generate my plan" (Dashboard, two
-   buttons carry .forest-generate-btn via className). Purple, used
-   nowhere else as a button fill. */
-button.forest-generate-btn,
-.liquid-btn-premium.forest-generate-btn {
-  background: var(--forest-purple) !important;
-  border-color: rgba(139, 92, 246, 0.50) !important;
-  color: #FFFFFF !important;
-  box-shadow: 0 8px 20px rgba(139, 92, 246, 0.35) !important;
-  --button-glow: rgba(139, 92, 246, 0.35);
-}
-button.forest-generate-btn:hover:not(:disabled),
-.liquid-btn-premium.forest-generate-btn:hover:not(:disabled) {
-  background: var(--forest-purple-deep) !important;
-  box-shadow: 0 12px 26px rgba(139, 92, 246, 0.45) !important;
-}
-
-/* Secondary = the cream base (explicit, so it never inherits the
-   old navy/white treatments). Ghost = transparent. Danger keeps a
-   clear rose warning — never purple. */
-button[data-variant="secondary"],
-button.liquid-secondary,
-.liquid-btn-premium.liquid-secondary,
-.bloom-button--soft {
-  background: var(--forest-cream) !important;
-  border-color: var(--forest-line-strong) !important;
-  color: var(--forest) !important;
-  box-shadow: var(--forest-shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
-  --button-glow: rgba(23, 59, 50, 0.15);
-}
-button[data-variant="ghost"],
-button.liquid-ghost,
-.liquid-btn-premium.liquid-ghost {
-  background: transparent !important;
-  border-color: var(--forest-line) !important;
-  color: var(--forest) !important;
-  box-shadow: none !important;
-  --button-glow: rgba(23, 59, 50, 0.15);
-}
-button[data-variant="danger"],
-button.liquid-danger,
-.liquid-btn-premium.liquid-danger {
-  background: #FDE8E8 !important;
-  border-color: rgba(159, 18, 57, 0.25) !important;
-  color: #9F1239 !important;
-  box-shadow: 0 6px 18px rgba(159, 18, 57, 0.12) !important;
-  --button-glow: rgba(159, 18, 57, 0.25);
-}
-.liquid-btn-premium.liquid-danger .text-shadow-liquid,
-.liquid-btn-premium.liquid-secondary .text-shadow-liquid,
-.liquid-btn-premium.liquid-ghost .text-shadow-liquid {
-  text-shadow: none !important;
-}
-
-/* Liquid layers + sweep/edge layers stay hidden (as before). */
-.liquid-base,
-.liquid-highlight,
-.liquid-turbulence,
-.liquid-chromatic,
-.liquid-specular,
-.liquid-depth,
-.liquid-border,
-.liquid-ripple {
-  display: none !important;
-}
-button::before,
-button::after,
-.liquid-button::before,
-.liquid-button::after,
-.liquid-btn-premium::before,
-.liquid-btn-premium::after,
-.bloom-button::before,
-.bloom-button::after,
-.sidebar-link::before,
-.sidebar-link::after,
-.dashboard-tab::before,
-.dashboard-tab::after,
-button:not([data-no-glass])::before,
-button:not([data-no-glass])::after {
-  display: none !important;
-}
-button .text-shadow-liquid,
-.liquid-button .text-shadow-liquid,
-.liquid-btn-premium .text-shadow-liquid,
-.sidebar-link .text-shadow-liquid,
-.dashboard-tab .text-shadow-liquid {
-  text-shadow: none !important;
-}
-
-/* Visible keyboard focus: electric purple ring. */
-*:focus-visible {
-  outline: none !important;
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.40) !important;
-}
-button:focus-visible,
-.liquid-button:focus-visible,
-.liquid-btn-premium:focus-visible,
-.bloom-button:focus-visible,
-.sidebar-link:focus-visible,
-.dashboard-tab:focus-visible,
-input:focus-visible,
-textarea:focus-visible,
-select:focus-visible,
-a:focus-visible {
-  outline: none !important;
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.40), var(--forest-shadow-sm) !important;
-}
+/* Buttons: intentionally NOT styled here — the pre-theme transparent
+   glass rules in neumorphism-theme.css own every button site-wide
+   (10% white tint, 1.5px white border, dark navy #15213b text, hover
+   lift + Framer Motion springs intact; restored 2026-12-07 per the
+   user). The forest base / primary / generate-btn / secondary /
+   ghost / danger / focus rules that were here were removed. The
+   liquid-layer and ::before/::after hiding rules were duplicates
+   of the old glass block, so nothing is lost. Sidebar chrome on
+   the dark panel (.liquid-nav-link, toggle, logout, CTA, orb) is
+   styled in the Sidebar section below and is untouched. */
 
 /* ---------------------------------------------------------------- */
 /* Sidebar: dark forest green panel (the reference). Rows are bare   */
@@ -854,14 +639,6 @@ circle[stroke="rgba(21,33,59,0.14)"] {
 .bg-black.text-white {
   color: var(--forest-cream) !important;
 }
-/* Fullscreen button: dark forest pill, cream icon. */
-button.fixed {
-  background: rgba(23, 59, 50, 0.85) !important;
-  color: var(--forest-cream) !important;
-  border-color: rgba(251, 246, 234, 0.25) !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-}
 /* Loader arcs are forest on beige (border-t/r-white remaps above
    already handle this); the label stays muted via .text-zinc-300. */
 
@@ -914,10 +691,6 @@ button.fixed {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
-  button:not([data-no-neumorph]):hover,
-  .liquid-button:hover,
-  .liquid-btn-premium:hover,
-  .bloom-button:hover { transform: none !important; }
 }
 
 /* ================================================================
@@ -929,12 +702,11 @@ button.fixed {
    sit LAST so they win over Parts 1–2 wherever the images differ.
 
    What the images change vs Parts 1–2:
-   • PRIMARY ACTION BUTTONS ARE PURPLE (#8B5CF6), not forest green:
-     Get started, Start your journey, Sign in, Create account,
-     Continue, Generate my plan, View details, Set as aim company,
-     Save changes, Create assignment, Open problem, Sync. Forest
-     green stays for the sidebar, headings, dark panels, footer,
-     and success/on-track greens. Secondary stays cream.
+   • PRIMARY ACTION BUTTONS were purple (#8B5CF6) in the mocks, but
+     on 2026-12-07 the user said "I need old buttons style" — the
+     purple/forest button rules were removed, so all buttons render
+     with the pre-theme transparent glass look. Purple stays for
+     progress indicators, focus chip and kicker only.
    • AUTH + ONBOARDING ARE SPLIT LAYOUTS: dark forest-green left
      panel (botanical) + beige canvas + centred cream card on the
      right. The real pages have no left panel in their markup, so
@@ -946,10 +718,10 @@ button.fixed {
    • LANDING HERO IS OPEN (no card around the headline; the accent
      word "brighter" is solid purple) and the FOOTER IS DARK FOREST
      with cream text, full-bleed.
-   • SELECTED / ACTIVE = PURPLE family: tier filter chip, dashboard
-     section-tab (light purple pill), focus-week chip (already
+   • SELECTED / ACTIVE = PURPLE family: focus-week chip (already
      purple via the amber remap), progress fills (onboarding bar,
-     signup steps), LeetCode ring (already purple).
+     signup steps), LeetCode ring (already purple). Tier filter
+     chips and dashboard tabs keep the old glass look (2026-12-07).
    • PROFILE inputs are pale sage green in the mock (scoped to
      #student-profile only); auth/onboarding inputs read white
      against the cream card. Everything else keeps cream inputs.
@@ -966,59 +738,13 @@ button.fixed {
      as they actually exist.
    ================================================================ */
 
-/* ---------------------------------------------------------------- */
-/* A. Primary action buttons: electric purple, white text.           */
-/* Same selectors as Part 2's primary block, later = wins.           */
-/* ---------------------------------------------------------------- */
-
-button[data-variant="primary"],
-button.liquid-primary,
-.liquid-btn-premium.liquid-primary,
-.bloom-button:not(.bloom-button--soft),
-.liquid-button[data-variant="primary"] {
-  background: var(--forest-purple) !important;
-  border-color: rgba(139, 92, 246, 0.50) !important;
-  color: #FFFFFF !important;
-  box-shadow: 0 8px 20px rgba(139, 92, 246, 0.35) !important;
-  --button-glow: rgba(139, 92, 246, 0.35);
-}
-button[data-variant="primary"]:hover:not(:disabled),
-button.liquid-primary:hover:not(:disabled),
-.liquid-btn-premium.liquid-primary:hover:not(:disabled),
-.bloom-button:not(.bloom-button--soft):hover:not(:disabled),
-.liquid-button[data-variant="primary"]:hover:not(:disabled) {
-  background: var(--forest-purple-deep) !important;
-  box-shadow: 0 12px 26px rgba(139, 92, 246, 0.45) !important;
-}
-
-/* Selected choice chips (year pills, field chips, aim-company
-   chips) carry data-variant="primary" AND a dark text class
-   (text-black / text-slate-950). On the purple fill that text
-   must be white, not forest. */
-.liquid-button[data-variant="primary"].text-black,
-.liquid-button[data-variant="primary"].text-slate-950 {
-  color: #FFFFFF !important;
-}
 
 /* ---------------------------------------------------------------- */
-/* B. Selected = purple: tier filter chip, dashboard section tab,    */
-/* progress fills (onboarding bar + signup step segments).           */
+/* B. Progress fills are purple (onboarding bar + signup step        */
+/* segments). Selected buttons/chips keep the old glass look.        */
 /* ---------------------------------------------------------------- */
 
-.bloom-page .bloom-filter--active {
-  background: var(--forest-purple) !important;
-  color: #FFFFFF !important;
-  border-color: transparent !important;
-  box-shadow: 0 8px 20px rgba(139, 92, 246, 0.35) !important;
-}
 
-.dashboard-tab[aria-current="location"],
-.dashboard-tab[aria-selected="true"] {
-  background: var(--bloom-lavender) !important;
-  color: var(--forest) !important;
-  border-color: rgba(139, 92, 246, 0.35) !important;
-  box-shadow: 0 4px 14px rgba(139, 92, 246, 0.18) !important;
-}
 
 /* Progress fills: onboarding top bar + signup step segments. */
 .bg-\[var\(--bloom-ink\)\] {
@@ -1135,11 +861,7 @@ footer a {
 .auth-page a {
   color: var(--forest-purple-soft) !important;
 }
-.auth-page button[data-no-glass] {
-  color: var(--forest-purple-soft) !important;
-}
-.auth-page a:hover,
-.auth-page button[data-no-glass]:hover:not(:disabled) {
+.auth-page a:hover {
   color: var(--forest-purple-deep) !important;
 }
 
@@ -1264,9 +986,8 @@ body:has(.onboarding-page) .sidebar-glass {
   color: #173B32 !important;
 }
 #student-weekly-schedule .from-zinc-900\/80 {
-  /* Short, light fade: the old 64px / 95%-cream fade washed the last
-     visible lines pale in the collapsed view. 24px / 70% only softens
-     the cut-off line; lines above stay fully dark. */
-  height: 1.5rem !important;
-  --tw-gradient-from: rgba(251, 246, 234, 0.7) !important;
+  /* No fade at all: even the short 24px / 70% fade washed the last
+     visible line ("Skills: ...") pale in the collapsed view.
+     The "Show full schedule" button already signals more below. */
+  display: none !important;
 }

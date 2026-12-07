@@ -1167,7 +1167,7 @@ export default function Dashboard() {
               <p className="mt-2 text-xl font-bold text-white">{currentTopic || (r ? 'Your plan is ready' : 'Your personal plan is being built…')}</p>
               <p className="mt-1 text-sm text-zinc-300">Pick up where you left off and keep your streak alive.</p>
               {!r && (
-                <TapButton onClick={() => doGenerate()} loading={planBusy} className="mt-4 forest-generate-btn">
+                <TapButton onClick={() => doGenerate()} loading={planBusy} className="mt-4">
                   {planBusy ? 'Generating…' : 'Generate my plan'}
                 </TapButton>
               )}
@@ -1577,7 +1577,7 @@ export default function Dashboard() {
           <GlassCard delay={0.15} tone="lavender">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="bloom-display flex items-center gap-2.5 text-2xl"><span className="bloom-icon-chip bloom-icon-chip--blue">M</span><span>My plan</span></h2>
-              <TapButton onClick={() => doGenerate()} loading={planBusy} className="forest-generate-btn">
+              <TapButton onClick={() => doGenerate()} loading={planBusy}>
                 {planBusy ? 'Generating…' : r ? '✨ Regenerate' : '✨ Generate'}
               </TapButton>
             </div>
