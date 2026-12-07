@@ -365,6 +365,98 @@ function ProfileWait({ onRetry, onLogout, loggingOut }) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Plan-markdown renderer (no new dependency)                          */
+/* The adaptive planner stores plan_text as light Markdown, but the    */
+/* dashboard used to print it raw, so "#", "**" and "-" showed         */
+/* literally. These helpers render only the markers the planner        */
+/* actually emits (see backend/services/recommender.py): "# " / "## "  */
+/* / "### " headings, "**bold**", "_italic_" and "- " list lines.     */
+/* The raw scheduleText and the weekMatches parsing are untouched.     */
+/* ------------------------------------------------------------------ */
+
+function renderInline(text, keyPrefix) {
+  const parts = String(text).split(/(\*\*[^*\n]+\*\*|_[^_\n]+_)/g);
+  return parts.map((part, i) => {
+    const key = `${keyPrefix}-${i}`;
+    if (part.length > 4 && part.startsWith('**') && part.endsWith('**')) {
+      return <strong key={key}>{part.slice(2, -2)}</strong>;
+    }
+    if (part.length > 2 && part.startsWith('_') && part.endsWith('_')) {
+      return <em key={key}>{part.slice(1, -1)}</em>;
+    }
+    return <span key={key}>{part}</span>;
+  });
+}
+
+function renderSchedulePara(p, pi) {
+  const lines = String(p).split('\n').map((l) => l.trim()).filter(Boolean);
+  const blocks = [];
+  let list = null;
+  const flushList = () => {
+    if (list) {
+      blocks.push(list);
+      list = null;
+    }
+  };
+  lines.forEach((line) => {
+    if (line.startsWith('### ')) {
+      flushList();
+      blocks.push({ kind: 'h3', text: line.slice(4) });
+    } else if (line.startsWith('## ')) {
+      flushList();
+      blocks.push({ kind: 'h2', text: line.slice(3) });
+    } else if (line.startsWith('# ')) {
+      flushList();
+      blocks.push({ kind: 'h1', text: line.slice(2) });
+    } else if (line.startsWith('- ')) {
+      if (!list) list = { kind: 'ul', items: [] };
+      list.items.push(line.slice(2));
+    } else {
+      flushList();
+      blocks.push({ kind: 'p', text: line });
+    }
+  });
+  flushList();
+  return (
+    <div className="space-y-1.5">
+      {blocks.map((b, bi) => {
+        if (b.kind === 'h1') {
+          return (
+            <h2 key={bi} className="pt-1 text-lg font-bold">
+              {renderInline(b.text, `p${pi}h1-${bi}`)}
+            </h2>
+          );
+        }
+        if (b.kind === 'h2') {
+          return (
+            <h3 key={bi} className="pt-1 text-base font-bold">
+              {renderInline(b.text, `p${pi}h2-${bi}`)}
+            </h3>
+          );
+        }
+        if (b.kind === 'h3') {
+          return (
+            <h4 key={bi} className="pt-0.5 text-sm font-bold">
+              {renderInline(b.text, `p${pi}h3-${bi}`)}
+            </h4>
+          );
+        }
+        if (b.kind === 'ul') {
+          return (
+            <ul key={bi} className="list-disc space-y-1 pl-5">
+              {b.items.map((it, ii) => (
+                <li key={ii}>{renderInline(it, `p${pi}u${bi}-${ii}`)}</li>
+              ))}
+            </ul>
+          );
+        }
+        return <p key={bi}>{renderInline(b.text, `p${pi}p-${bi}`)}</p>;
+      })}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* Dashboard                                                           */
 /* ------------------------------------------------------------------ */
 
@@ -983,9 +1075,9 @@ export default function Dashboard() {
             <p className="mb-3 text-sm font-semibold text-zinc-300">📅 Your exact schedule</p>
             <div className={`relative space-y-3 ${scheduleLong && !scheduleOpen ? 'max-h-60 overflow-hidden' : ''}`}>
               {scheduleParas.map((p, i) => (
-                <p key={i} className="whitespace-pre-line text-sm leading-relaxed text-zinc-200">
-                  {p}
-                </p>
+                <div key={i} className="text-sm leading-relaxed">
+                  {renderSchedulePara(p, i)}
+                </div>
               ))}
               {scheduleLong && !scheduleOpen && (
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-zinc-900/80 to-transparent" />

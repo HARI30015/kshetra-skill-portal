@@ -1240,3 +1240,29 @@ body:has(.onboarding-page) .sidebar-glass {
     padding-left: 1rem !important;
   }
 }
+
+/* ---------------------------------------------------------------- */
+/* "Your exact schedule" box (#student-weekly-schedule, Dashboard):  */
+/* the box kept dark-theme classes (text-zinc-200/300, bg-white/5,    */
+/* zinc-900 fade) while its card went cream, so some lines read as    */
+/* pale cream on white. Scoped to this box only: solid cream          */
+/* background, dark forest text throughout, cream collapse fade.      */
+/* ---------------------------------------------------------------- */
+
+#student-weekly-schedule {
+  background: #FBF6EA !important;
+  border-color: rgba(23, 59, 50, 0.14) !important;
+}
+#student-weekly-schedule p,
+#student-weekly-schedule li,
+#student-weekly-schedule h2,
+#student-weekly-schedule h3,
+#student-weekly-schedule h4,
+#student-weekly-schedule span,
+#student-weekly-schedule strong,
+#student-weekly-schedule em {
+  color: #173B32 !important;
+}
+#student-weekly-schedule .from-zinc-900\/80 {
+  --tw-gradient-from: rgba(251, 246, 234, 0.95) !important;
+}
