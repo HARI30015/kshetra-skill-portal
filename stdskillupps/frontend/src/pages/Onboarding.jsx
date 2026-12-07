@@ -266,7 +266,7 @@ export default function Onboarding() {
   const current = steps[step];
 
   return (
-    <PageWrapper className="bloom-page">
+    <PageWrapper className="bloom-page onboarding-page">
       <main className="flex min-h-screen w-full flex-col justify-center px-4 pb-10 pt-28">
         <motion.div
           initial={{ opacity: 0, y: 30 }}

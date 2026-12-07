@@ -246,7 +246,7 @@ export default function Login() {
   }
 
   return (
-    <PageWrapper className="bloom-page">
+    <PageWrapper className="bloom-page auth-page auth-login">
       <main className="flex min-h-screen items-center justify-center px-4 pb-10 pt-24">
         <motion.div
           initial={{ opacity: 0, y: 12 }}

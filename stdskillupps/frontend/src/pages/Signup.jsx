@@ -222,7 +222,7 @@ export default function Signup() {
   const stepIndex = ['details', 'code', 'password'].indexOf(step);
 
   return (
-    <PageWrapper className="bloom-page">
+    <PageWrapper className="bloom-page auth-page auth-signup">
       <main className="flex min-h-screen items-center justify-center px-4 pb-10 pt-24">
         <motion.div
           key={step}

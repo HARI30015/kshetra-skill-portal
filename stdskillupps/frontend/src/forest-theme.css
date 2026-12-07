@@ -1,0 +1,1242 @@
+/* ================================================================
+   FOREST GREEN + BEIGE + ELECTRIC PURPLE THEME (2026-12-07)
+   The user's own research: reference image
+   stdskillupps-theme-forest-beige-purple.png (dashboard mockup).
+
+   REPLACES the Neumorphism light-grey theme (neumorphism-theme.css)
+   and the transparent glass-button look, site-wide. Loaded LAST in
+   main.jsx (after neumorphism-theme.css) so these rules win the
+   cascade; the Neumorphism file is left intact underneath, so
+   deleting this file + its import restores the old look.
+
+   PALETTE (two dominants + one unusual accent):
+     forest green  #173B32 — sidebar, dark text, headings, primary CTA
+     warm beige    #F1E9D8 — page background / canvas
+     warm cream    #FBF6EA — cards, panels, inputs, modals
+     muted green   #B8D8C0 — soft success / secondary tints
+     electric purple #8B5CF6 — SPARINGLY: "Generate my plan" (.forest-
+       generate-btn), key progress indicators, selected focus chip,
+       kicker. ~85-90% of the UI stays green / beige / cream / muted
+       green; purple is never a general background.
+
+   HOW IT WORKS: the old theme was built on two token sets, so this
+   file mostly redefines those tokens and then restyles the same
+   selectors the Neumorphism file used (same specificity + !important,
+   later in the cascade = wins):
+     --bloom-* : premium.css bloom layer + JSX var(--bloom-*) refs
+     --neu-*   : neumorphism-theme.css surfaces
+   On top of that, the many dark-theme Tailwind utilities left in the
+   JSX (bg-white/10, text-zinc-300, border-white/20, ...) are remapped
+   to the forest palette with attribute selectors. No markup was
+   duplicated and no feature, route, API or behaviour was touched.
+   The only JSX change is className-only: the two "Generate my plan"
+   buttons in Dashboard.jsx carry .forest-generate-btn (purple).
+   ================================================================ */
+
+:root {
+  /* Bloom tokens (premium.css + JSX var(--bloom-*) refs). */
+  --bloom-ivory: #FBF6EA;   /* cream surface (was #fbfaf7) */
+  --bloom-ink: #173B32;     /* forest green (was #15213b) */
+  --bloom-muted: #5A6B5C;   /* muted forest-grey text (was #687083) */
+  --bloom-lavender: #EFEAFB; /* light purple tint (icon chips) */
+  --bloom-peach: #F7EEDD;   /* warm beige tint */
+  --bloom-blue: #E3EFE6;    /* soft green tint */
+  --bloom-sage: #E6F0E7;    /* soft green tint */
+  --bloom-lilac: #DCCFEF;   /* light purple line/accent */
+  --bloom-line: rgba(23, 59, 50, 0.14);
+  --bloom-shadow: 0 10px 28px rgba(23, 59, 50, 0.10);
+  --bloom-radius: 22px;
+  --bloom-pill: 999px;
+
+  /* Neumorphism tokens: surfaces become cream, canvas is overridden
+     to beige directly below (body / .bloom-page). */
+  --neu-surface: #FBF6EA;
+  --neu-text: #173B32;
+  --neu-muted: #5A6B5C;
+  --neu-shadow-dark: #D8CDB4;
+  --neu-shadow-light: #FFFFFF;
+  --neu-accent: linear-gradient(90deg, #173B32, #2F6B4F);
+  --neu-raised-card: 0 10px 28px rgba(23, 59, 50, 0.10);
+  --neu-raised-button: 0 4px 14px rgba(23, 59, 50, 0.10);
+  --neu-pressed: inset 0 2px 6px rgba(23, 59, 50, 0.12);
+  --neu-small-radius: 14px;
+  --neu-card-radius: 22px;
+  --neu-pill: 999px;
+
+  /* Forest theme tokens (own names, for rules below). */
+  --forest: #173B32;
+  --forest-deep: #0F2A23;
+  --forest-soft: #2F6B4F;
+  --forest-muted-text: #5A6B5C;
+  --forest-faint-text: #6E7F70;
+  --forest-beige: #F1E9D8;
+  --forest-cream: #FBF6EA;
+  --forest-line: rgba(23, 59, 50, 0.14);
+  --forest-line-strong: rgba(23, 59, 50, 0.28);
+  --forest-shadow: 0 10px 28px rgba(23, 59, 50, 0.10);
+  --forest-shadow-sm: 0 4px 14px rgba(23, 59, 50, 0.10);
+  --forest-green-tint: #B8D8C0;
+  --forest-purple: #8B5CF6;
+  --forest-purple-deep: #7C3AED;
+  --forest-purple-soft: #6D28D9;
+}
+
+/* ---------------------------------------------------------------- */
+/* Canvas: warm beige everywhere. The fixed decorative backgrounds   */
+/* (starfield / aurora / motionscape / galaxy) stay hidden — the     */
+/* Neumorphism file already hides their children, and the bloom      */
+/* .bloom-page rule hides the layers themselves.                     */
+/* ---------------------------------------------------------------- */
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  background: var(--forest-beige) !important;
+  background-image: none !important;
+  color: var(--forest) !important;
+}
+
+.noise-overlay {
+  background: var(--forest-beige) !important;
+}
+
+.bloom-page {
+  background: var(--forest-beige) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: var(--forest) !important;
+}
+
+body:has(.bloom-page) {
+  background-color: var(--forest-beige) !important;
+  background-image: none !important;
+}
+
+.noise-overlay,
+.landing-starfield,
+.login-motionscape,
+.auroraglass,
+.std-background3d {
+  background: var(--forest-beige) !important;
+}
+.std-background3d {
+  background: var(--forest) !important;
+}
+
+/* ---------------------------------------------------------------- */
+/* Text: dark-theme Tailwind colours become forest text.             */
+/* Dark-surface exceptions live at the end of this file.             */
+/* ---------------------------------------------------------------- */
+
+.text-white,
+.text-zinc-100,
+.text-slate-100 {
+  color: var(--forest) !important;
+}
+.text-zinc-200 {
+  color: #3E4F42 !important;
+}
+.text-zinc-300 {
+  color: var(--forest-muted-text) !important;
+}
+.text-zinc-400,
+.text-gray-400 {
+  color: var(--forest-faint-text) !important;
+}
+.text-zinc-500 {
+  color: #7A8A7C !important;
+}
+.text-black {
+  color: var(--forest) !important;
+}
+.placeholder-zinc-400::placeholder {
+  color: #8A978C !important;
+}
+
+/* Links / accents that were sky blue become deep green. */
+[class*="text-sky-100"] {
+  color: #2F6B4F !important;
+}
+[class*="decoration-sky-100"] {
+  text-decoration-color: rgba(47, 107, 79, 0.45) !important;
+}
+
+/* Status colours, darkened for light cards. */
+[class*="text-emerald-300"],
+[class*="text-emerald-100"] {
+  color: #2F5D3A !important;
+}
+[class*="text-amber-50"] {
+  color: #5A4632 !important;
+}
+[class*="text-fuchsia-100"] {
+  color: var(--forest-purple-soft) !important;
+}
+/* The focus-area chip (amber) becomes the purple accent. */
+[class*="text-amber-300"] {
+  color: var(--forest-purple-soft) !important;
+}
+
+/* Serif display + kicker. */
+.bloom-display {
+  color: var(--forest) !important;
+}
+.bloom-kicker {
+  color: var(--forest-purple-soft) !important;
+}
+
+/* ---------------------------------------------------------------- */
+/* Surfaces: translucent white panels become faint forest tints on   */
+/* cream; slate/zinc dark surfaces become forest/cream. Solid white  */
+/* is left alone — it is only used for small chips, badges and       */
+/* circles, where white-on-cream is the intended contrast.           */
+/* ---------------------------------------------------------------- */
+
+[class*="bg-white/5"] {
+  background-color: rgba(23, 59, 50, 0.035) !important;
+}
+[class*="bg-white/10"] {
+  background-color: rgba(23, 59, 50, 0.06) !important;
+}
+[class*="bg-white/15"] {
+  background-color: rgba(23, 59, 50, 0.09) !important;
+}
+[class*="bg-white/20"] {
+  background-color: rgba(23, 59, 50, 0.12) !important;
+}
+[class*="bg-white/25"] {
+  background-color: rgba(139, 92, 246, 0.15) !important;
+}
+[class*="bg-white/["] {
+  background-color: rgba(23, 59, 50, 0.05) !important;
+}
+[class*="bg-slate-950"] {
+  background-color: var(--forest-cream) !important;
+}
+[class*="bg-zinc-900"] {
+  background-color: var(--forest) !important;
+}
+[class*="bg-black/60"] {
+  background-color: rgba(23, 59, 50, 0.55) !important;
+}
+.bg-black {
+  background-color: var(--forest) !important;
+}
+
+/* Borders: translucent white becomes faint forest lines. */
+[class*="border-white/5"] {
+  border-color: rgba(23, 59, 50, 0.06) !important;
+}
+[class*="border-white/10"] {
+  border-color: rgba(23, 59, 50, 0.10) !important;
+}
+[class*="border-white/15"] {
+  border-color: rgba(23, 59, 50, 0.14) !important;
+}
+[class*="border-white/20"] {
+  border-color: rgba(23, 59, 50, 0.18) !important;
+}
+[class*="border-white/25"] {
+  border-color: rgba(23, 59, 50, 0.22) !important;
+}
+[class*="border-white/30"] {
+  border-color: rgba(23, 59, 50, 0.26) !important;
+}
+[class*="border-white/40"] {
+  border-color: rgba(23, 59, 50, 0.34) !important;
+}
+[class*="border-white/50"] {
+  border-color: rgba(23, 59, 50, 0.42) !important;
+}
+[class*="border-white/70"] {
+  border-color: rgba(23, 59, 50, 0.55) !important;
+}
+[class*="border-t-white"] {
+  border-top-color: var(--forest) !important;
+}
+[class*="border-r-white"] {
+  border-right-color: var(--forest) !important;
+}
+[class*="border-b-white"] {
+  border-bottom-color: var(--forest) !important;
+}
+[class*="border-l-white"] {
+  border-left-color: var(--forest) !important;
+}
+
+/* Accent washes: sky / emerald become muted green; amber becomes
+   purple (focus chip) or warm beige (note box); fuchsia becomes
+   purple; zinc becomes a faint forest wash. */
+[class*="bg-sky-100"],
+[class*="bg-sky-200"] {
+  background-color: rgba(184, 216, 192, 0.35) !important;
+}
+[class*="border-sky-100"] {
+  border-color: var(--forest-line) !important;
+}
+[class*="border-sky-200"] {
+  border-color: rgba(47, 107, 79, 0.30) !important;
+}
+[class*="bg-emerald-500"] {
+  background-color: rgba(184, 216, 192, 0.40) !important;
+}
+[class*="border-emerald-500"] {
+  border-color: rgba(47, 107, 79, 0.35) !important;
+}
+[class*="bg-emerald-200"] {
+  background-color: rgba(184, 216, 192, 0.30) !important;
+}
+[class*="border-emerald-200"] {
+  border-color: rgba(47, 107, 79, 0.30) !important;
+}
+[class*="bg-amber-500"] {
+  background-color: rgba(139, 92, 246, 0.12) !important;
+}
+[class*="border-amber-500"] {
+  border-color: rgba(139, 92, 246, 0.35) !important;
+}
+[class*="bg-amber-100"] {
+  background-color: #F7EEDD !important;
+}
+[class*="border-amber-200"] {
+  border-color: rgba(23, 59, 50, 0.20) !important;
+}
+[class*="bg-fuchsia-200"] {
+  background-color: rgba(139, 92, 246, 0.10) !important;
+}
+[class*="border-fuchsia-200"] {
+  border-color: rgba(124, 58, 237, 0.30) !important;
+}
+[class*="bg-zinc-200"] {
+  background-color: rgba(23, 59, 50, 0.06) !important;
+}
+[class*="border-zinc-200"] {
+  border-color: var(--forest-line) !important;
+}
+
+/* ---------------------------------------------------------------- */
+/* Cards and panels: warm cream on the beige canvas, thin forest     */
+/* borders, one restrained soft shadow. No paired neumorphic         */
+/* shadows, no blur, no glass gradients.                             */
+/* ---------------------------------------------------------------- */
+
+.glass,
+.glass-strong,
+.glass-3d,
+.card-hover,
+.bloom-card {
+  border: 1px solid var(--forest-line) !important;
+  border-radius: var(--neu-card-radius) !important;
+  background: var(--forest-cream) !important;
+  box-shadow: var(--forest-shadow) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 32px rgba(23, 59, 50, 0.14) !important;
+}
+
+/* Bloom tone tints — all inside the forest family. */
+.bloom-card--lavender {
+  background: linear-gradient(135deg, #F4EFFC, #EDE7F9) !important;
+}
+.bloom-card--peach {
+  background: linear-gradient(135deg, #FBF3E4, #F7EEDD) !important;
+}
+.bloom-card--blue {
+  background: linear-gradient(135deg, #EAF3EC, #DFF0E4) !important;
+}
+.bloom-card--sage {
+  background: linear-gradient(135deg, #EDF4EE, #E0EEE2) !important;
+}
+
+/* Monogram circles + icon chips use the redefined bloom tokens. */
+.bloom-monogram--lavender { background: var(--bloom-lavender) !important; }
+.bloom-monogram--peach { background: var(--bloom-peach) !important; }
+.bloom-monogram--blue { background: var(--bloom-blue) !important; }
+.bloom-monogram--sage { background: var(--bloom-sage) !important; }
+.bloom-monogram--lilac { background: var(--bloom-lilac) !important; }
+.bloom-icon-chip { background: var(--bloom-lavender) !important; color: var(--forest) !important; }
+.bloom-icon-chip--peach { background: var(--bloom-peach) !important; }
+.bloom-icon-chip--blue { background: var(--bloom-blue) !important; }
+.bloom-icon-chip--sage { background: var(--bloom-sage) !important; }
+
+/* Placement tier filter chips. */
+.bloom-page .bloom-filter--active {
+  background: var(--forest) !important;
+  color: var(--forest-cream) !important;
+  border-color: transparent !important;
+  box-shadow: 0 8px 20px rgba(23, 59, 50, 0.22) !important;
+}
+.bloom-page .bloom-filter--inactive {
+  background: var(--forest-cream) !important;
+  color: var(--forest-muted-text) !important;
+  border-color: var(--forest-line) !important;
+}
+.bloom-page .bloom-filter--inactive:hover {
+  background: rgba(184, 216, 192, 0.35) !important;
+  color: var(--forest) !important;
+}
+
+/* Toast: a dark forest pill with cream text (kept dark by design). */
+.bloom-page .bloom-toast {
+  background-color: var(--forest) !important;
+  color: var(--forest-cream) !important;
+  border-color: rgba(251, 246, 234, 0.25) !important;
+}
+.bloom-page .bloom-toast.text-zinc-200 {
+  color: var(--forest-cream) !important;
+}
+
+/* Dashboard tabs: cream pill rail, forest active tab. */
+.dashboard-tabs,
+.dashboard-tab {
+  border: 1px solid var(--forest-line) !important;
+  background: var(--forest-cream) !important;
+  color: var(--forest-muted-text) !important;
+  box-shadow: var(--forest-shadow) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  animation: none !important;
+}
+.dashboard-tab {
+  box-shadow: none !important;
+}
+.dashboard-tab:hover {
+  color: var(--forest) !important;
+  background: rgba(184, 216, 192, 0.35) !important;
+  border-color: rgba(23, 59, 50, 0.20) !important;
+}
+.dashboard-tab[aria-current="location"],
+.dashboard-tab[aria-selected="true"] {
+  background: var(--forest) !important;
+  color: var(--forest-cream) !important;
+  box-shadow: 0 8px 20px rgba(23, 59, 50, 0.22) !important;
+}
+.dashboard-tab::before {
+  display: none !important;
+}
+
+/* ---------------------------------------------------------------- */
+/* Buttons. Base = cream with forest text and a thin forest border.  */
+/* Primary = forest green. The single most important action          */
+/* ("Generate my plan", .forest-generate-btn) = electric purple.     */
+/* The old liquid layers and the white light-sweep stay hidden.      */
+/* ---------------------------------------------------------------- */
+
+button:not([data-no-neumorph]),
+button,
+button[data-variant="primary"],
+button.liquid-primary,
+.liquid-btn-premium.liquid-primary,
+.bloom-button:not(.bloom-button--soft),
+.liquid-button,
+.liquid-btn-premium,
+.bloom-button,
+.sidebar-link,
+.dashboard-tab {
+  background: var(--forest-cream) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: 1px solid var(--forest-line-strong) !important;
+  color: var(--forest) !important;
+  box-shadow: var(--forest-shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
+  text-shadow: none !important;
+}
+
+button:not([data-no-neumorph]):hover:not(:disabled),
+button:hover:not(:disabled),
+button[data-variant="primary"]:hover:not(:disabled),
+button.liquid-primary:hover:not(:disabled),
+.liquid-btn-premium.liquid-primary:hover:not(:disabled),
+.bloom-button:not(.bloom-button--soft):hover:not(:disabled),
+.liquid-button:hover,
+.liquid-btn-premium:hover,
+.bloom-button:hover,
+.sidebar-link:hover,
+.dashboard-tab:hover {
+  background: #FFFFFF !important;
+  filter: none !important;
+  box-shadow: 0 8px 20px rgba(23, 59, 50, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+}
+
+button:not([data-no-neumorph]):active:not(:disabled),
+button:active:not(:disabled),
+button[data-variant="primary"]:active:not(:disabled),
+button.liquid-primary:active:not(:disabled),
+.liquid-btn-premium.liquid-primary:active:not(:disabled),
+.bloom-button:not(.bloom-button--soft):active:not(:disabled),
+.liquid-button:active,
+.liquid-btn-premium:active,
+.bloom-button:active,
+.sidebar-link:active,
+.dashboard-tab:active {
+  box-shadow: 0 2px 8px rgba(23, 59, 50, 0.12), inset 0 2px 6px rgba(23, 59, 50, 0.10) !important;
+}
+
+button:disabled,
+.liquid-button:disabled,
+.liquid-btn-premium:disabled,
+.bloom-button:disabled,
+.sidebar-link:disabled,
+.dashboard-tab:disabled {
+  color: var(--forest-muted-text) !important;
+  box-shadow: 0 2px 8px rgba(23, 59, 50, 0.08) !important;
+}
+
+/* Primary CTA: forest green, cream text. */
+button[data-variant="primary"],
+button.liquid-primary,
+.liquid-btn-premium.liquid-primary,
+.bloom-button:not(.bloom-button--soft),
+.liquid-button[data-variant="primary"] {
+  background: var(--forest) !important;
+  border-color: rgba(23, 59, 50, 0.50) !important;
+  color: var(--forest-cream) !important;
+  box-shadow: 0 8px 20px rgba(23, 59, 50, 0.28) !important;
+  --button-glow: rgba(23, 59, 50, 0.25);
+}
+button[data-variant="primary"]:hover:not(:disabled),
+button.liquid-primary:hover:not(:disabled),
+.liquid-btn-premium.liquid-primary:hover:not(:disabled),
+.bloom-button:not(.bloom-button--soft):hover:not(:disabled),
+.liquid-button[data-variant="primary"]:hover:not(:disabled) {
+  background: var(--forest-soft) !important;
+  box-shadow: 0 12px 26px rgba(23, 59, 50, 0.34) !important;
+}
+
+/* The most important action — "Generate my plan" (Dashboard, two
+   buttons carry .forest-generate-btn via className). Purple, used
+   nowhere else as a button fill. */
+button.forest-generate-btn,
+.liquid-btn-premium.forest-generate-btn {
+  background: var(--forest-purple) !important;
+  border-color: rgba(139, 92, 246, 0.50) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 8px 20px rgba(139, 92, 246, 0.35) !important;
+  --button-glow: rgba(139, 92, 246, 0.35);
+}
+button.forest-generate-btn:hover:not(:disabled),
+.liquid-btn-premium.forest-generate-btn:hover:not(:disabled) {
+  background: var(--forest-purple-deep) !important;
+  box-shadow: 0 12px 26px rgba(139, 92, 246, 0.45) !important;
+}
+
+/* Secondary = the cream base (explicit, so it never inherits the
+   old navy/white treatments). Ghost = transparent. Danger keeps a
+   clear rose warning — never purple. */
+button[data-variant="secondary"],
+button.liquid-secondary,
+.liquid-btn-premium.liquid-secondary,
+.bloom-button--soft {
+  background: var(--forest-cream) !important;
+  border-color: var(--forest-line-strong) !important;
+  color: var(--forest) !important;
+  box-shadow: var(--forest-shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
+  --button-glow: rgba(23, 59, 50, 0.15);
+}
+button[data-variant="ghost"],
+button.liquid-ghost,
+.liquid-btn-premium.liquid-ghost {
+  background: transparent !important;
+  border-color: var(--forest-line) !important;
+  color: var(--forest) !important;
+  box-shadow: none !important;
+  --button-glow: rgba(23, 59, 50, 0.15);
+}
+button[data-variant="danger"],
+button.liquid-danger,
+.liquid-btn-premium.liquid-danger {
+  background: #FDE8E8 !important;
+  border-color: rgba(159, 18, 57, 0.25) !important;
+  color: #9F1239 !important;
+  box-shadow: 0 6px 18px rgba(159, 18, 57, 0.12) !important;
+  --button-glow: rgba(159, 18, 57, 0.25);
+}
+.liquid-btn-premium.liquid-danger .text-shadow-liquid,
+.liquid-btn-premium.liquid-secondary .text-shadow-liquid,
+.liquid-btn-premium.liquid-ghost .text-shadow-liquid {
+  text-shadow: none !important;
+}
+
+/* Liquid layers + sweep/edge layers stay hidden (as before). */
+.liquid-base,
+.liquid-highlight,
+.liquid-turbulence,
+.liquid-chromatic,
+.liquid-specular,
+.liquid-depth,
+.liquid-border,
+.liquid-ripple {
+  display: none !important;
+}
+button::before,
+button::after,
+.liquid-button::before,
+.liquid-button::after,
+.liquid-btn-premium::before,
+.liquid-btn-premium::after,
+.bloom-button::before,
+.bloom-button::after,
+.sidebar-link::before,
+.sidebar-link::after,
+.dashboard-tab::before,
+.dashboard-tab::after,
+button:not([data-no-glass])::before,
+button:not([data-no-glass])::after {
+  display: none !important;
+}
+button .text-shadow-liquid,
+.liquid-button .text-shadow-liquid,
+.liquid-btn-premium .text-shadow-liquid,
+.sidebar-link .text-shadow-liquid,
+.dashboard-tab .text-shadow-liquid {
+  text-shadow: none !important;
+}
+
+/* Visible keyboard focus: electric purple ring. */
+*:focus-visible {
+  outline: none !important;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.40) !important;
+}
+button:focus-visible,
+.liquid-button:focus-visible,
+.liquid-btn-premium:focus-visible,
+.bloom-button:focus-visible,
+.sidebar-link:focus-visible,
+.dashboard-tab:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: none !important;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.40), var(--forest-shadow-sm) !important;
+}
+
+/* ---------------------------------------------------------------- */
+/* Sidebar: dark forest green panel (the reference). Rows are bare   */
+/* cream text; the active row is a cream pill with forest text; the  */
+/* amber orb becomes cream so it vanishes into the active pill.      */
+/* ---------------------------------------------------------------- */
+
+nav.sidebar-glass,
+.sidebar-glass {
+  background: var(--forest) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: 1px solid rgba(15, 42, 35, 0.9) !important;
+  border-radius: 2rem !important;
+  box-shadow: 0 18px 40px rgba(23, 59, 50, 0.25) !important;
+  color: var(--forest-cream) !important;
+}
+
+.sidebar-glass .sidebar-label {
+  color: var(--forest-cream) !important;
+}
+.sidebar-wordmark-gradient {
+  background: linear-gradient(90deg, #FBF6EA, #B8D8C0) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+}
+
+nav.sidebar-glass .liquid-nav-link,
+.sidebar-glass .liquid-nav-link,
+.sidebar-glass .liquid-nav-link--mobile {
+  color: rgba(251, 246, 234, 0.85) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+nav.sidebar-glass .liquid-nav-link:hover,
+.sidebar-glass .liquid-nav-link:hover,
+.sidebar-glass .liquid-nav-link--mobile:hover {
+  color: var(--forest-cream) !important;
+  background: rgba(251, 246, 234, 0.10) !important;
+  box-shadow: none !important;
+}
+nav.sidebar-glass .liquid-nav-link--active,
+.sidebar-glass .liquid-nav-link--active,
+.sidebar-glass .liquid-nav-link--mobile.liquid-nav-link--active {
+  background: var(--forest-cream) !important;
+  color: var(--forest) !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28) !important;
+}
+
+/* Orb: cream, no amber anywhere. */
+.liquid-nav-orb {
+  border: 1px solid rgba(251, 246, 234, 0.90) !important;
+  background: var(--forest-cream) !important;
+  box-shadow: 0 0 10px rgba(251, 246, 234, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.8) !important;
+  filter: none !important;
+}
+.liquid-nav-orb::after {
+  display: none !important;
+}
+.liquid-nav-bulge {
+  background: radial-gradient(circle at 50% 50%, rgba(251, 246, 234, 0.45), rgba(251, 246, 234, 0.15) 55%, transparent 72%) !important;
+  filter: blur(14px) !important;
+  opacity: 0.5 !important;
+}
+
+/* Logo tile: cream with a forest rocket and purple stars. */
+.sidebar-glass .bg-black {
+  background: var(--forest-cream) !important;
+  border-color: rgba(23, 59, 50, 0.25) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+}
+.sidebar-glass .bg-black svg {
+  stroke: var(--forest) !important;
+}
+.sidebar-glass .bg-black svg path[fill="#fff"] {
+  fill: var(--forest-purple) !important;
+}
+
+/* Collapse toggle: bare cream chevron. */
+nav.sidebar-glass .sidebar-toggle,
+.sidebar-glass .sidebar-toggle {
+  color: rgba(251, 246, 234, 0.85) !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Logout: ghost on the dark panel (never a cream pill — the pill is
+   the active-row signal). Avatar tile: transparent, the Avatar
+   component draws its own circle. */
+nav.sidebar-glass .sidebar-logout,
+.sidebar-glass .sidebar-logout {
+  background: transparent !important;
+  color: var(--forest-cream) !important;
+  border: 1px solid rgba(251, 246, 234, 0.35) !important;
+  box-shadow: none !important;
+}
+nav.sidebar-glass .sidebar-avatar,
+.sidebar-glass .sidebar-avatar {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Get started CTA on the dark panel: cream pill, forest text. */
+nav.sidebar-glass .sidebar-cta,
+.sidebar-glass .sidebar-cta {
+  background: var(--forest-cream) !important;
+  color: var(--forest) !important;
+  border-color: transparent !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25) !important;
+}
+.sidebar-glass .liquid-button[data-variant="ghost"] {
+  color: var(--forest-cream) !important;
+}
+
+/* ---------------------------------------------------------------- */
+/* Inputs, selects, textareas: cream wells, thin forest border,      */
+/* soft shadow; purple focus ring.                                   */
+/* ---------------------------------------------------------------- */
+
+input,
+textarea,
+select {
+  border: 1px solid rgba(23, 59, 50, 0.22) !important;
+  border-radius: var(--neu-small-radius) !important;
+  background: var(--forest-cream) !important;
+  color: var(--forest) !important;
+  box-shadow: 0 2px 8px rgba(23, 59, 50, 0.06) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+input::placeholder,
+textarea::placeholder {
+  color: #8A978C !important;
+  opacity: 1;
+}
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none !important;
+  border-color: rgba(139, 92, 246, 0.60) !important;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.22), 0 2px 8px rgba(23, 59, 50, 0.06) !important;
+}
+select > option {
+  background-color: var(--forest-cream) !important;
+  color: var(--forest) !important;
+}
+
+/* AnimatedInput's wrapper: framer-motion sets border/box-shadow
+   inline, so !important is needed to win. Focus ring via :focus-within. */
+label.block > div.relative {
+  background: var(--forest-cream) !important;
+  border-color: rgba(23, 59, 50, 0.22) !important;
+  box-shadow: 0 2px 8px rgba(23, 59, 50, 0.06) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+label.block > div.relative:focus-within {
+  border-color: rgba(139, 92, 246, 0.60) !important;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.22), 0 2px 8px rgba(23, 59, 50, 0.06) !important;
+}
+
+/* ---------------------------------------------------------------- */
+/* Progress: purple fills (the key-progress-indicator accent).       */
+/* ---------------------------------------------------------------- */
+
+/* LeetCode difficulty bars (Dashboard diffBuckets). */
+.from-zinc-300,
+.from-zinc-400,
+.from-zinc-500 {
+  --tw-gradient-from: #8B5CF6 !important;
+}
+.to-white,
+.to-zinc-200,
+.to-zinc-300 {
+  --tw-gradient-to: #A78BFA !important;
+}
+/* Schedule fade at the bottom of a long plan: fade to cream, not dark. */
+.from-zinc-900\/80 {
+  --tw-gradient-from: rgba(251, 246, 234, 0.92) !important;
+}
+
+/* Milestone ring (DashboardExtras): purple arc, purple track. */
+circle[stroke="#15213b"] {
+  stroke: #8B5CF6 !important;
+}
+circle[stroke="rgba(21,33,59,0.14)"] {
+  stroke: rgba(139, 92, 246, 0.18) !important;
+}
+
+/* ---------------------------------------------------------------- */
+/* Landing specifics (no .bloom-page on the landing).                */
+/* ---------------------------------------------------------------- */
+
+.landing-hero-card {
+  background: var(--forest-cream) !important;
+  border: 1px solid var(--forest-line) !important;
+  border-radius: var(--neu-card-radius) !important;
+  box-shadow: var(--forest-shadow) !important;
+}
+/* Headline accent word: forest -> purple gradient. */
+.landing-hero-card h1 span {
+  background-image: linear-gradient(90deg, #173B32, #7C3AED 55%, #8B5CF6) !important;
+}
+/* Rocket tile: cream, forest rocket, purple stars. */
+[class*="e0e5ec"] {
+  background: var(--forest-cream) !important;
+  box-shadow: 0 10px 24px rgba(23, 59, 50, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
+}
+[class*="e0e5ec"] svg {
+  stroke: var(--forest) !important;
+}
+[class*="e0e5ec"] svg path[fill="#ff4d6d"] {
+  fill: var(--forest-purple) !important;
+}
+/* Auth chooser card (was a dark glass panel). */
+[class*="bg-slate-950"] {
+  background-color: var(--forest-cream) !important;
+  border-color: var(--forest-line) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: var(--forest-shadow) !important;
+}
+
+/* ---------------------------------------------------------------- */
+/* Dark-surface text exceptions — these MUST come after the text     */
+/* remaps above, or the forest text would land on dark surfaces.     */
+/* ---------------------------------------------------------------- */
+
+/* Check badge on the forest aim-company button (Dashboard/Signup). */
+.bg-black.text-white {
+  color: var(--forest-cream) !important;
+}
+/* Fullscreen button: dark forest pill, cream icon. */
+button.fixed {
+  background: rgba(23, 59, 50, 0.85) !important;
+  color: var(--forest-cream) !important;
+  border-color: rgba(251, 246, 234, 0.25) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+/* Loader arcs are forest on beige (border-t/r-white remaps above
+   already handle this); the label stays muted via .text-zinc-300. */
+
+/* ---------------------------------------------------------------- */
+/* Scrollbar + selection.                                            */
+/* ---------------------------------------------------------------- */
+
+::-webkit-scrollbar-track {
+  background: var(--forest-beige) !important;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(23, 59, 50, 0.35) !important;
+  border: 2px solid var(--forest-beige) !important;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(23, 59, 50, 0.55) !important;
+}
+* {
+  scrollbar-color: rgba(23, 59, 50, 0.35) var(--forest-beige) !important;
+}
+::selection {
+  background: rgba(139, 92, 246, 0.28) !important;
+  color: var(--forest) !important;
+}
+
+/* ---------------------------------------------------------------- */
+/* Mobile: softer shadows on small screens; everything else follows */
+/* the same rules (sidebar becomes the dark top bar + menu panel).   */
+/* ---------------------------------------------------------------- */
+
+@media (max-width: 767px) {
+  .glass,
+  .glass-strong,
+  .glass-3d,
+  .bloom-card {
+    box-shadow: 0 6px 18px rgba(23, 59, 50, 0.08) !important;
+  }
+  input,
+  textarea,
+  select {
+    box-shadow: 0 2px 6px rgba(23, 59, 50, 0.06) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  button:not([data-no-neumorph]):hover,
+  .liquid-button:hover,
+  .liquid-btn-premium:hover,
+  .bloom-button:hover { transform: none !important; }
+}
+
+/* ================================================================
+   PART 3 — REFERENCE-IMAGES REVISION (2026-12-07, later same day)
+   The user sent 9 more reference mockups (landing, sign-in,
+   sign-up, onboarding, dashboard v2, placements, profile,
+   lecturer, problem bank) and then: "theme should be same as it
+   is" — match the images exactly, don't improvise. These rules
+   sit LAST so they win over Parts 1–2 wherever the images differ.
+
+   What the images change vs Parts 1–2:
+   • PRIMARY ACTION BUTTONS ARE PURPLE (#8B5CF6), not forest green:
+     Get started, Start your journey, Sign in, Create account,
+     Continue, Generate my plan, View details, Set as aim company,
+     Save changes, Create assignment, Open problem, Sync. Forest
+     green stays for the sidebar, headings, dark panels, footer,
+     and success/on-track greens. Secondary stays cream.
+   • AUTH + ONBOARDING ARE SPLIT LAYOUTS: dark forest-green left
+     panel (botanical) + beige canvas + centred cream card on the
+     right. The real pages have no left panel in their markup, so
+     the panel + headline are painted with ::before/::after on the
+     page wrapper (hooks: .auth-login / .auth-signup /
+     .onboarding-page, added as className-only JSX edits). The
+     card is shifted into the right-hand region; under 1024px the
+     panel hides and the card centres again. No behaviour changed.
+   • LANDING HERO IS OPEN (no card around the headline; the accent
+     word "brighter" is solid purple) and the FOOTER IS DARK FOREST
+     with cream text, full-bleed.
+   • SELECTED / ACTIVE = PURPLE family: tier filter chip, dashboard
+     section-tab (light purple pill), focus-week chip (already
+     purple via the amber remap), progress fills (onboarding bar,
+     signup steps), LeetCode ring (already purple).
+   • PROFILE inputs are pale sage green in the mock (scoped to
+     #student-profile only); auth/onboarding inputs read white
+     against the cream card. Everything else keeps cream inputs.
+   • Sidebar: the two dashboard mocks show a CREAM active row; the
+     profile/placements/problem-bank mocks show a green-pill active
+     row. The sidebar is ONE shared component, so cream wins.
+   • What the mocks show that the real site does NOT have is NOT
+     added: no CampusTrack row anywhere (removed Nov 2026), no
+     "View details"/"Set as aim company" buttons on placements
+     (real cards have source links), no "Save changes" button or
+     tab set on profile (real profile edits inline), no standalone
+     problem-bank route (real problems live in the dashboard's
+     weekly lists). Those pages are styled in the reference look
+     as they actually exist.
+   ================================================================ */
+
+/* ---------------------------------------------------------------- */
+/* A. Primary action buttons: electric purple, white text.           */
+/* Same selectors as Part 2's primary block, later = wins.           */
+/* ---------------------------------------------------------------- */
+
+button[data-variant="primary"],
+button.liquid-primary,
+.liquid-btn-premium.liquid-primary,
+.bloom-button:not(.bloom-button--soft),
+.liquid-button[data-variant="primary"] {
+  background: var(--forest-purple) !important;
+  border-color: rgba(139, 92, 246, 0.50) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 8px 20px rgba(139, 92, 246, 0.35) !important;
+  --button-glow: rgba(139, 92, 246, 0.35);
+}
+button[data-variant="primary"]:hover:not(:disabled),
+button.liquid-primary:hover:not(:disabled),
+.liquid-btn-premium.liquid-primary:hover:not(:disabled),
+.bloom-button:not(.bloom-button--soft):hover:not(:disabled),
+.liquid-button[data-variant="primary"]:hover:not(:disabled) {
+  background: var(--forest-purple-deep) !important;
+  box-shadow: 0 12px 26px rgba(139, 92, 246, 0.45) !important;
+}
+
+/* Selected choice chips (year pills, field chips, aim-company
+   chips) carry data-variant="primary" AND a dark text class
+   (text-black / text-slate-950). On the purple fill that text
+   must be white, not forest. */
+.liquid-button[data-variant="primary"].text-black,
+.liquid-button[data-variant="primary"].text-slate-950 {
+  color: #FFFFFF !important;
+}
+
+/* ---------------------------------------------------------------- */
+/* B. Selected = purple: tier filter chip, dashboard section tab,    */
+/* progress fills (onboarding bar + signup step segments).           */
+/* ---------------------------------------------------------------- */
+
+.bloom-page .bloom-filter--active {
+  background: var(--forest-purple) !important;
+  color: #FFFFFF !important;
+  border-color: transparent !important;
+  box-shadow: 0 8px 20px rgba(139, 92, 246, 0.35) !important;
+}
+
+.dashboard-tab[aria-current="location"],
+.dashboard-tab[aria-selected="true"] {
+  background: var(--bloom-lavender) !important;
+  color: var(--forest) !important;
+  border-color: rgba(139, 92, 246, 0.35) !important;
+  box-shadow: 0 4px 14px rgba(139, 92, 246, 0.18) !important;
+}
+
+/* Progress fills: onboarding top bar + signup step segments. */
+.bg-\[var\(--bloom-ink\)\] {
+  background-color: var(--forest-purple) !important;
+}
+
+/* ---------------------------------------------------------------- */
+/* C. Landing: open hero (no card), solid-purple accent word,        */
+/* dark forest footer, full-bleed.                                   */
+/* ---------------------------------------------------------------- */
+
+.landing-hero-card {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+.landing-hero-card h1 span {
+  background-image: linear-gradient(#8B5CF6, #8B5CF6) !important;
+}
+
+footer {
+  background: var(--forest) !important;
+  color: rgba(251, 246, 234, 0.85) !important;
+  border-top: 0 !important;
+  border-radius: 0 !important;
+  margin-left: -1rem !important;
+  margin-right: -1rem !important;
+  width: calc(100% + 2rem) !important;
+}
+footer.border-t {
+  border-top-color: rgba(251, 246, 234, 0.14) !important;
+}
+footer .text-white {
+  color: var(--forest-cream) !important;
+}
+footer .text-zinc-300 {
+  color: rgba(251, 246, 234, 0.85) !important;
+}
+footer .text-zinc-400 {
+  color: rgba(251, 246, 234, 0.65) !important;
+}
+footer .text-zinc-500 {
+  color: rgba(251, 246, 234, 0.55) !important;
+}
+footer a {
+  color: rgba(251, 246, 234, 0.85) !important;
+}
+
+/* ---------------------------------------------------------------- */
+/* D. Auth split layout (login + signup): dark forest left panel     */
+/* + cream card shifted into the right-hand region. The panel and    */
+/* its headline are ::before/::after on the page wrapper — the real  */
+/* pages have no left-panel markup and none is added.                */
+/* ---------------------------------------------------------------- */
+
+.auth-page::before {
+  content: "";
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 42%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 90% 45% at 18% 8%, rgba(184, 216, 192, 0.16) 0%, rgba(184, 216, 192, 0) 60%),
+    radial-gradient(ellipse 70% 55% at 85% 90%, rgba(184, 216, 192, 0.10) 0%, rgba(184, 216, 192, 0) 65%),
+    radial-gradient(ellipse 55% 40% at 90% 12%, rgba(139, 92, 246, 0.10) 0%, rgba(139, 92, 246, 0) 60%),
+    linear-gradient(160deg, #0F2A23 0%, #173B32 55%, #1E4A3A 100%) !important;
+}
+.auth-login::after {
+  content: "Your skills.\A Your advantage.";
+  position: fixed;
+  left: 0;
+  width: 42%;
+  top: 30%;
+  z-index: 0;
+  pointer-events: none;
+  text-align: center;
+  font-family: "Libertinus Serif", Georgia, "Times New Roman", serif;
+  font-size: clamp(2rem, 3.4vw, 3.25rem);
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: #FBF6EA;
+  white-space: pre;
+}
+.auth-signup::after {
+  content: "SKILLS TODAY.\A A BRIGHTER TOMORROW.";
+  position: fixed;
+  left: 0;
+  width: 42%;
+  top: 24%;
+  z-index: 0;
+  pointer-events: none;
+  text-align: center;
+  font-family: "Libertinus Serif", Georgia, "Times New Roman", serif;
+  font-size: clamp(1rem, 1.5vw, 1.3rem);
+  line-height: 1.7;
+  letter-spacing: 0.22em;
+  color: rgba(251, 246, 234, 0.92);
+  white-space: pre;
+}
+/* Card into the right-hand region: centred in the 58% that remains. */
+.auth-page main {
+  justify-content: flex-end !important;
+  padding-right: max(24px, calc((58vw - 28rem) / 2)) !important;
+  padding-left: 24px !important;
+}
+
+/* Auth links are purple in the mocks (Forgot password?, Create an
+   account, Sign in, Resend code). Scoped to [data-no-glass] text
+   links only — the year/aim choice chips carry [data-no-liquid]
+   WITHOUT [data-no-glass] and keep forest text. */
+.auth-page a {
+  color: var(--forest-purple-soft) !important;
+}
+.auth-page button[data-no-glass] {
+  color: var(--forest-purple-soft) !important;
+}
+.auth-page a:hover,
+.auth-page button[data-no-glass]:hover:not(:disabled) {
+  color: var(--forest-purple-deep) !important;
+}
+
+/* The reference auth/onboarding mocks show NO sidebar — the real
+   pages render the collapsed sidebar rail over the painted left
+   panel. Hide it on these three routes only (body:has() scope);
+   the dashboard/placements/lecturer keep the sidebar. Visual-only:
+   the rail's links are auth-gated and unusable while logged out. */
+body:has(.auth-page) .sidebar-glass,
+body:has(.onboarding-page) .sidebar-glass {
+  display: none !important;
+}
+
+/* Auth + onboarding inputs read white against the cream card. */
+.auth-page input,
+.auth-page textarea,
+.auth-page select,
+.auth-page label.block > div.relative,
+.onboarding-page input,
+.onboarding-page textarea,
+.onboarding-page select,
+.onboarding-page label.block > div.relative {
+  background: #FFFFFF !important;
+}
+
+/* ---------------------------------------------------------------- */
+/* E. Onboarding: narrow dark steps rail on the left, card shifted   */
+/* right. The rail headline is static brand copy ("Small Steps /     */
+/* Big Placements"); the live step state stays in the card's own     */
+/* progress bar (now purple, see B) and choice chips.                */
+/* ---------------------------------------------------------------- */
+
+.onboarding-page::before {
+  content: "";
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: min(300px, 22%);
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 40% at 20% 10%, rgba(184, 216, 192, 0.14) 0%, rgba(184, 216, 192, 0) 60%),
+    radial-gradient(ellipse 70% 50% at 85% 92%, rgba(184, 216, 192, 0.10) 0%, rgba(184, 216, 192, 0) 65%),
+    linear-gradient(165deg, #0F2A23 0%, #173B32 60%, #1E4A3A 100%) !important;
+}
+.onboarding-page::after {
+  content: "Small Steps\A Big Placements";
+  position: fixed;
+  left: 0;
+  width: min(300px, 22%);
+  top: 16%;
+  z-index: 0;
+  pointer-events: none;
+  text-align: center;
+  font-family: "Libertinus Serif", Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: clamp(1.4rem, 1.9vw, 1.9rem);
+  line-height: 1.3;
+  color: #FBF6EA;
+  white-space: pre;
+}
+.onboarding-page main {
+  padding-left: calc(min(300px, 22%) + 32px) !important;
+}
+
+/* ---------------------------------------------------------------- */
+/* F. Profile (dashboard #student-profile): pale sage inputs, as in  */
+/* the profile mock. Scoped to the profile section only — auth and   */
+/* onboarding keep white inputs, everywhere else keeps cream.        */
+/* ---------------------------------------------------------------- */
+
+#student-profile input,
+#student-profile select {
+  background: #E4EDE4 !important;
+}
+#student-profile label.block > div.relative {
+  background: #E4EDE4 !important;
+}
+
+/* ---------------------------------------------------------------- */
+/* G. Small screens: hide the painted side panels, centre the card.  */
+/* ---------------------------------------------------------------- */
+
+@media (max-width: 1023px) {
+  .auth-page::before,
+  .auth-page::after,
+  .onboarding-page::before,
+  .onboarding-page::after {
+    display: none !important;
+  }
+  .auth-page main {
+    justify-content: center !important;
+    padding-right: 1rem !important;
+    padding-left: 1rem !important;
+  }
+  .onboarding-page main {
+    padding-left: 1rem !important;
+  }
+}

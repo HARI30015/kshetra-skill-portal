@@ -7,6 +7,7 @@ import './index.css';
 import './premium.css';
 import './liquid-premium.css';
 import './neumorphism-theme.css';
+import './forest-theme.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
