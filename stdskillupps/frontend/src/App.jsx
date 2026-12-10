@@ -18,6 +18,7 @@ const Onboarding = lazy(() => import('./pages/Onboarding'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const LecturerDashboard = lazy(() => import('./pages/LecturerDashboard'));
 const Placements = lazy(() => import('./pages/Placements'));
+const CompanyPrep = lazy(() => import('./pages/CompanyPrep'));
 
 export default function App() {
   const location = useLocation();
@@ -66,6 +67,9 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
+            {/* Company prep pages are public guidance; the personal
+                readiness section inside prompts sign-in when needed. */}
+            <Route path="/companies/:slug" element={<CompanyPrep />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </AnimatePresence>

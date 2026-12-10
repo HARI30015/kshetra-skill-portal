@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import PageWrapper from '../components/PageWrapper';
 import GlassCard from '../components/GlassCard';
 import AnimatedInput from '../components/AnimatedInput';
@@ -17,6 +17,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { LEETCODE_URL } from '../constants';
 import { AIM_COMPANY_GROUPS } from '../aimCompanies';
+import { companyByShort, companySlug } from '../companiesData';
 import {
   syncStats,
   getStats,
@@ -1346,6 +1347,14 @@ export default function Dashboard() {
                   <div className="rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-3 sm:col-span-2">
                     <span className="block text-xs uppercase tracking-wider text-zinc-400">Aim company</span>
                     <span className="mt-1 block font-semibold text-white">{profile.aim_company || 'Not set'}</span>
+                    {companyByShort(profile.aim_company) && (
+                      <Link
+                        to={`/companies/${companySlug(companyByShort(profile.aim_company))}`}
+                        className="mt-1 inline-block text-sm font-semibold text-sky-100 underline underline-offset-2"
+                      >
+                        View {profile.aim_company} prep guide →
+                      </Link>
+                    )}
                   </div>
                 </div>
 
