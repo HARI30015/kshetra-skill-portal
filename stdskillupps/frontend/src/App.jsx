@@ -67,9 +67,15 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
-            {/* Company prep pages are public guidance; the personal
-                readiness section inside prompts sign-in when needed. */}
-            <Route path="/companies/:slug" element={<CompanyPrep />} />
+            {/* Company prep pages are sign-in only, matching Placements. */}
+            <Route
+              path="/companies/:slug"
+              element={
+                <ProtectedRoute roles={['student', 'lecturer']}>
+                  <CompanyPrep />
+                </ProtectedRoute>
+              }
+            />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </AnimatePresence>
