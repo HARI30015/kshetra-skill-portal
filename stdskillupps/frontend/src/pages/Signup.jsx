@@ -7,7 +7,7 @@ import AnimatedButton from '../components/AnimatedButton';
 import { supabase } from '../supabaseClient';
 import { useAuth } from '../context/AuthContext';
 import { updateProfile } from '../api';
-import { AIM_COMPANY_GROUPS } from '../aimCompanies';
+import CompanyPicker from '../components/CompanyPicker';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const RESEND_SECONDS = 30;
@@ -286,43 +286,8 @@ export default function Signup() {
               </fieldset>
               <fieldset>
                 <legend className="mb-2 block text-sm font-medium text-zinc-200">Placement you want in 4th year</legend>
-                <div className="space-y-4 rounded-2xl border border-white/20 bg-white/[0.06] p-3 backdrop-blur-xl">
-                  {AIM_COMPANY_GROUPS.map((group) => (
-                    <div key={group.tier}>
-                      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">{group.tier}</p>
-                      <div className="grid grid-cols-2 gap-2">
-                        {group.companies.map((company) => {
-                          const active = aimCompany === company;
-                          return (
-                            <button
-                              key={company}
-                              type="button"
-                              aria-pressed={active}
-                              onClick={() => setAimCompany(company)}
-                              data-variant={active ? 'primary' : 'secondary'}
-                              data-no-liquid
-                              className={`liquid-button relative rounded-xl border px-2 py-2.5 text-center text-[13px] font-semibold transition-colors ${
-                                active
-                                  ? 'border-transparent bg-white text-black shadow-glow'
-                                  : 'border-white/20 bg-white/10 text-zinc-200 hover:bg-white/15'
-                              }`}
-                            >
-                              {company}
-                              {active && (
-                                <motion.span
-                                  initial={{ scale: 0 }}
-                                  animate={{ scale: 1 }}
-                                  className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full border border-[var(--bloom-ink)] bg-[var(--bloom-ivory)] text-[10px] text-[var(--bloom-ink)] shadow"
-                                >
-                                  ✓
-                                </motion.span>
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ))}
+                <div className="rounded-2xl border border-white/20 bg-white/[0.06] p-3 backdrop-blur-xl">
+                  <CompanyPicker value={aimCompany} onSelect={setAimCompany} size="sm" />
                 </div>
               </fieldset>
               {renderError()}

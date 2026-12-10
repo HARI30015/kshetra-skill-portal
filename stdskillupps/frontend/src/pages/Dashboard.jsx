@@ -16,7 +16,7 @@ import {
 } from '../components/DashboardExtras';
 import { useAuth } from '../context/AuthContext';
 import { LEETCODE_URL } from '../constants';
-import { AIM_COMPANY_GROUPS } from '../aimCompanies';
+import CompanyPicker from '../components/CompanyPicker';
 import { companyByShort, companySlug } from '../companiesData';
 import {
   syncStats,
@@ -1404,43 +1404,12 @@ export default function Dashboard() {
                     <div className="block">
                       <span className="mb-1.5 block text-sm font-medium text-zinc-300">Aim company</span>
                       <span className="mb-2 block text-xs text-zinc-400">Your plan is built for this company.</span>
-                      <div className="space-y-5">
-                        {AIM_COMPANY_GROUPS.map((group) => (
-                          <div key={group.tier}>
-                            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-400">{group.tier}</p>
-                            <div className="grid grid-cols-2 gap-3">
-                              {group.companies.map((c) => {
-                          const active = form.aim_company === c;
-                          return (
-                            <button
-                              key={c}
-                              type="button"
-                              data-variant={active ? 'primary' : 'secondary'}
-                              data-no-liquid
-                              onClick={() => setForm((x) => ({ ...x, aim_company: c }))}
-                              className={`liquid-button relative rounded-2xl border px-4 py-3 text-center text-sm font-semibold transition-colors ${
-                                active
-                                  ? 'border-transparent bg-white text-black shadow-glow'
-                                  : 'border-white/20 bg-white/10 text-zinc-200 hover:bg-white/15'
-                              }`}
-                            >
-                              {c}
-                              {active && (
-                                <motion.span
-                                  initial={{ scale: 0 }}
-                                  animate={{ scale: 1 }}
-                                  className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full border border-white bg-black text-xs text-white shadow"
-                                >
-                                  ✓
-                                </motion.span>
-                              )}
-                            </button>
-                          );
-                              })}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
+                      <CompanyPicker
+                        value={form.aim_company}
+                        onSelect={(c) => setForm((x) => ({ ...x, aim_company: c }))}
+                        size="md"
+                        badge="dark"
+                      />
                     </div>
                   </EditPanel>
                 )}
