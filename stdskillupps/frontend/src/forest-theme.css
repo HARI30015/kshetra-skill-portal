@@ -453,6 +453,11 @@ nav.sidebar-glass .liquid-nav-link--active,
   color: var(--forest) !important;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28) !important;
 }
+/* Active row label: dark forest on the cream pill (the general
+   .sidebar-label cream rule would make it invisible here). */
+.sidebar-glass .liquid-nav-link--active .sidebar-label {
+  color: var(--forest) !important;
+}
 
 /* Orb: cream, no amber anywhere. */
 .liquid-nav-orb {
