@@ -1001,7 +1001,11 @@ body:has(.onboarding-page) .sidebar-glass {
    glass button rule forces every button to the same transparent
    fill, white border and text colour, so a selected pill looked
    identical to unselected ones (owner report 2026-12-11). The tick
-   badge in JSX is the main marker (same as company pills); this
+   badge in JSX is the main marker; it must sit fully INSIDE the
+   pill corner (right-1 top-1), never straddling it with negative
+   offsets — .liquid-button has overflow:hidden and the glass rule
+   forces a full pill radius, so a straddling badge is clipped by
+   the rounded corner curve to an empty arc (live check 2026-12-11). This
    forest border on the selected pill only makes it unmistakable.
    Unselected pills keep the old glass look untouched. */
 .selected-pill[aria-pressed="true"] {

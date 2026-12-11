@@ -284,7 +284,7 @@ export default function Signup() {
                         <motion.span
                           initial={{ scale: 0 }}
                           animate={{ scale: 1 }}
-                          className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full border border-[var(--bloom-ink)] bg-[var(--bloom-ivory)] text-[10px] text-[var(--bloom-ink)] shadow"
+                          className="absolute right-[3px] top-[3px] z-10 flex h-[18px] w-[18px] items-center justify-center rounded-full border border-[var(--bloom-ink)] bg-[var(--bloom-ivory)] text-[10px] font-bold leading-none text-[var(--bloom-ink)] shadow"
                         >
                           ✓
                         </motion.span>

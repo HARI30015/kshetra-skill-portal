@@ -155,7 +155,7 @@ export default function Onboarding() {
                   <motion.span
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
-                    className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full border border-[var(--bloom-ink)] bg-[var(--bloom-ivory)] text-sm text-[var(--bloom-ink)] shadow"
+                    className="absolute right-1.5 top-1.5 z-10 flex h-7 w-7 items-center justify-center rounded-full border border-[var(--bloom-ink)] bg-[var(--bloom-ivory)] text-sm font-bold leading-none text-[var(--bloom-ink)] shadow"
                   >
                     ✓
                   </motion.span>
@@ -192,7 +192,7 @@ export default function Onboarding() {
                   <motion.span
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
-                    className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full border border-[var(--bloom-ink)] bg-[var(--bloom-ivory)] text-xs text-[var(--bloom-ink)] shadow"
+                    className="absolute right-1 top-1 z-10 flex h-6 w-6 items-center justify-center rounded-full border border-[var(--bloom-ink)] bg-[var(--bloom-ivory)] text-xs font-bold leading-none text-[var(--bloom-ink)] shadow"
                   >
                     ✓
                   </motion.span>
