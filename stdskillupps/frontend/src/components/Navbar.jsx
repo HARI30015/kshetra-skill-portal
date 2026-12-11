@@ -218,7 +218,7 @@ const NAV_ICONS = {
 };
 
 export default function Navbar() {
-  const { isAuthenticated, role, logout, profile } = useAuth();
+  const { isAuthenticated, role, logout, profile, loading } = useAuth();
   const navigate = useNavigate();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -240,14 +240,24 @@ export default function Navbar() {
     ];
   }, [isAuthenticated, role]);
 
+  // Auth is still resolving and no session is known yet: the sidebar
+  // must not guess. Rendering the signed-out rows here made them flash
+  // for a second on every signed-in dashboard load, then flip to
+  // Dashboard/Placements/Logout (owner report, 2026-12-10). While
+  // unknown, render neutral placeholder rows; signed-out rows appear
+  // only once loading finishes with no session.
+  const authUnknown = loading && !isAuthenticated;
+
   // The rows the orb can rest on: the nav links plus Sign in and Get
   // started when signed out. The avatar and Logout are actions, not
-  // destinations the orb travels between.
+  // destinations the orb travels between. No orb while auth is unknown.
   const orbItems = useMemo(
     () => (isAuthenticated
       ? links
-      : [...links, { to: '/login', label: 'Sign in' }, { to: '/signup', label: 'Get started' }]),
-    [isAuthenticated, links],
+      : authUnknown
+        ? []
+        : [...links, { to: '/login', label: 'Sign in' }, { to: '/signup', label: 'Get started' }]),
+    [isAuthenticated, authUnknown, links],
   );
 
   const desktopOrb = useEmberOrb({
@@ -333,6 +343,24 @@ export default function Navbar() {
             </button>
 
             <div ref={desktopOrb.containerRef} className="relative hidden items-center gap-1 md:mt-10 md:flex md:flex-col md:items-stretch md:gap-2">
+              {authUnknown ? (
+                <>
+                  {/* Neutral placeholder rows while auth resolves: same
+                      size/spacing as real rows, no labels, so the layout
+                      does not jump when the real rows appear. */}
+                  {[0, 1].map((i) => (
+                    <div
+                      key={i}
+                      aria-hidden="true"
+                      className={`sidebar-link ${linkShape} liquid-nav-link pointer-events-none`}
+                    >
+                      <span className="sidebar-icon h-5 w-5 shrink-0" />
+                      <span className="sidebar-label liquid-nav-label">&nbsp;</span>
+                    </div>
+                  ))}
+                </>
+              ) : (
+                <>
               {links.map((l, i) => (
                 <NavLink
                   key={l.to}
@@ -401,6 +429,8 @@ export default function Navbar() {
                   </motion.button>
                 </>
               )}
+                </>
+              )}
               {/* The orb renders LAST on purpose: it shares the rows' paint
                   layer, so tree order decides what is on top. Rendered first
                   it sat underneath the rows and the row swallowed every
@@ -453,6 +483,20 @@ export default function Navbar() {
                 exit={{ opacity: 0, height: 0 }}
                 className="glass sidebar-glass relative mt-2 overflow-hidden p-2 md:hidden"
               >
+                {authUnknown ? (
+                  <>
+                    {[0, 1].map((i) => (
+                      <div
+                        key={i}
+                        aria-hidden="true"
+                        className="liquid-nav-link liquid-nav-link--mobile pointer-events-none"
+                      >
+                        <span className="sidebar-label liquid-nav-label">&nbsp;</span>
+                      </div>
+                    ))}
+                  </>
+                ) : (
+                  <>
                 {links.map((l, i) => (
                   <NavLink
                     key={l.to}
@@ -502,6 +546,8 @@ export default function Navbar() {
                   >
                     Logout
                   </button>
+                )}
+                  </>
                 )}
                 {/* Orb renders last, same reason as desktop: it must sit
                     above the rows to be seen and grabbed, not under them. */}
