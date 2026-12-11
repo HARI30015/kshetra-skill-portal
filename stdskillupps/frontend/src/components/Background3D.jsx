@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import DashboardBackground from './DashboardBackground';
@@ -6,7 +6,8 @@ import LoginBackground from './LoginBackground';
 // The reference galaxy photo, converted to a monochrome square centred on the
 // galaxy core. It is embedded as a data URI in src/assets/galaxy.js (same image
 // bytes) because the GitHub connector only pushes text files, not binary images.
-import { galaxyUrl } from '../assets/galaxy';
+// Loaded lazily: the galaxy only shows on a few pages, so its ~97 KB must not
+// ride in the entry chunk every visitor downloads first.
 
 // BACKGROUND SYSTEM — mounted once in App.jsx behind every page.
 //
@@ -159,7 +160,21 @@ const GALAXY_MASK =
   'radial-gradient(circle closest-side, #000 42%, rgba(0,0,0,0.5) 66%, transparent 92%)';
 
 function PhotoGalaxy({ lite, onFail }) {
+  const [galaxyUrl, setGalaxyUrl] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    import('../assets/galaxy')
+      .then((m) => {
+        if (alive) setGalaxyUrl(m.galaxyUrl);
+      })
+      .catch(() => alive && onFail());
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const size = lite ? 'max(130vw, 130vh)' : 'max(105vw, 105vh)';
+  if (!galaxyUrl) return null;
   return (
     <div
       className="absolute inset-0 flex items-center justify-center"

@@ -139,7 +139,6 @@ Additive columns beyond the original contract (driven by the frontend's needs):
 | Vercel (frontend) | `stdskillupps/vercel.json` | Builds `frontend/` with Vite, SPA rewrite to `/index.html`. Set `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_API_URL` in Vercel env. |
 | Render (backend) | `render.yaml` (repo root) | Blueprint for a free Python web service: `cd backend && uvicorn main:app`, health check `/health`. Set `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_KEY`, `FRONTEND_URL` in the Render dashboard. |
 | Supabase | `supabase/schema.sql`, `supabase/seed.sql` | Run in the Supabase SQL editor (schema first, then seed). |
-| Replit | `.replit` (repo root) + `stdskillupps/start.sh` | Runs backend on :8000 and Vite dev server on `$PORT`. Put Supabase keys in Replit Secrets. |
 | Postman | `postman/stdskillupps.postman_collection.json` | Import into Postman; set `{{base_url}}` and `{{jwt}}`. |
 
 To keep everything in sync when the code changes: push to GitHub (repo `HARI30015/kshetra-skill-portal`), then redeploy the frontend on Vercel and the backend on Render (both can auto-deploy from the repo), re-run any new SQL from `supabase/` in the Supabase dashboard, and re-import the Postman collection.

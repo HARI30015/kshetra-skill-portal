@@ -5,6 +5,7 @@ keys. POST /generate/{profile_id} rebuilds the plan from the student's
 live LeetCode score, aim company and last-7-days activity; the dashboard
 Regenerate button calls it.
 """
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -103,8 +104,14 @@ def generate_recommendation(
     if target is None:
         raise HTTPException(status_code=404, detail="Profile not found")
 
-    stats = _load_stats(db, profile_id)
-    activity = _load_activity(db, profile_id)
+    # Independent loads in parallel: each Supabase round-trip from the
+    # backend host costs real time, and these two don't depend on
+    # each other.
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        stats_f = pool.submit(_load_stats, db, profile_id)
+        activity_f = pool.submit(_load_activity, db, profile_id)
+        stats = stats_f.result()
+        activity = activity_f.result()
     plan_text, meta = generate_adaptive_plan(target, stats, activity)
 
     row = {
@@ -135,35 +142,52 @@ def get_today_tasks(
     harder problems and one extra a day.
     """
     pid = profile["id"]
-    stats = _load_stats(db, pid)
-    activity = _load_activity(db, pid)
+
+    def _load_tasks():
+        try:
+            return (
+                db.table("plan_tasks")
+                .select("*")
+                .eq("profile_id", pid)
+                .eq("is_completed", False)
+                .order("created_at")
+                .limit(5)
+                .execute()
+                .data
+                or []
+            )
+        except Exception:
+            return []
+
+    def _load_rec():
+        try:
+            return (
+                db.table("recommendations")
+                .select("plan,created_at")
+                .eq("profile_id", pid)
+                .order("created_at", desc=True)
+                .limit(1)
+                .execute()
+                .data
+                or []
+            )
+        except Exception:
+            return []
+
+    # All four loads are independent; running them in parallel turns
+    # four sequential Supabase round-trips into roughly one.
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        stats_f = pool.submit(_load_stats, db, pid)
+        activity_f = pool.submit(_load_activity, db, pid)
+        tasks_f = pool.submit(_load_tasks)
+        rec_f = pool.submit(_load_rec)
+        stats = stats_f.result()
+        activity = activity_f.result()
+        tasks = tasks_f.result()
+        rec = rec_f.result()
     _, meta = generate_adaptive_plan(profile, stats, activity)
-    try:
-        tasks = (
-            db.table("plan_tasks")
-            .select("*")
-            .eq("profile_id", pid)
-            .eq("is_completed", False)
-            .order("created_at")
-            .limit(5)
-            .execute()
-            .data
-            or []
-        )
-    except Exception:
-        tasks = []
     problems = {"week": None, "week_topic": None, "focus": False, "today": [], "week_problems": {}}
     try:
-        rec = (
-            db.table("recommendations")
-            .select("plan,created_at")
-            .eq("profile_id", pid)
-            .order("created_at", desc=True)
-            .limit(1)
-            .execute()
-            .data
-            or []
-        )
         if rec:
             plan_text = rec[0].get("plan") or ""
             current_week = current_week_for(rec[0].get("created_at"), meta.get("weeks_left") or 1)

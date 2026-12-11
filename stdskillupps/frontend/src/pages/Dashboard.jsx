@@ -15,6 +15,7 @@ import {
   computeStreak,
 } from '../components/DashboardExtras';
 import { useAuth } from '../context/AuthContext';
+import { readCache, writeCache, DASHBOARD_CACHE_TTL_MS } from '../cache';
 import { LEETCODE_URL } from '../constants';
 import CompanyPicker from '../components/CompanyPicker';
 import { companyByShort, companySlug } from '../companiesData';
@@ -164,35 +165,74 @@ async function withRetry(fn, alive, onRetry) {
 }
 
 // Loads one remote resource with its own status, so no card blocks another.
-function useResource(key, fetcher, enabled) {
-  const [state, setState] = useState({ status: 'loading', data: null, error: '', waking: false });
+// With a cacheName, the last known copy (kept up to 12h, keyed by profile
+// id) paints instantly on return visits while the fetch refreshes it in
+// the background — a slow/waking server never blanks a card that already
+// has data to show.
+function useResource(key, fetcher, enabled, cacheName, cacheUserId) {
+  const cachedRef = useRef(undefined);
+  if (cachedRef.current === undefined) {
+    cachedRef.current =
+      cacheName && cacheUserId
+        ? readCache(cacheUserId, cacheName, DASHBOARD_CACHE_TTL_MS)
+        : null;
+  }
+  const [state, setState] = useState(() =>
+    cachedRef.current
+      ? { status: 'ready', data: cachedRef.current, error: '', waking: false }
+      : { status: 'loading', data: null, error: '', waking: false }
+  );
   const run = useRef(0);
   const fetcherRef = useRef(fetcher);
   fetcherRef.current = fetcher;
+  const cacheRef = useRef({ cacheName, cacheUserId });
+  cacheRef.current = { cacheName, cacheUserId };
 
   const load = useCallback(async () => {
     const id = ++run.current;
     const alive = () => id === run.current;
-    setState((s) => ({ ...s, status: 'loading', error: '', waking: false }));
+    // Keep cached data on screen during the background refresh.
+    setState((s) =>
+      s.data ? { ...s, error: '', waking: false } : { ...s, status: 'loading', error: '', waking: false }
+    );
     try {
       const data = await withRetry(
         () => fetcherRef.current(),
         alive,
-        () => alive() && setState((s) => ({ ...s, waking: true }))
+        () => alive() && setState((s) => (s.data ? s : { ...s, waking: true }))
       );
+      if (cacheRef.current.cacheName && cacheRef.current.cacheUserId) {
+        writeCache(cacheRef.current.cacheUserId, cacheRef.current.cacheName, data);
+      }
       if (alive()) setState({ status: 'ready', data, error: '', waking: false });
     } catch (e) {
       if (!alive()) return;
       if (isNotFound(e)) setState({ status: 'empty', data: null, error: '', waking: false });
       else
-        setState({
-          status: 'error',
-          data: null,
-          error: errMsg(e, 'Something went wrong while loading this.'),
-          waking: false,
-        });
+        setState((s) =>
+          s.data
+            ? s // refresh failed; keep showing the cached copy
+            : {
+                status: 'error',
+                data: null,
+                error: errMsg(e, 'Something went wrong while loading this.'),
+                waking: false,
+              }
+        );
     }
   }, []);
+
+  // Profile may arrive after first render; pick up the cache then.
+  useEffect(() => {
+    if (!cacheName || !cacheUserId || cachedRef.current) return;
+    const cached = readCache(cacheUserId, cacheName, DASHBOARD_CACHE_TTL_MS);
+    if (cached) {
+      cachedRef.current = cached;
+      setState((s) =>
+        s.data ? s : { status: 'ready', data: cached, error: '', waking: false }
+      );
+    }
+  }, [cacheName, cacheUserId]);
 
   useEffect(() => {
     if (enabled) load();
@@ -203,6 +243,9 @@ function useResource(key, fetcher, enabled) {
 
   const setData = useCallback((data) => {
     run.current++;
+    if (data && cacheRef.current.cacheName && cacheRef.current.cacheUserId) {
+      writeCache(cacheRef.current.cacheUserId, cacheRef.current.cacheName, data);
+    }
     setState({ status: data ? 'ready' : 'empty', data: data || null, error: '', waking: false });
   }, []);
 
@@ -488,11 +531,11 @@ export default function Dashboard() {
   }, []);
 
   // Independent, progressive loads.
-  const stats = useResource(pid, () => getStats(pid), !!pid);
-  const plan = useResource(pid, () => getRecommendation(pid), !!pid);
+  const stats = useResource(pid, () => getStats(pid), !!pid, 'stats', pid);
+  const plan = useResource(pid, () => getRecommendation(pid), !!pid, 'plan', pid);
   // Sign-in history for the streak. If the endpoint is missing or fails, the
   // streak simply stays hidden (never faked).
-  const history = useResource('login-history', () => getMyLoginHistory(), !!pid);
+  const history = useResource('login-history', () => getMyLoginHistory(), !!pid, 'history', pid);
   const { setData: setStatsData } = stats;
   const { setData: setPlanData } = plan;
 
@@ -596,10 +639,33 @@ export default function Dashboard() {
   const [weekProblems, setWeekProblems] = useState({});
   const [weekInfo, setWeekInfo] = useState(null);
 
+  const applyToday = useCallback((d) => {
+    setTodayTasks(d?.tasks || []);
+    setPlanMeta(d?.meta || null);
+    setTodayProblems(d?.problems?.today || []);
+    setWeekProblems(d?.problems?.week_problems || {});
+    setWeekInfo(
+      d?.problems?.week
+        ? { week: d.problems.week, topic: d.problems.week_topic, focus: d.problems.focus }
+        : null,
+    );
+  }, []);
+
+  // Paint today's card from cache instantly; loadToday refreshes behind it.
+  useEffect(() => {
+    if (!pid) return;
+    const cached = readCache(pid, 'today', DASHBOARD_CACHE_TTL_MS);
+    if (cached) {
+      applyToday(cached);
+      setTodayLoaded(true);
+    }
+  }, [pid, applyToday]);
+
   const loadToday = useCallback(async () => {
     if (!pid) return;
     try {
       const d = await getTodayPlan();
+      writeCache(pid, 'today', d);
       setTodayTasks(d?.tasks || []);
       setPlanMeta(d?.meta || null);
       setTodayProblems(d?.problems?.today || []);

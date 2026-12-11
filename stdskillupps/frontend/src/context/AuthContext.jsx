@@ -1,18 +1,21 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { supabase } from '../supabaseClient';
 import { getMyProfile, createProfile, deleteMyIncompleteProfile, getHealth } from '../api';
+import { readCache, writeCache, clearAllCache, PROFILE_CACHE_TTL_MS } from '../cache';
 
 const AuthContext = createContext(null);
 
 // Last-known profile cache (owner's rule, 2026-10-23): the dashboard
 // must show the profile instantly instead of waiting on a cold server.
-// Keyed by user id, so one user's cache never renders for another.
-const PROFILE_CACHE_KEY = 'stdskillupps_profile_cache';
-
+// Keyed by user id, so one user's cache never renders for another, and
+// kept for a week so returning after days still paints instantly; the
+// background fetch refreshes it on every visit.
 function readCachedProfile(userId) {
-  if (!userId) return null;
+  const cached = readCache(userId, 'profile', PROFILE_CACHE_TTL_MS);
+  if (cached) return cached;
+  // One-time migration from the pre-2026-12 cache key/shape.
   try {
-    const raw = localStorage.getItem(PROFILE_CACHE_KEY);
+    const raw = localStorage.getItem('stdskillupps_profile_cache');
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     return parsed && parsed.userId === userId && parsed.profile ? parsed.profile : null;
@@ -22,20 +25,12 @@ function readCachedProfile(userId) {
 }
 
 function writeCachedProfile(userId, profile) {
-  if (!userId || !profile) return;
-  try {
-    localStorage.setItem(PROFILE_CACHE_KEY, JSON.stringify({ userId, profile }));
-  } catch {
-    // storage unavailable/full - caching is best-effort
-  }
+  writeCache(userId, 'profile', profile);
 }
 
 function clearCachedProfile() {
-  try {
-    localStorage.removeItem(PROFILE_CACHE_KEY);
-  } catch {
-    // ignore
-  }
+  // Clears the profile and every dashboard-data cache entry too.
+  clearAllCache();
 }
 
 export function AuthProvider({ children }) {
@@ -63,7 +58,12 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
+  // getSession() and onAuthStateChange(INITIAL_SESSION) both fire on
+  // load; without this guard the profile was fetched twice in parallel.
+  const fetchInFlightRef = useRef(null);
   const fetchProfile = useCallback(async () => {
+    if (fetchInFlightRef.current) return fetchInFlightRef.current;
+    const run = (async () => {
     setProfileLoading(true);
     try {
       // The backend (free tier) sleeps when idle and can take 30-60s to
@@ -135,6 +135,13 @@ export function AuthProvider({ children }) {
     } finally {
       setProfileLoading(false);
     }
+    })();
+    fetchInFlightRef.current = run;
+    try {
+      return await run;
+    } finally {
+      if (fetchInFlightRef.current === run) fetchInFlightRef.current = null;
+    }
   }, [cleanupIncomplete, applyProfile]);
 
   // Ensure a profile row exists for a freshly-signed-up user, then load it.
@@ -178,43 +185,45 @@ export function AuthProvider({ children }) {
     // app creates/loads their profile — instead of every one of those
     // steps waiting on a cold server. Fire-and-forget.
     getHealth().catch(() => {});
-    supabase.auth.getSession().then(async ({ data: { session: s } }) => {
+    supabase.auth.getSession().then(({ data: { session: s } }) => {
       if (!mounted) return;
-      // Zombie-session guard (owner report, 2026-10-23: "after creating
-      // pass the dashboard not working"): getSession() trusts whatever
-      // is stored locally, so a session left over from an account that
-      // no longer exists (deleted test accounts, old sign-ups) passes
-      // as "signed in" while every profile call fails - the app then
-      // sits on the loading screen forever. Validate the stored
-      // session against the server once; if the server rejects the
-      // user itself, clear everything and start clean. Transient
-      // network failures do NOT clear the session.
-      if (s) {
-        try {
-          const { data: { user }, error } = await supabase.auth.getUser();
-          const rejected =
-            !user ||
-            (error && (error.status === 401 || error.status === 403 || /not found/i.test(error.message || '')));
-          if (rejected) {
-            await supabase.auth.signOut();
-            clearCachedProfile();
-            if (!mounted) return;
-            setSession(null);
-            setLoading(false);
-            return;
-          }
-        } catch {
-          // validation unreachable - keep the session and proceed
-        }
-      }
+      // Instant paint (2026-12-11): the stored session + cached profile
+      // render immediately instead of waiting on a server round-trip
+      // first. Validation still happens, in the background below.
       setSession(s);
       if (s) {
         userIdRef.current = s.user?.id || null;
-        // Instant profile: show this user's last known profile right
-        // away (2026-10-23); the fetch refreshes it in the background.
         const cached = readCachedProfile(userIdRef.current);
         if (cached && !profileRef.current) applyProfile(cached);
         fetchProfile();
+        // Zombie-session guard (owner report, 2026-10-23: "after
+        // creating pass the dashboard not working"): getSession()
+        // trusts whatever is stored locally, so a session left over
+        // from an account that no longer exists passes as "signed in"
+        // while every profile call fails. Validate against the server
+        // once in the background; if the server rejects the user
+        // itself, clear everything and start clean. Transient network
+        // failures do NOT clear the session.
+        const validatingUserId = userIdRef.current;
+        supabase.auth
+          .getUser()
+          .then(async ({ data: { user }, error }) => {
+            const rejected =
+              !user ||
+              (error && (error.status === 401 || error.status === 403 || /not found/i.test(error.message || '')));
+            if (!rejected || !mounted) return;
+            // Only clear if this is still the active session.
+            if (userIdRef.current !== validatingUserId) return;
+            await supabase.auth.signOut();
+            clearCachedProfile();
+            if (!mounted) return;
+            userIdRef.current = null;
+            applyProfile(null);
+            setSession(null);
+          })
+          .catch(() => {
+            // validation unreachable - keep the session and proceed
+          });
       }
       // The session is known - end the session loader now instead of
       // waiting on the profile fetch (which can take a minute on a

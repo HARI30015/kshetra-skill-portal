@@ -19,5 +19,18 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
+    rollupOptions: {
+      output: {
+        // Vendor code changes rarely; splitting it out lets browsers keep
+        // it cached across deploys so repeat visits only fetch the small
+        // app chunk instead of the whole bundle again.
+        manualChunks: {
+          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
+          'vendor-supabase': ['@supabase/supabase-js'],
+          'vendor-motion': ['framer-motion'],
+          'vendor-axios': ['axios'],
+        },
+      },
+    },
   },
 });
