@@ -139,10 +139,11 @@ export default function Onboarding() {
               <button
                 key={y}
                 type="button"
+                aria-pressed={active}
                 data-variant={active ? 'primary' : 'secondary'}
                 data-no-liquid
                 onClick={() => setYear(y)}
-                className={`liquid-button relative rounded-2xl border px-4 py-6 text-center transition-colors ${
+                className={`liquid-button selected-pill relative rounded-2xl border px-4 py-6 text-center transition-colors ${
                   active
                     ? 'border-transparent bg-white text-black shadow-glow'
                     : 'border-white/20 bg-white/10 text-zinc-200 hover:bg-white/15'
@@ -176,16 +177,26 @@ export default function Onboarding() {
               <button
                 key={f}
                 type="button"
+                aria-pressed={active}
                 data-variant={active ? 'primary' : 'secondary'}
                 data-no-liquid
                 onClick={() => setField(f)}
-                className={`liquid-button rounded-full border px-5 py-2.5 text-sm font-semibold transition-colors ${
+                className={`liquid-button selected-pill relative rounded-full border px-5 py-2.5 text-sm font-semibold transition-colors ${
                   active
                     ? 'border-transparent bg-white text-black shadow-glow'
                     : 'border-white/20 bg-white/10 text-zinc-200 hover:bg-white/15'
                 }`}
               >
                 {f}
+                {active && (
+                  <motion.span
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full border border-[var(--bloom-ink)] bg-[var(--bloom-ivory)] text-xs text-[var(--bloom-ink)] shadow"
+                  >
+                    ✓
+                  </motion.span>
+                )}
               </button>
             );
           })}

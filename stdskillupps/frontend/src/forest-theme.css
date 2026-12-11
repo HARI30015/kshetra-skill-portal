@@ -996,3 +996,14 @@ body:has(.onboarding-page) .sidebar-glass {
      The "Show full schedule" button already signals more below. */
   display: none !important;
 }
+
+/* Selected picker pill (year of study, job field): the site-wide
+   glass button rule forces every button to the same transparent
+   fill, white border and text colour, so a selected pill looked
+   identical to unselected ones (owner report 2026-12-11). The tick
+   badge in JSX is the main marker (same as company pills); this
+   forest border on the selected pill only makes it unmistakable.
+   Unselected pills keep the old glass look untouched. */
+.selected-pill[aria-pressed="true"] {
+  border-color: var(--forest) !important;
+}

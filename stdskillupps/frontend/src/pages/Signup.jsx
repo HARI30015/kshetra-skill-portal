@@ -275,11 +275,20 @@ export default function Signup() {
                       onClick={() => setYear(yearOption)}
                       data-variant={year === yearOption ? 'primary' : 'secondary'}
                       data-no-liquid
-                      className={`liquid-button rounded-xl px-2 py-2.5 text-sm font-semibold ${
+                      className={`liquid-button selected-pill relative rounded-xl px-2 py-2.5 text-sm font-semibold ${
                         year === yearOption ? 'text-slate-950' : 'text-zinc-300'
                       }`}
                     >
                       Year {yearOption}
+                      {year === yearOption && (
+                        <motion.span
+                          initial={{ scale: 0 }}
+                          animate={{ scale: 1 }}
+                          className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full border border-[var(--bloom-ink)] bg-[var(--bloom-ivory)] text-[10px] text-[var(--bloom-ink)] shadow"
+                        >
+                          ✓
+                        </motion.span>
+                      )}
                     </button>
                   ))}
                 </div>
