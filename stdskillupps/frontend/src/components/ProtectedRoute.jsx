@@ -93,8 +93,13 @@ export default function ProtectedRoute({ children, roles }) {
   // Wait for the profile to resolve before deciding about roles or
   // onboarding — including on /onboarding itself, where a brand-new
   // user's profile may still be creating. Never bounce a user whose
-  // role simply isn't known yet.
-  if (profileLoading || !profile) {
+  // role simply isn't known yet. But when a cached profile is already
+  // on screen, keep showing the page while the fresh copy loads in
+  // the background — blocking on profileLoading here flashed a
+  // "Loading your profile…" screen for a second on every login and
+  // reload even though the profile was already known (owner report,
+  // 2026-12-12).
+  if (!profile) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center">
         <Loader label="Loading your profile…" />

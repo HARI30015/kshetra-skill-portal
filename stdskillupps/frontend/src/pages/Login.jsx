@@ -19,7 +19,7 @@ const HEADINGS = {
 export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { refreshProfile, session, loading: authLoading } = useAuth();
+  const { refreshProfile, session, profile, loading: authLoading } = useAuth();
   const [mode, setMode] = useState('login'); // login | forgot-email | forgot-code | forgot-new
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -51,16 +51,29 @@ export default function Login() {
     setError('');
   }, [location.state]);
 
+  // Warm the dashboard chunks while the form is on screen, so moving
+  // there after sign-in doesn't flash a "Loading…" screen while the
+  // page code downloads.
+  useEffect(() => {
+    import('./Dashboard').catch(() => {});
+    import('./LecturerDashboard').catch(() => {});
+  }, []);
+
   // Already signed in? Skip the sign-in form and go to the dashboard
   // instead of showing "Welcome back" again. Exception: the password-code
   // flow (Change password by email code) deliberately opens this page for
-  // a signed-in user, so stay then.
+  // a signed-in user, so stay then. Wait for the profile too: jumping
+  // the moment the session appears (mid sign-in, before the profile
+  // loads) flashed the profile-loading screen for a second on every
+  // login (owner report, 2026-12-12). The sign-in handler navigates
+  // itself after refreshing the profile, so this only covers the
+  // already-signed-in visit, where the cached profile is instant.
   useEffect(() => {
-    if (authLoading || !session) return;
+    if (authLoading || !session || !profile) return;
     if (location.state?.passwordOtpEmail) return;
     const from = location.state?.from;
     navigate(from && from !== '/login' ? from : '/dashboard', { replace: true });
-  }, [authLoading, session, location.state, navigate]);
+  }, [authLoading, session, profile, location.state, navigate]);
 
   const fail = (message) => {
     setError(message);

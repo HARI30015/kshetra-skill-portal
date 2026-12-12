@@ -35,6 +35,13 @@ export default function Signup() {
     return () => clearTimeout(timer);
   }, [cooldown]);
 
+  // Warm the dashboard chunk while the form is on screen, so moving
+  // there after sign-up doesn't flash a "Loading…" screen while the
+  // page code downloads.
+  useEffect(() => {
+    import('./Dashboard').catch(() => {});
+  }, []);
+
   const sendVerificationCode = async () => {
     const { error: otpError } = await supabase.auth.signInWithOtp({
       email: email.trim(),
