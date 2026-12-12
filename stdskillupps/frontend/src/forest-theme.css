@@ -133,10 +133,11 @@ body:has(.bloom-page) {
 .login-motionscape,
 .auroraglass,
 .std-background3d {
+  /* Beige, not dark forest: this fixed layer is what shows during page
+     transitions while content fades/loads, and the dark version
+     flashed a dark screen for a second on every page change
+     (owner video, 2026-12-12). */
   background: var(--forest-beige) !important;
-}
-.std-background3d {
-  background: var(--forest) !important;
 }
 
 /* ---------------------------------------------------------------- */
