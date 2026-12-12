@@ -68,20 +68,30 @@ export default function Login() {
   // login (owner report, 2026-12-12). The sign-in handler navigates
   // itself after refreshing the profile, so this only covers the
   // already-signed-in visit, where the cached profile is instant.
-  useEffect(() => {
-    if (authLoading || !session || !profile) return;
-    if (location.state?.passwordOtpEmail) return;
+  // Land directly on the right page for this account. Always going to
+  // /dashboard first showed the student dashboard for a second before
+  // the route guard bounced lecturers (and not-yet-onboarded students)
+  // to their real page (owner report, 2026-12-12).
+  const destinationFor = (p) => {
     const from = location.state?.from;
-    navigate(from && from !== '/login' ? from : '/dashboard', { replace: true });
-  }, [authLoading, session, profile, location.state, navigate]);
+    if (from && from !== '/login') return from;
+    if (p?.role === 'lecturer') return '/lecturer';
+    if (p && p.role === 'student' && !p.onboarded) return '/onboarding';
+    return '/dashboard';
+  };
+
+  useEffect(() => {
+    // While a sign-in is in progress the handler navigates itself with
+    // the fresh profile; auto-redirecting here on the cached profile
+    // first could land on the wrong page for a second, then change.
+    if (authLoading || loading || !session || !profile) return;
+    if (location.state?.passwordOtpEmail) return;
+    navigate(destinationFor(profile), { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authLoading, loading, session, profile, location.state, navigate]);
 
   const fail = (message) => {
     setError(message);
-  };
-
-  const goToDashboard = () => {
-    const from = location.state?.from;
-    navigate(from && from !== '/login' ? from : '/dashboard', { replace: true });
   };
 
   const handlePasswordLogin = async (e) => {
@@ -92,8 +102,8 @@ export default function Login() {
     try {
       const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
       if (authError) throw authError;
-      await refreshProfile();
-      goToDashboard();
+      const fresh = await refreshProfile();
+      navigate(destinationFor(fresh || profile), { replace: true });
     } catch (err) {
       let message = err?.message || 'Sign in failed. Check your email and password.';
       // Wrong password vs no account look identical from Supabase — check
