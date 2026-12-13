@@ -128,19 +128,22 @@ body:has(.bloom-page) {
   background-image: none !important;
 }
 
-.noise-overlay,
-.landing-starfield,
-.login-motionscape,
-.auroraglass {
+.noise-overlay {
   background: var(--forest-beige) !important;
 }
 
-/* The galaxy background layer stays fully hidden in this theme. It is
-   what showed during page transitions while content fades/loads, and
-   its dark colour flashed a black screen for a second on every page
-   change (owner video, 2026-12-12). Painting it beige was not enough:
-   the element also carries Tailwind's bg-black class, which this file
-   remaps to dark forest further down, and that later rule won. */
+/* Every decorative dark background layer stays fully hidden in this
+   theme: the landing starfield, the login motionscape, the dashboard
+   aurora glass and the galaxy layer. These fixed layers are what show
+   during page transitions while content fades/loads, and they flashed
+   a black screen for a second on every page change (owner video,
+   2026-12-12). Painting the containers beige was not enough: inner
+   layers (the login wash and vignette) were never hidden and kept
+   painting the old dark navy gradient, and the galaxy element also
+   carries Tailwind's bg-black class, remapped to dark forest below. */
+.landing-starfield,
+.login-motionscape,
+.auroraglass,
 .std-background3d {
   display: none !important;
   background: var(--forest-beige) !important;
