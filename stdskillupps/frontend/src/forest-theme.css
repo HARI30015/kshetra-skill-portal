@@ -131,12 +131,18 @@ body:has(.bloom-page) {
 .noise-overlay,
 .landing-starfield,
 .login-motionscape,
-.auroraglass,
+.auroraglass {
+  background: var(--forest-beige) !important;
+}
+
+/* The galaxy background layer stays fully hidden in this theme. It is
+   what showed during page transitions while content fades/loads, and
+   its dark colour flashed a black screen for a second on every page
+   change (owner video, 2026-12-12). Painting it beige was not enough:
+   the element also carries Tailwind's bg-black class, which this file
+   remaps to dark forest further down, and that later rule won. */
 .std-background3d {
-  /* Beige, not dark forest: this fixed layer is what shows during page
-     transitions while content fades/loads, and the dark version
-     flashed a dark screen for a second on every page change
-     (owner video, 2026-12-12). */
+  display: none !important;
   background: var(--forest-beige) !important;
 }
 
