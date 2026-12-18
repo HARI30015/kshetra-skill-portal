@@ -107,6 +107,18 @@ CREATE TABLE IF NOT EXISTS public.daily_activity (
   UNIQUE(profile_id, date)
 );
 
+-- Sign-in timestamps, for the dashboard streak. Live in the DB since
+-- 2026-11; previously missing from this file (schema drift). The
+-- backend /me/login-history endpoint reads logged_in_at exactly.
+CREATE TABLE IF NOT EXISTS public.login_history (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid REFERENCES auth.users(id) ON DELETE CASCADE,
+  email text,
+  role text,
+  logged_in_at timestamptz DEFAULT now(),
+  ip_address text
+);
+
 -- Helpful indexes
 CREATE INDEX IF NOT EXISTS idx_profiles_role ON public.profiles(role);
 CREATE INDEX IF NOT EXISTS idx_placements_job_field ON public.placements(job_field);
@@ -125,6 +137,36 @@ ALTER TABLE public.plan_tasks ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.daily_activity ENABLE ROW LEVEL SECURITY;
 
 -- ---------------- profiles ----------------
+-- Role escalation guard (verified live in the DB 2026-12-18; previously
+-- missing from this file — schema drift). Only a lecturer can change a
+-- profile's role, on INSERT as well as UPDATE: without the INSERT arm a
+-- student could create their own row with role='lecturer' directly
+-- through PostgREST. The backend (service role, auth.uid() NULL) is
+-- unaffected, so profile creation still works.
+CREATE OR REPLACE FUNCTION public.prevent_role_escalation()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public'
+AS $$
+  -- Only a lecturer can set a profile's role to 'lecturer'. This arm
+  -- covers INSERT (a student creating their own row) as well as UPDATE.
+  -- Setting role='student' is always allowed, so self sign-up works.
+BEGIN
+  IF NEW.role = 'lecturer'
+     AND auth.uid() IS NOT NULL
+     AND NOT public.is_lecturer() THEN
+    RAISE EXCEPTION 'Only a lecturer can change a profile role';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS profiles_prevent_role_escalation ON public.profiles;
+CREATE TRIGGER profiles_prevent_role_escalation
+  BEFORE INSERT OR UPDATE OF role ON public.profiles
+  FOR EACH ROW EXECUTE FUNCTION public.prevent_role_escalation();
+
 -- Students: read/update their own row. Lecturers: full access.
 CREATE POLICY "profiles_select_own_or_lecturer"
   ON public.profiles FOR SELECT
@@ -228,3 +270,11 @@ CREATE POLICY "daily_activity_update_own_or_lecturer"
   ON public.daily_activity FOR UPDATE
   USING (profile_id = auth.uid() OR public.is_lecturer())
   WITH CHECK (profile_id = auth.uid() OR public.is_lecturer());
+
+-- ---------------- login_history ----------------
+-- Sign-in timestamps: each user reads only their own rows.
+ALTER TABLE public.login_history ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "login_history_select_own_or_lecturer"
+  ON public.login_history FOR SELECT
+  USING (user_id = auth.uid() OR public.is_lecturer());

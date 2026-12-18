@@ -89,22 +89,23 @@ def my_login_history(
     db: Client = Depends(get_supabase),
 ):
     """Read-only: the signed-in user's own sign-in timestamps, for the streak.
-    Returns only this user's rows. The frontend hides the streak when empty."""
-    resp = (
-        db.table("login_history")
-        .select("*")
-        .eq("user_id", user.id)
-        .limit(1000)
-        .execute()
+    Returns only this user's rows. The frontend hides the streak when empty.
+    Table + column (logged_in_at) are in schema.sql; a missing table or
+    DB error returns an empty list instead of a 500."""
+    try:
+        resp = (
+            db.table("login_history")
+            .select("logged_in_at")
+            .eq("user_id", user.id)
+            .limit(1000)
+            .execute()
+        )
+    except Exception:
+        return {"logins": []}
+    stamps = sorted(
+        (str(row["logged_in_at"]) for row in (resp.data or []) if row.get("logged_in_at")),
+        reverse=True,
     )
-    stamps = []
-    for row in resp.data or []:
-        # login_history's timestamp column name is not fixed; first match wins.
-        for key in ("logged_in_at", "login_at", "created_at", "timestamp"):
-            if row.get(key):
-                stamps.append(str(row[key]))
-                break
-    stamps.sort(reverse=True)
     return {"logins": stamps[:120]}
 
 

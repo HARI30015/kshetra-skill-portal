@@ -1,4 +1,6 @@
 """LeetCode stats sync endpoints."""
+from concurrent.futures import ThreadPoolExecutor
+
 from fastapi import APIRouter, Depends, HTTPException
 from supabase import Client
 
@@ -79,9 +81,21 @@ def get_stats(
 def _sync_one(db: Client, profile_id: str, username: str) -> dict:
     """Fetch + upsert one profile's LeetCode stats; returns the stored
     row plus a 'warning' when LeetCode could not be reached or the
-    username does not exist (zeros are stored so the UI shows 0)."""
+    username does not exist. On error the stored stats are returned
+    untouched — never overwritten with zeros (same rule as sync_stats).
+    """
     fetched = fetch_leetcode_stats(username)
     error = fetched.pop("error", None)
+    if error:
+        existing = _get_stats(db, profile_id)
+        if existing:
+            return {**stats_out(existing), "warning": error}
+        # No stored stats yet: report zeros, but do NOT save them.
+        return {**stats_out({
+            "profile_id": profile_id, "leetcode_total_solved": 0,
+            "leetcode_easy": 0, "leetcode_medium": 0, "leetcode_hard": 0,
+            "language_stats": {}, "updated_at": None,
+        }), "warning": error}
     row = {
         "profile_id": profile_id,
         "leetcode_total_solved": fetched["total"],
@@ -91,10 +105,15 @@ def _sync_one(db: Client, profile_id: str, username: str) -> dict:
         "language_stats": fetched["language_stats"],
     }
     upserted = db.table("student_stats").upsert(row, on_conflict="profile_id").execute()
-    result = stats_out(upserted.data[0] if upserted.data else row)
-    if error:
-        result = {**result, "warning": error}
-    return result
+    return stats_out(upserted.data[0] if upserted.data else row)
+
+
+def _sync_one_safe(db: Client, profile_id: str, username: str) -> dict:
+    """One student's sync that never aborts the whole batch."""
+    try:
+        return _sync_one(db, profile_id, username)
+    except Exception as exc:
+        return {"profile_id": profile_id, "warning": f"Sync failed: {exc}"}
 
 
 @router.post("/sync-all")
@@ -103,18 +122,26 @@ def sync_all_stats(
     db: Client = Depends(get_supabase),
 ):
     """Lecturer-only bulk sync: link EVERY profile that has a LeetCode
-    username to its live LeetCode stats in one call."""
+    username to its live LeetCode stats in one call. Fetches run in
+    parallel (5 at a time) so the request finishes inside the
+    serverless time limit; one student's failure never aborts the batch.
+    """
     resp = db.table("profiles").select("id, email, leetcode_username").execute()
+    pending = [
+        p for p in (resp.data or [])
+        if (p.get("leetcode_username") or "").strip()
+    ]
     results = []
-    for p in resp.data or []:
-        username = (p.get("leetcode_username") or "").strip()
-        if not username:
-            continue
-        r = _sync_one(db, p["id"], username)
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        synced = list(pool.map(
+            lambda p: _sync_one_safe(db, p["id"], (p["leetcode_username"] or "").strip()),
+            pending,
+        ))
+    for p, r in zip(pending, synced):
         results.append(
             {
                 "email": p.get("email"),
-                "leetcode_username": username,
+                "leetcode_username": (p.get("leetcode_username") or "").strip(),
                 "total_solved": r.get("leetcode_total_solved"),
                 "warning": r.get("warning"),
             }

@@ -229,18 +229,27 @@ export function AuthProvider({ children }) {
       // waiting on the profile fetch (which can take a minute on a
       // cold server). The profile resolves separately.
       setLoading(false);
+    }).catch(() => {
+      // getSession() rejected: never leave "Checking your session…"
+      // stuck forever (audit fix 2026-12-18).
+      if (mounted) setLoading(false);
     });
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (_event, s) => {
+    } = supabase.auth.onAuthStateChange((_event, s) => {
       if (!mounted) return;
       setSession(s);
       if (s) {
         userIdRef.current = s.user?.id || null;
         const cached = readCachedProfile(userIdRef.current);
         if (cached && !profileRef.current) applyProfile(cached);
-        await fetchProfile();
+        // Supabase docs: never await other Supabase calls inside the
+        // auth-state callback — it can deadlock the client's internal
+        // lock. Defer the profile fetch to the next tick (audit fix).
+        setTimeout(() => {
+          if (mounted) fetchProfile();
+        }, 0);
       } else {
         userIdRef.current = null;
         clearCachedProfile();

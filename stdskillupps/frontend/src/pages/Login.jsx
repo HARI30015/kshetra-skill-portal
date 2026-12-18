@@ -86,6 +86,10 @@ export default function Login() {
     // first could land on the wrong page for a second, then change.
     if (authLoading || loading || !session || !profile) return;
     if (location.state?.passwordOtpEmail) return;
+    // Forgot-password modes must NOT auto-redirect: after the recovery
+    // OTP is verified the user has a session and must set a new
+    // password first (audit fix 2026-12-18).
+    if (String(mode || '').startsWith('forgot-')) return;
     navigate(destinationFor(profile), { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authLoading, loading, session, profile, location.state, navigate]);
