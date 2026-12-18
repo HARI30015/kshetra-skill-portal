@@ -15,6 +15,7 @@ import {
   parsePath,
   leetcodeTarget,
   topicsFor,
+  processFor,
 } from '../companiesData';
 
 // Company preparation page (/companies/:slug) — one page per placement
@@ -34,6 +35,10 @@ export default function CompanyPrep() {
   const company = useMemo(() => companyBySlug(slug), [slug]);
   const parsed = useMemo(() => (company ? parsePath(company.path) : null), [company]);
   const topics = useMemo(() => (company ? topicsFor(company) : []), [company]);
+  const steps = useMemo(
+    () => (company ? processFor(company, parsed?.steps) : []),
+    [company, parsed],
+  );
   const target = useMemo(() => (company ? leetcodeTarget(company) : null), [company]);
   const tone = company
     ? MONOGRAM_TONES[COMPANIES.indexOf(company) % MONOGRAM_TONES.length]
@@ -303,7 +308,7 @@ export default function CompanyPrep() {
               How the interview process generally goes
             </p>
             <ol className="mt-3 space-y-2">
-              {parsed.steps.map((step, i) => (
+              {steps.map((step, i) => (
                 <li
                   key={step}
                   className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.06] px-4 py-2.5 text-sm leading-relaxed text-zinc-200"

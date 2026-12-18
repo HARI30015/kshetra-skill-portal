@@ -654,11 +654,18 @@ export default function Dashboard() {
   const [todayProblems, setTodayProblems] = useState([]);
   const [weekProblems, setWeekProblems] = useState({});
   const [weekInfo, setWeekInfo] = useState(null);
+  const [rollover, setRollover] = useState(null);
+  const [reminder, setReminder] = useState(null);
+  const [notifyState, setNotifyState] = useState(
+    typeof Notification !== 'undefined' ? Notification.permission : 'unsupported',
+  );
 
   const applyToday = useCallback((d) => {
     setTodayTasks(d?.tasks || []);
     setPlanMeta(d?.meta || null);
     setTodayProblems(d?.problems?.today || []);
+    setRollover(d?.rollover || null);
+    setReminder(d?.reminder || null);
     setWeekProblems(d?.problems?.week_problems || {});
     setWeekInfo(
       d?.problems?.week
@@ -685,6 +692,8 @@ export default function Dashboard() {
       setTodayTasks(d?.tasks || []);
       setPlanMeta(d?.meta || null);
       setTodayProblems(d?.problems?.today || []);
+      setRollover(d?.rollover || null);
+      setReminder(d?.reminder || null);
       setWeekProblems(d?.problems?.week_problems || {});
       setWeekInfo(
         d?.problems?.week
@@ -712,6 +721,48 @@ export default function Dashboard() {
       toast(errMsg(e, 'Could not mark the task done.'), 4500);
     }
   };
+
+  // Browser reminder (₹0, no push server): permission is asked ONLY on
+  // this explicit tap. The notification itself is shown by the service
+  // worker; nothing is sent anywhere.
+  const showTaskNotification = useCallback(async (left) => {
+    try {
+      const reg = await navigator.serviceWorker?.ready;
+      if (reg?.showNotification) {
+        await reg.showNotification('stdskillupps — today\'s plan', {
+          body: left > 0 ? `${left} task${left === 1 ? '' : 's'} left today. One small step at a time.` : 'All today\'s tasks are done 🎉',
+          tag: 'stdskillupps-daily-plan',
+        });
+      }
+    } catch {
+      // Notifications are a bonus; never break the dashboard for them.
+    }
+  }, []);
+
+  const handleEnableReminders = async () => {
+    if (typeof Notification === 'undefined') {
+      toast('This browser does not support notifications.', 4500);
+      return;
+    }
+    const permission = await Notification.requestPermission();
+    setNotifyState(permission);
+    if (permission === 'granted') {
+      toast('Reminders on — we\'ll nudge you here, free.');
+      showTaskNotification(reminder?.tasks_left ?? todayTasks.length);
+    } else {
+      toast('No problem — the in-app reminder above still works.', 4500);
+    }
+  };
+
+  // Already allowed earlier: one gentle notification per day when tasks
+  // are still left (checked locally, nothing leaves the device).
+  useEffect(() => {
+    if (notifyState !== 'granted' || !reminder || reminder.tasks_left <= 0) return;
+    const todayKey = `stdskillupps_notified_${new Date().toISOString().slice(0, 10)}`;
+    if (localStorage.getItem(todayKey)) return;
+    localStorage.setItem(todayKey, '1');
+    showTaskNotification(reminder.tasks_left);
+  }, [notifyState, reminder, showTaskNotification]);
 
   const handleLogout = async () => {
     if (loggingOut) return;
@@ -1270,6 +1321,35 @@ export default function Dashboard() {
                     {planMeta?.gap_label || 'Syncing'}
                   </span>
                 </div>
+                {rollover?.updated_today && (
+                  <p className="mt-2 text-xs text-zinc-400">
+                    Plan updated today · LeetCode{' '}
+                    {rollover.leetcode_linked
+                      ? rollover.leetcode_delta != null
+                        ? `+${rollover.leetcode_delta} since last check`
+                        : 'score kept from last sync'
+                      : '—'}
+                    {rollover.yesterday?.verdict === 'done' && ' · Yesterday: all done ✓'}
+                    {rollover.yesterday?.verdict === 'partial' && ` · Yesterday: ${rollover.yesterday.done} done, ${rollover.yesterday.missed} carried over`}
+                    {rollover.yesterday?.verdict === 'missed' && ' · Yesterday carried over — lighter today'}
+                  </p>
+                )}
+                {reminder?.message && (
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/5 px-3 py-2">
+                    <p className="text-sm text-zinc-200">{reminder.message}</p>
+                    {notifyState === 'default' && (
+                      <button
+                        type="button"
+                        data-no-liquid
+                        data-no-glass
+                        onClick={handleEnableReminders}
+                        className="shrink-0 rounded-full border border-emerald-500/50 bg-emerald-500/20 px-3 py-1 text-xs text-emerald-300 hover:bg-emerald-500/30"
+                      >
+                        Remind me
+                      </button>
+                    )}
+                  </div>
+                )}
                 {todayTasks.length > 0 ? (
                   <ul className="mt-4 space-y-3">
                     {todayTasks.map((t) => (

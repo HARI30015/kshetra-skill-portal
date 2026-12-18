@@ -1,5 +1,5 @@
 /* stdskillupps service worker — cache-first app shell, network-first pages. */
-const CACHE = 'stdskillupps-v1';
+const CACHE = 'stdskillupps-v2';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -48,4 +48,19 @@ self.addEventListener('fetch', (event) => {
         .catch(() => caches.match('/index.html'))
     );
   }
+});
+
+// Daily-plan reminder notification (shown locally by the page after the
+// student taps "Remind me" — no push server, no cost). Tapping it
+// opens the dashboard.
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        if ('focus' in client) return client.focus();
+      }
+      return self.clients.openWindow('/dashboard');
+    })
+  );
 });

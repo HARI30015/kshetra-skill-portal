@@ -1,7 +1,45 @@
-"""Deterministic placement-readiness recommender. No LLM calls."""
+"""Deterministic placement-readiness recommender. No LLM calls.
+
+ADAPTIVE RULES (exact — daily rollover, effort, company topics, nudges)
+========================================================================
+Daily rollover (lazy, on first dashboard load of each IST day; see
+routers/recommendations.py): re-fetch profile + LeetCode stats (a failed
+fetch NEVER overwrites stored stats with zeros), re-check yesterday's
+tasks (done / missed / partial), upsert daily_activity, recalculate the
+plan and generate today's tasks. Idempotent: a second open the same IST
+day reuses today's row and tasks, never duplicates. No cron, no paid
+service — it runs when the student opens the app.
+
+Effort modes (assess_effort, from the last 7 days):
+- Inputs: plan tasks done vs missed, LeetCode problems solved since the
+  last check, active-day streak, year of study, days left in the plan.
+- STRONG week: completion >= 80% with >= 5 active days, OR LeetCode
+  delta >= 5x daily pace. Effect: pace +1/day (cap 8), difficulty one
+  step harder, one stretch task from the aim company's top focus topic.
+- WEAK / missed week: completion < 40% or <= 2 active days (only when
+  there is real history; a brand-new student is STEADY, never punished).
+  Effect: pace -2/day (floor 2; year 4 floor 4, intensive), difficulty
+  one step easier, the weak topic repeats, one gentle catch-up task.
+  Wording is always encouraging, never shaming.
+- STEADY: everything else. Base pace by year: Y1 3, Y2 5 (steady),
+  Y3 7 (faster), Y4 6 (intensive, more mocks/revision).
+- Days left < 30: pace is not lowered below the year floor; weak weeks
+  swap new topics for revision of the aim company's top topics instead.
+
+Company topics (company_profiles.json, researched + sourced):
+- Weeks are ordered so the aim company's ranked DSA topics come first;
+  top topics repeat in later cycles at harder difficulty.
+- Companies with no coding round (e.g. McKinsey Business Analyst) get
+  an aptitude / case / communication plan. LeetCode is never forced.
+
+Reminders (reminder_nudge): gentle in-app nudge from real task/login
+data only; escalation at 1, 3 and 7 missed days, always encouraging.
+"""
 from __future__ import annotations
 
 import datetime
+import json
+import os
 from zoneinfo import ZoneInfo
 
 # Core languages per job field — used as the foundation each year builds on.
@@ -541,36 +579,63 @@ def compute_status(completion_pct: float, active_days: int, gap_ratio: float) ->
     return "STEADY"
 
 
-def build_schedule(weeks_total: int, year: int, aim: dict, status: str) -> list[dict]:
+def build_schedule(weeks_total: int, year: int, aim: dict, status: str,
+                   aim_name: str | None = None, effort: dict | None = None) -> list[dict]:
     """Week-by-week topic rotation until placements.
 
-    Phases: first 40% Foundation, next 35% Intermediate, rest Advanced.
-    The status actually changes the pace now (Qwen's version computed it
-    but never used it): AHEAD adds one problem a day; BEHIND keeps the
-    pace and opens with a revision/catch-up week.
+    Order: the aim company's ranked topics first (from the researched
+    company profile), then Foundation -> Intermediate -> Advanced for
+    the rest. Later cycles repeat the top topics at harder difficulty.
+    Companies with no coding round get aptitude/case topics instead.
+    Effort mode adjusts pace: STRONG +1/day, WEAK lighter (see the
+    rules block at the top of this file).
     """
     pace = _ADAPTIVE_YEAR_PACE.get(year, 4)
-    daily_pace = pace + 1 if status == "AHEAD" else pace
-    f_end = int(weeks_total * 0.40)
-    i_end = int(weeks_total * 0.75)
+    effort = effort or {}
+    mode = effort.get("mode")
+    if mode == "strong" or status == "AHEAD":
+        daily_pace = min(8, pace + 1)
+    elif mode == "weak":
+        daily_pace = max(effort.get("pace_floor", 2), pace - 2)
+    else:
+        daily_pace = pace
+    profile = company_profile(aim_name) if aim_name else None
+    coding = True if profile is None else profile.get("coding_round") is not False
+    if coding:
+        cycle = ordered_topics(aim_name)
+    else:
+        cycle = non_coding_topics(profile)
+    ranked = [t["topic"] for t in (profile or {}).get("ranked_topics", [])] if coding else []
     schedule = []
     for w in range(1, weeks_total + 1):
-        if status == "BEHIND" and w == 1:
+        if status == "BEHIND" and w == 1 and mode != "strong":
             topic, phase = "Revision & catch-up", "Catch-up"
-        elif w <= f_end:
-            topic = FOUNDATION_TOPICS[(w - 1) % len(FOUNDATION_TOPICS)]
-            phase = "Foundation"
-        elif w <= i_end:
-            topic = INTERMEDIATE_TOPICS[(w - f_end - 1) % len(INTERMEDIATE_TOPICS)]
-            phase = "Intermediate"
+            difficulty = "Easy"
         else:
-            topic = ADVANCED_TOPICS[(w - i_end - 1) % len(ADVANCED_TOPICS)]
-            phase = "Advanced"
-        schedule.append({"week": w, "phase": phase, "topic": topic, "weekly_target": daily_pace * 6, "daily_pace": daily_pace})
+            idx = (w - 1) % len(cycle)
+            topic = cycle[idx]
+            cycle_no = (w - 1) // len(cycle)
+            if topic in FOUNDATION_TOPICS:
+                phase = "Foundation"
+            elif topic in INTERMEDIATE_TOPICS:
+                phase = "Intermediate"
+            elif topic in ADVANCED_TOPICS:
+                phase = "Advanced"
+            else:
+                phase = "Company focus" if coding else "Aptitude & case"
+            base = topic_difficulty(aim_name, topic) if coding else "Medium"
+            difficulty = shift_difficulty(base, cycle_no + (1 if mode == "strong" else -1 if mode == "weak" else 0))
+        schedule.append({
+            "week": w, "phase": phase, "topic": topic,
+            "weekly_target": daily_pace * 6, "daily_pace": daily_pace,
+            "difficulty": difficulty, "focus": topic in ranked[:3] or topic in aim.get("extras", []),
+        })
     return schedule
 
 
-def generate_adaptive_plan(profile: dict, stats: dict | None, recent_activity: list[dict]) -> tuple[str, dict]:
+def generate_adaptive_plan(profile: dict, stats: dict | None, recent_activity: list[dict],
+                           task_counts: dict | None = None,
+                           leetcode_delta: int | None = None) -> tuple[str, dict]:
     """Company-targeted adaptive plan. Pure + deterministic: same inputs,
     same plan. Returns (plan_text, meta); meta carries the DB row fields
     (year / languages / focus areas) the router stores.
@@ -601,8 +666,12 @@ def generate_adaptive_plan(profile: dict, stats: dict | None, recent_activity: l
     completion_pct = (len([a for a in recent_activity if (a.get("tasks_completed", 0) or 0) >= 3]) / max(1, len(recent_activity))) * 100
     gap_ratio = current_total / target_total if target_total else 0
     status = compute_status(completion_pct, active_days, gap_ratio)
+    days_left = weeks_total * 7
+    effort = assess_effort(recent_activity, task_counts, leetcode_delta, year, days_left)
+    company = company_profile(aim_name)
+    coding = True if company is None else company.get("coding_round") is not False
 
-    schedule = build_schedule(weeks_total, year, aim, status)
+    schedule = build_schedule(weeks_total, year, aim, status, aim_name=aim_name, effort=effort)
     pace = schedule[0]["daily_pace"] if schedule else _ADAPTIVE_YEAR_PACE.get(year, 4)
 
     lines = []
@@ -618,29 +687,45 @@ def generate_adaptive_plan(profile: dict, stats: dict | None, recent_activity: l
     lines.append(f"{aim['chance']}\n")
     if gap_label == "READY":
         lines.append("Target reached — this plan keeps you sharp with revision and mocks until placements.\n")
-    if status == "AHEAD":
+    if effort["mode"] == "strong":
+        lines.append(f"Strong week — pace raised to {pace} problems/day with stretch problems from {aim_name}'s top topics. Keep it going!\n")
+    elif effort["mode"] == "weak":
+        lines.append(f"Lighter week ahead — pace eased to {pace} problems/day, weak topics repeat with a gentle catch-up. Small steps still count.\n")
+    elif status == "AHEAD":
         lines.append(f"You're ahead of your plan — pace raised to {pace} problems/day.\n")
-    if status == "BEHIND":
+    if status == "BEHIND" and effort["mode"] != "weak":
         lines.append("You're behind — this week is revision & catch-up, and unfinished tasks carry forward.\n")
+    if not coding:
+        lines.append(f"{aim_name} has no coding round for this role — this plan builds aptitude, case and communication skills instead of LeetCode.\n")
     lines.append("## Your schedule until 4th-year placements")
     for s in schedule:
         lines.append(f"**Week {s['week']}: {s['topic']}**  _({s['phase']})_")
-        lines.append(f"- Daily pace: {s['daily_pace']} problems/day, 6 days/week → {s['weekly_target']}/week")
-        if s["topic"] in aim["extras"]:
+        if coding:
+            lines.append(f"- Daily pace: {s['daily_pace']} problems/day, 6 days/week → {s['weekly_target']}/week · Difficulty: {s['difficulty']}")
+        else:
+            lines.append(f"- Daily pace: {s['daily_pace']} practice sets/day, 6 days/week → {s['weekly_target']}/week")
+        if s.get("focus"):
             lines.append(f"- Focus area for {aim_name}: {s['topic']}")
         lines.append("")
     lines.append("## Your exact schedule")
     lines.append("- Morning: 45 min theory of the week's topic.")
-    lines.append(f"- Afternoon: Solve {pace} LeetCode problems in your core language.")
+    if coding:
+        lines.append(f"- Afternoon: Solve {pace} LeetCode problems in your core language.")
+    else:
+        lines.append(f"- Afternoon: {pace} aptitude/case practice sets, timed.")
     lines.append("- Evening: Review mistakes + mark today's tasks done.")
     lines.append("- Weekend: 1 mock interview / revision of the week.")
-    lines.append("\n_Plan regenerates from your live LeetCode score. Keep syncing to stay on track._")
+    lines.append("\n_Plan re-checks itself every day from your real progress. Keep showing up._")
 
     meta = {
         "status": status, "gap_label": gap_label, "gap_remaining": gap_remaining,
         "target": target_total, "current": current_total,
         "weeks_left": weeks_total, "tier": aim["tier"], "aim": aim_name,
         "year": year, "daily_pace": pace,
+        "effort_mode": effort["mode"], "effort_reason": effort["reason"],
+        "active_days_7": effort["active_days"], "streak_days": effort["streak"],
+        "coding_round": coding,
+        "ranked_topics": [t["topic"] for t in (company or {}).get("ranked_topics", [])],
         "recommended_languages": FIELD_CORE_LANGUAGES.get(field, FIELD_CORE_LANGUAGES["SWE"]),
         "focus_areas": list(aim.get("skills", [])[:3]),
     }
@@ -669,18 +754,259 @@ def week_topic_for(plan_text: str, current_week: int) -> tuple[int, str]:
     return week, topic
 
 
-def get_daily_tasks_for_today(plan_text: str, aim: dict, year: int, current_week: int) -> list[dict]:
+def get_daily_tasks_for_today(plan_text: str, aim: dict, year: int, current_week: int,
+                              effort: dict | None = None, aim_name: str | None = None,
+                              weak_topic: str | None = None) -> list[dict]:
     """Today's tasks for the CURRENT week of the plan (not week 1).
 
-    Qwen's version broke after the first '**Week ' line, so it always
-    returned week 1. This one finds the line for current_week.
+    Effort-aware: STRONG adds a stretch task from the aim company's top
+    focus topic; WEAK lightens the load, repeats the weak topic and adds
+    one gentle catch-up task. Non-coding companies get aptitude/case
+    tasks — LeetCode is never forced on them.
     """
     week, topic = week_topic_for(plan_text, current_week)
-    pace = _ADAPTIVE_YEAR_PACE.get(year, 4)
+    effort = effort or {}
+    mode = effort.get("mode", "steady")
+    base_pace = _ADAPTIVE_YEAR_PACE.get(year, 4)
+    if mode == "strong":
+        pace = min(8, base_pace + 1)
+    elif mode == "weak":
+        pace = max(effort.get("pace_floor", 2), base_pace - 2)
+    else:
+        pace = base_pace
+    profile = company_profile(aim_name) if aim_name else None
+    coding = True if profile is None else profile.get("coding_round") is not False
+    if not coding:
+        tasks = [
+            {"week": week, "topic": topic, "task_description": f"{pace} timed aptitude/case practice sets ({topic})"},
+            {"week": week, "topic": topic, "task_description": f"45-min study: {topic}"},
+        ]
+        if mode == "weak":
+            tasks.append({"week": week, "topic": topic,
+                          "task_description": "Gentle catch-up: redo one set you found hard — small steps count"})
+        elif mode == "strong":
+            tasks.append({"week": week, "topic": topic,
+                          "task_description": "Stretch: one full mock case/aptitude test, timed"})
+        return tasks
     tasks = [
         {"week": week, "topic": topic, "task_description": f"Solve {pace} {topic} problems on LeetCode"},
         {"week": week, "topic": topic, "task_description": f"45-min theory revision of {topic}"},
     ]
-    if topic in aim.get("extras", []):
-        tasks.append({"week": week, "topic": topic, "task_description": f"Deep-dive: {topic} (key for {aim.get('aim', 'your aim company')})"})
+    ranked = [t["topic"] for t in (profile or {}).get("ranked_topics", [])]
+    if mode == "strong" and ranked:
+        stretch = ranked[0] if ranked[0] != topic else (ranked[1] if len(ranked) > 1 else ranked[0])
+        tasks.append({"week": week, "topic": stretch,
+                      "task_description": f"Stretch: 1 harder {stretch} problem (top topic for {aim_name})"})
+    elif mode == "weak":
+        repeat = weak_topic or topic
+        tasks.append({"week": week, "topic": repeat,
+                      "task_description": f"Gentle catch-up: revisit {repeat} basics — small steps count"})
+    elif topic in aim.get("extras", []) or topic in ranked[:3]:
+        tasks.append({"week": week, "topic": topic, "task_description": f"Deep-dive: {topic} (key for {aim_name or aim.get('aim', 'your aim company')})"})
     return tasks
+
+
+# ---------------------------------------------------------------------------
+# Researched company profiles + effort adaptation + reminders.
+# company_profiles.json is the single source of truth for the 50 aim
+# companies (researched, sourced; "not confirmed" where unverified).
+# The frontend copy (src/companyProfiles.js) is generated from it by
+# scripts/sync_company_profiles.py — never edit the generated file.
+# ---------------------------------------------------------------------------
+
+_BANK_TOPICS = FOUNDATION_TOPICS + INTERMEDIATE_TOPICS + ADVANCED_TOPICS
+_DIFFICULTY_STEPS = ["Easy", "Medium", "Hard"]
+_company_profiles_cache: dict | None = None
+
+
+def _load_company_profiles() -> dict:
+    global _company_profiles_cache
+    if _company_profiles_cache is None:
+        path = os.path.join(os.path.dirname(__file__), "company_profiles.json")
+        try:
+            with open(path, encoding="utf-8") as fh:
+                data = json.load(fh)
+            _company_profiles_cache = {c["short"]: c for c in data.get("companies", [])}
+        except Exception:
+            _company_profiles_cache = {}
+    return _company_profiles_cache
+
+
+# Aim names that are tracks of a researched company share its profile.
+_PROFILE_ALIASES = {"TCS Ninja": "TCS", "TCS Digital": "TCS", "Infosys PP": "Infosys"}
+
+
+def company_profile(aim_name: str | None) -> dict | None:
+    if not aim_name:
+        return None
+    profiles = _load_company_profiles()
+    return profiles.get(aim_name) or profiles.get(_PROFILE_ALIASES.get(aim_name, ""))
+
+
+def ordered_topics(aim_name: str | None) -> list[str]:
+    """Week topic order: aim company's ranked topics first, then the
+    remaining bank topics in Foundation -> Intermediate -> Advanced
+    order. Every bank topic appears exactly once per cycle."""
+    profile = company_profile(aim_name)
+    ranked = []
+    for t in (profile or {}).get("ranked_topics", []):
+        name = t.get("topic")
+        if name in _BANK_TOPICS and name not in ranked:
+            ranked.append(name)
+    return ranked + [t for t in _BANK_TOPICS if t not in ranked]
+
+
+def topic_difficulty(aim_name: str | None, topic: str) -> str:
+    profile = company_profile(aim_name)
+    for t in (profile or {}).get("ranked_topics", []):
+        if t.get("topic") == topic and t.get("difficulty") in _DIFFICULTY_STEPS:
+            return t["difficulty"]
+    if topic in FOUNDATION_TOPICS:
+        return "Easy"
+    if topic in INTERMEDIATE_TOPICS:
+        return "Medium"
+    return "Hard"
+
+
+def shift_difficulty(base: str, steps: int) -> str:
+    idx = _DIFFICULTY_STEPS.index(base) if base in _DIFFICULTY_STEPS else 1
+    return _DIFFICULTY_STEPS[max(0, min(2, idx + steps))]
+
+
+def non_coding_topics(profile: dict | None) -> list[str]:
+    """Plan topics for companies with no coding round (aptitude/case)."""
+    topics = ["Aptitude & Reasoning", "Case Practice", "Communication", "Business Awareness"]
+    for skill in (profile or {}).get("other_skills", []):
+        label = str(skill).strip()
+        if label and label not in topics and len(label) <= 40:
+            topics.append(label)
+    return topics
+
+
+def _activity_date(row: dict) -> datetime.date | None:
+    raw = row.get("date")
+    if isinstance(raw, datetime.date):
+        return raw
+    try:
+        return datetime.date.fromisoformat(str(raw)[:10])
+    except (TypeError, ValueError):
+        return None
+
+
+def _is_active(row: dict) -> bool:
+    return bool((row.get("tasks_completed") or 0) > 0
+                or (row.get("problems_solved") or 0) > 0
+                or (row.get("login_count") or 0) > 0)
+
+
+def active_streak(activity: list[dict], today: datetime.date | None = None) -> int:
+    """Consecutive active days ending today or yesterday (IST dates)."""
+    today = today or today_ist()
+    active = {_activity_date(a) for a in activity if _is_active(a)}
+    active.discard(None)
+    streak = 0
+    day = today if today in active else today - datetime.timedelta(days=1)
+    while day in active:
+        streak += 1
+        day -= datetime.timedelta(days=1)
+    return streak
+
+
+def missed_day_streak(activity: list[dict], today: datetime.date | None = None) -> int:
+    """Whole days with no activity before today (0 = active yesterday)."""
+    today = today or today_ist()
+    active = {_activity_date(a) for a in activity if _is_active(a)}
+    active.discard(None)
+    if not active:
+        return 0  # no history yet — never nag a brand-new student
+    missed = 0
+    day = today - datetime.timedelta(days=1)
+    while day not in active and missed < 30:
+        missed += 1
+        day -= datetime.timedelta(days=1)
+    return missed
+
+
+def assess_effort(activity: list[dict], task_counts: dict | None,
+                  leetcode_delta: int | None, year: int, days_left: int,
+                  today: datetime.date | None = None) -> dict:
+    """Effort mode from the last 7 days. Exact rules: top of file."""
+    activity = activity or []
+    task_counts = task_counts or {}
+    done = int(task_counts.get("done") or 0)
+    missed = int(task_counts.get("missed") or 0)
+    active_days = len([a for a in activity if _is_active(a)])
+    streak = active_streak(activity, today)
+    pace = _ADAPTIVE_YEAR_PACE.get(year, 4)
+    pace_floor = 4 if year >= 4 else 2
+    has_history = bool(activity) or (done + missed) > 0
+    completion = done / (done + missed) if (done + missed) > 0 else None
+    if not has_history:
+        mode, reason = "steady", "New plan — starting at the normal pace."
+    elif (completion is not None and completion >= 0.8 and active_days >= 5) or \
+            (leetcode_delta is not None and leetcode_delta >= pace * 5):
+        mode, reason = "strong", "Strong week — harder problems and a stretch task added."
+    elif (completion is not None and completion < 0.4) or active_days <= 2:
+        mode, reason = "weak", "Lighter week — smaller load, weak topic repeats, gentle catch-up."
+    else:
+        mode, reason = "steady", "Steady week — normal pace."
+    return {
+        "mode": mode, "reason": reason, "active_days": active_days,
+        "streak": streak, "completion_rate": completion,
+        "pace_floor": pace_floor, "days_left": days_left,
+    }
+
+
+def evaluate_yesterday(tasks: list[dict], yesterday: datetime.date) -> dict:
+    """Done / missed / partial for yesterday's plan tasks.
+
+    tasks: plan_tasks rows (created_at ISO strings, is_completed,
+    completed_at). A task counts for yesterday when it was created on
+    or before yesterday and not completed before yesterday.
+    """
+    done = missed = 0
+    weak_topics: list[str] = []
+    for t in tasks or []:
+        created = str(t.get("created_at") or "")[:10]
+        if not created or created > yesterday.isoformat():
+            continue
+        completed_at = str(t.get("completed_at") or "")[:10]
+        if t.get("is_completed") and completed_at == yesterday.isoformat():
+            done += 1
+        elif not t.get("is_completed"):
+            missed += 1
+            if t.get("topic") and t["topic"] not in weak_topics:
+                weak_topics.append(t["topic"])
+    if done and missed:
+        verdict = "partial"
+    elif done:
+        verdict = "done"
+    elif missed:
+        verdict = "missed"
+    else:
+        verdict = "none"
+    return {"done": done, "missed": missed, "verdict": verdict,
+            "weak_topic": weak_topics[0] if weak_topics else None}
+
+
+def reminder_nudge(tasks_left: int, tasks_total: int, missed_days: int,
+                   yesterday_verdict: str | None = None) -> dict:
+    """Gentle in-app reminder from real data only. Escalates at 1/3/7
+    missed days; tone always encouraging, never shaming."""
+    if tasks_total > 0 and tasks_left <= 0:
+        return {"level": "done", "message": "All today's tasks are done — great work! 🎉"}
+    if missed_days >= 7:
+        level = "day7"
+        message = "It's been a week — no pressure. Today's plan is light, just start with one small task."
+    elif missed_days >= 3:
+        level = "day3"
+        message = "A few days away is okay. Here's a lighter catch-up to ease back in."
+    elif missed_days >= 1 or yesterday_verdict in ("missed", "partial"):
+        level = "day1"
+        message = "You missed yesterday, so here is a lighter catch-up. One task at a time."
+    else:
+        level = "today"
+        message = f"{tasks_left} of {tasks_total} tasks left today — you've got this."
+    if level != "today" and tasks_total > 0:
+        message += f" ({tasks_left} of {tasks_total} tasks left today.)"
+    return {"level": level, "message": message}
