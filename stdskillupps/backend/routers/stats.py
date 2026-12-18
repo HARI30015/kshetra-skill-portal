@@ -27,15 +27,20 @@ def sync_stats(
 ):
     self_or_lecturer(profile_id, profile)
 
-    try:
-        prof_resp = db.table("profiles").select("leetcode_username").eq("id", profile_id).single().execute()
-    except Exception:
-        raise HTTPException(status_code=404, detail="Profile not found") from None
-    target = prof_resp.data
-    if target is None:
-        raise HTTPException(status_code=404, detail="Profile not found")
-
-    username = (target.get("leetcode_username") or "").strip()
+    # Syncing your own profile: the caller's profile row is already
+    # loaded by the auth dependency, so reuse its username instead of
+    # paying for a second database round-trip (sync must stay fast).
+    if profile_id == profile.get("id"):
+        username = (profile.get("leetcode_username") or "").strip()
+    else:
+        try:
+            prof_resp = db.table("profiles").select("leetcode_username").eq("id", profile_id).single().execute()
+        except Exception:
+            raise HTTPException(status_code=404, detail="Profile not found") from None
+        target = prof_resp.data
+        if target is None:
+            raise HTTPException(status_code=404, detail="Profile not found")
+        username = (target.get("leetcode_username") or "").strip()
     fetched = fetch_leetcode_stats(username)
     error = fetched.pop("error", None)
 

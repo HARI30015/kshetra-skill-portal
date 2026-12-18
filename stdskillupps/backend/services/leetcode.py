@@ -34,13 +34,17 @@ def fetch_leetcode_stats(username: str) -> dict:
     if not username:
         return {**ZEROES, "error": "no leetcode username on profile"}
 
-    # Retry transient failures before storing zeros: one blip between
-    # Render and LeetCode used to wipe a student's real score to 0.
+    # Fast path (owner rule, 2026-12-18: sync must finish within ~5s).
+    # LeetCode's GraphQL normally answers in well under a second, so a
+    # 5s timeout and one quick retry is plenty; the old 20s timeout x3
+    # attempts could block a sync for over a minute. A failed fetch is
+    # safe: the sync endpoint keeps the stored stats and returns a
+    # warning instead of overwriting the score with zeros.
     # Only transient statuses retry — any other 4xx is a definitive
     # answer and returns at once.
     payload = None
     last_error = None
-    for attempt in range(3):
+    for attempt in range(2):
         try:
             resp = httpx.post(
                 LEETCODE_GRAPHQL_URL,
@@ -50,7 +54,7 @@ def fetch_leetcode_stats(username: str) -> dict:
                     "Referer": f"https://leetcode.com/u/{username}/",
                     "User-Agent": "stdskillupps/0.1",
                 },
-                timeout=20,
+                timeout=5,
             )
             resp.raise_for_status()
             payload = resp.json()
@@ -61,8 +65,8 @@ def fetch_leetcode_stats(username: str) -> dict:
             last_error = exc
         except Exception as exc:
             last_error = exc
-        if attempt < 2:
-            time.sleep(2)
+        if attempt < 1:
+            time.sleep(0.5)
     if payload is None:
         return {**ZEROES, "error": f"leetcode request failed: {last_error}"}
 

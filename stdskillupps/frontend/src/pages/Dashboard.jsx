@@ -557,6 +557,8 @@ export default function Dashboard() {
   const avatarInputRef = useRef(null);
   const autoSyncKey = useRef('');
   const autoPlanKey = useRef('');
+  const statsDataRef = useRef(null);
+  statsDataRef.current = stats.data;
 
   const doSync = useCallback(
     async (opts = {}) => {
@@ -564,20 +566,29 @@ export default function Dashboard() {
       setSyncBusy(true);
       setSyncError('');
       try {
-        // Retry transient failures (free server waking up) the same
-        // way the page loads do — a single attempt fails fast with
-        // 502 while the server wakes, which is why the Sync button
-        // looked dead on the first tap after idle. syncStats is an
-        // idempotent upsert, so retrying it is safe.
-        const s = await withRetry(() => syncStats(pid), () => true, () => {});
+        // Fast sync (owner rule, 2026-12-18: within ~5s). The backend
+        // fetch itself is quick now, so no long retry ladder here —
+        // one quick retry after 1s covers a transient blip (e.g. the
+        // free server just waking). syncStats is an idempotent upsert,
+        // so retrying it is safe.
+        let s;
+        try {
+          s = await syncStats(pid);
+        } catch (e) {
+          if (!isTransient(e)) throw e;
+          await sleep(1000);
+          s = await syncStats(pid);
+        }
         if (s?.warning) {
           // LeetCode could not be read. A warning response is never
           // real data, so its numbers are NOT shown: any stats the
           // card already has stay, and the readable warning appears
           // (inline under the card, or as the error card with Retry
-          // when there is nothing to show yet), plus a toast.
+          // when there is nothing to show yet), plus a toast. A silent
+          // background refresh with a score already on screen stays
+          // quiet — the shown score is simply the last known one.
           const msg = friendlyLeetCodeWarning(s.warning);
-          setSyncError(msg);
+          if (!opts.silent || !statsDataRef.current) setSyncError(msg);
           if (!opts.silent) toast(msg, 4500);
         } else {
           setStatsData(s);
@@ -585,7 +596,7 @@ export default function Dashboard() {
         }
       } catch (e) {
         const msg = errMsg(e, 'Sync failed. Check your LeetCode username.');
-        setSyncError(msg);
+        if (!opts.silent || !statsDataRef.current) setSyncError(msg);
         if (!opts.silent) toast(msg, 4500);
       } finally {
         setSyncBusy(false);
@@ -614,14 +625,19 @@ export default function Dashboard() {
     [pid, setPlanData, toast]
   );
 
-  // No stored stats yet + a username on the profile: fetch the score once, automatically.
+  // Default refresh (owner rule, 2026-12-18): the score depends on
+  // problems solved, so every dashboard visit silently re-syncs the
+  // LeetCode profile and fetches the fresh score in the background —
+  // no Sync tap needed. The last known score stays on screen while it
+  // runs, and the card updates the moment the fresh numbers land.
+  // Once per mount per username; changing the username re-syncs.
   useEffect(() => {
-    if (stats.status !== 'empty' || !pid || !username) return;
+    if (!pid || !username) return;
     const k = `${pid}:${username}`;
     if (autoSyncKey.current === k) return;
     autoSyncKey.current = k;
     doSync({ silent: true });
-  }, [stats.status, pid, username, doSync]);
+  }, [pid, username, doSync]);
 
   // No stored plan yet: build the first one automatically.
   useEffect(() => {
