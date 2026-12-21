@@ -236,6 +236,7 @@ export default function Navbar() {
     }
     return [
       { to: '/dashboard', label: 'Dashboard' },
+      { to: '/practice', label: 'Practice' },
       { to: '/placements', label: 'Placements' },
     ];
   }, [isAuthenticated, role]);

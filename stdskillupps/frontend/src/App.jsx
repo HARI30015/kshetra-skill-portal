@@ -14,6 +14,7 @@ const Login = lazy(() => import('./pages/Login'));
 const Signup = lazy(() => import('./pages/Signup'));
 const Onboarding = lazy(() => import('./pages/Onboarding'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Practice = lazy(() => import('./pages/Practice'));
 const LecturerDashboard = lazy(() => import('./pages/LecturerDashboard'));
 const Placements = lazy(() => import('./pages/Placements'));
 const CompanyPrep = lazy(() => import('./pages/CompanyPrep'));
@@ -52,6 +53,14 @@ export default function App() {
               element={
                 <ProtectedRoute roles={['lecturer']}>
                   <LecturerDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/practice"
+              element={
+                <ProtectedRoute roles={['student']}>
+                  <Practice />
                 </ProtectedRoute>
               }
             />
