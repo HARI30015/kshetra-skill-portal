@@ -564,6 +564,7 @@ export default function Dashboard() {
   const [planError, setPlanError] = useState('');
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [editing, setEditing] = useState(null); // 'profile' | 'lc' | null
+  const [profileOpen, setProfileOpen] = useState(false); // hidden side tab
   const [form, setForm] = useState({});
   const [saving, setSaving] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -1212,12 +1213,7 @@ export default function Dashboard() {
             type="button"
             aria-label="Profile & settings"
             title="Profile & settings"
-            onClick={() => {
-              // Clicking the profile pic opens the profile settings:
-              // jump to the profile section and open its edit panel.
-              document.getElementById('student-profile')?.scrollIntoView({ behavior: 'smooth' });
-              openEdit('profile');
-            }}
+            onClick={() => setProfileOpen(true)}
             className="shrink-0 touch-manipulation rounded-full border border-white/30 bg-white/10 p-1 transition hover:bg-white/20"
           >
             <Avatar name={profile.full_name} email={profile.email} avatarPath={profile.avatar_path} size={38} solid />
@@ -1301,7 +1297,33 @@ export default function Dashboard() {
         </div>
 
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
-        <section id="student-profile" className="scroll-mt-32 lg:col-span-2">
+        {/* Profile & settings: hidden small side tab (owner request
+            2026-12-22). Removed from the dashboard flow; clicking the
+            profile pic at the top-right opens it with all options. */}
+        {profileOpen && (
+          <button
+            type="button"
+            aria-label="Close profile settings"
+            onClick={() => setProfileOpen(false)}
+            className="fixed inset-0 z-40 cursor-default bg-black/40"
+          />
+        )}
+        <section
+          id="student-profile"
+          aria-hidden={!profileOpen}
+          className={`fixed inset-y-0 right-0 z-50 w-[min(580px,94vw)] overflow-y-auto p-3 transition-transform duration-300 sm:p-4 ${profileOpen ? 'translate-x-0' : 'pointer-events-none translate-x-full'}`}
+        >
+          <div className="mb-2 flex items-center justify-between px-1">
+            <p className="text-sm font-bold text-white">Profile &amp; settings</p>
+            <button
+              type="button"
+              onClick={() => setProfileOpen(false)}
+              aria-label="Close"
+              className="touch-manipulation rounded-full border border-white/30 bg-white/10 px-3 py-1 text-sm font-bold text-white hover:bg-white/20"
+            >
+              ✕
+            </button>
+          </div>
           <GlassCard delay={0.05} tone="peach">
             <div className="grid gap-7">
               <div>
