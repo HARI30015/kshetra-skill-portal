@@ -10,6 +10,7 @@ from shaping import normalize_profile_update, profile_out
 from services.leetcode import leetcode_user_exists
 from services.platforms import (
     PLATFORM_CHECKS,
+    USERNAME_PATTERNS,
     fetch_codechef_stats,
     fetch_gfg_stats,
     fetch_github_stats,
@@ -215,10 +216,18 @@ def update_profile(
     for field, (label, check) in PLATFORM_CHECKS.items():
         name = updates.get(field)
         if isinstance(name, str) and name.strip():
-            if check(name.strip()) is False:
+            handle = name.strip()
+            if not USERNAME_PATTERNS[field].match(handle):
                 raise HTTPException(
                     status_code=400,
-                    detail=f"{label} user '{name.strip()}' not found. Enter a real {label} username.",
+                    detail=f"'{handle}' is not a valid {label} username (no spaces — use the exact handle from your {label} profile URL).",
+                )
+            # Link ONLY a really existing account: the platform must
+            # positively confirm it. Not found or unverifiable rejects.
+            if check(handle) is not True:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"{label} account '{handle}' could not be verified as existing. Check the exact username and try again.",
                 )
     if "year" in updates and not (1 <= updates["year"] <= 4):
         raise HTTPException(status_code=400, detail="year must be between 1 and 4")

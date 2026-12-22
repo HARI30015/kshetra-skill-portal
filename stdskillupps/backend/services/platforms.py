@@ -2,9 +2,10 @@
 as the LeetCode profile (owner request 2026-12-22).
 
 Same rules as LeetCode:
-- A username is accepted only when the platform confirms the account
-  really exists (real-or-fake check). Definitive "not found" rejects;
-  platform unreachable fails open so an outage never blocks saving.
+- Linking happens ONLY when the account really exists (owner rule
+  2026-12-22): username format must be valid (no spaces) and the
+  platform must positively confirm the account. Not found OR cannot
+  verify both reject — nothing is linked on a guess.
 - Stats are fetched live from the platform, never invented. When a
   platform gives no usable stats, the link still works and stats say
   so honestly.
@@ -68,6 +69,13 @@ def gfg_user_exists(username: str) -> bool | None:
         return username.lower() in resp.text.lower() or None
     return None
 
+
+# Valid username shapes (no spaces / display names ever).
+USERNAME_PATTERNS = {
+    "github_username": re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$"),
+    "codechef_username": re.compile(r"^[A-Za-z0-9_]{3,30}$"),
+    "gfg_username": re.compile(r"^[A-Za-z0-9_.-]{2,50}$"),
+}
 
 PLATFORM_CHECKS = {
     "github_username": ("GitHub", github_user_exists),
