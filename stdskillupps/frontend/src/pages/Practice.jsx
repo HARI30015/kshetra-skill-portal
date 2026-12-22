@@ -203,6 +203,16 @@ export default function Practice() {
                     {rollover.yesterday?.verdict === 'missed' && ' · Yesterday carried over — lighter today'}
                   </p>
                 )}
+                {rollover?.changes && (rollover.changes.gap_closed > 0 || rollover.changes.pace_before !== rollover.changes.pace_now || rollover.changes.trend) && (
+                  <p className="mt-1 text-xs text-zinc-400">
+                    Updated plan from your performance
+                    {rollover.changes.gap_closed > 0 && ` · gap closed by ${rollover.changes.gap_closed}`}
+                    {rollover.changes.pace_before && rollover.changes.pace_before !== rollover.changes.pace_now
+                      && ` · pace ${rollover.changes.pace_before} → ${rollover.changes.pace_now}/day`}
+                    {rollover.changes.trend && ` · trend ${rollover.changes.trend}`}
+                    {rollover.changes.verdict && ` · ${rollover.changes.verdict.replace('-', ' ')}`}
+                  </p>
+                )}
                 {reminder?.message && (
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/5 px-3 py-2">
                     <p className="text-sm text-zinc-200">{reminder.message}</p>

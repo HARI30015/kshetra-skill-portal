@@ -278,7 +278,7 @@ def get_today_tasks(
 
     with ThreadPoolExecutor(max_workers=5) as pool:
         stats_f = pool.submit(_load_stats, db, pid)
-        activity_f = pool.submit(_load_activity, db, pid, 14)
+        activity_f = pool.submit(_load_activity, db, pid, 30)
         tasks_f = pool.submit(_load_recent_tasks, db, pid)
         rec_f = pool.submit(_load_rec)
         first_f = pool.submit(_load_first_rec_at)
@@ -314,7 +314,7 @@ def get_today_tasks(
         _upsert_activity(db, pid, today_iso, {
             "login_count": ((today_row or {}).get("login_count") or 0) + 1,
         })
-        activity = _load_activity(db, pid, 14)
+        activity = _load_activity(db, pid, 30)
     else:
         y_row = next((a for a in activity if str(a.get("date"))[:10] == yesterday.isoformat()), None)
         if leetcode_linked and y_row is not None:
@@ -357,6 +357,26 @@ def get_today_tasks(
         "tasks_total": tasks_total,
         "missed_days": missed_days,
     }
+    # What changed in today's updated plan vs the previous stored plan:
+    # gap closed since, pace change — so the student sees the AI
+    # re-analysed their performance, not just re-sent the old plan.
+    changes = None
+    prev_plan = (rec[0].get("plan") if rec else "") or ""
+    if prev_plan:
+        import re as _re
+        m = _re.search(r"\((\d+) problems to go\)", prev_plan)
+        prev_gap = int(m.group(1)) if m else None
+        m2 = _re.search(r"runs at (\d+)/day", prev_plan)
+        prev_pace = int(m2.group(1)) if m2 else None
+        changes = {
+            "gap_before": prev_gap,
+            "gap_now": meta.get("gap_remaining"),
+            "gap_closed": (prev_gap - meta["gap_remaining"]) if prev_gap is not None else None,
+            "pace_before": prev_pace,
+            "pace_now": meta.get("daily_pace"),
+            "trend": (meta.get("progress") or {}).get("trend"),
+            "verdict": (meta.get("progress") or {}).get("verdict"),
+        }
     rollover = {
         "updated_today": True,
         "date": today_iso,
@@ -364,6 +384,7 @@ def get_today_tasks(
         "leetcode_delta": leetcode_delta,
         "yesterday": yesterday_eval,
         "effort_mode": meta["effort_mode"],
+        "changes": changes,
     }
 
     problems = {"week": None, "week_topic": None, "focus": False, "today": [], "week_problems": {}}

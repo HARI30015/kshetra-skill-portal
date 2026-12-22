@@ -874,6 +874,28 @@ def generate_adaptive_plan(profile: dict, stats: dict | None, recent_activity: l
         lines.append(f"- **{aim_name}'s hiring rounds:** {' → '.join(analysis['process'])}. "
                      f"Your final weeks prepare for these rounds by name.")
     lines.append("")
+
+    # --- Progress update: performance trend vs remaining time. This is
+    # the daily re-analysis — the plan the student sees is always the
+    # updated one, built from how they actually performed. ---
+    progress = analyse_progress(recent_activity, analysis["gap"], weeks_total)
+    if progress:
+        lines.append("## Progress update")
+        lines.append(f"- **Last 7 days:** {progress['last7']['problems']} problems, "
+                     f"{progress['last7']['tasks']} tasks done, {progress['last7']['active_days']} active days "
+                     f"(previous week: {progress['prev7']['problems']} problems) — trend **{progress['trend']}**.")
+        if progress["verdict"] == "ahead":
+            lines.append(f"- **Projection:** at your current rate (~{progress['weekly_rate']}/week) you close the gap "
+                         f"in ~{progress['projected_weeks']} weeks, well inside your {weeks_total} weeks left. Ahead of schedule.")
+        elif progress["verdict"] == "on-track":
+            lines.append(f"- **Projection:** at your current rate (~{progress['weekly_rate']}/week) you close the gap "
+                         f"in ~{progress['projected_weeks']} weeks — inside your {weeks_total} weeks left, but with little slack. Stay consistent.")
+        elif progress["verdict"] == "behind":
+            lines.append(f"- **Projection:** at your current rate (~{progress['weekly_rate']}/week) the gap needs "
+                         f"~{progress['projected_weeks']} weeks but only {weeks_total} are left — so this updated plan "
+                         f"raises the pace to {pace}/day and puts {aim_name}'s top topics first.")
+        lines.append("- This plan was re-analysed today from your performance, remaining time and skills — it is the updated version, not the old one.")
+        lines.append("")
     lines.append(f"## What {aim_name} looks for")
     lines.append(f"Package: {aim['package']}  •  Difficulty: {aim['difficulty']}")
     lines.append(f"Skills: {', '.join(aim['skills'])}")
@@ -927,11 +949,69 @@ def generate_adaptive_plan(profile: dict, stats: dict | None, recent_activity: l
         "level": analysis["level"], "readiness_pct": analysis["readiness_pct"],
         "lagging_difficulty": analysis["lagging_difficulty"],
         "strongest_language": analysis["strongest_language"],
+        "progress": progress,
         "ranked_topics": [t["topic"] for t in (company or {}).get("ranked_topics", [])],
         "recommended_languages": FIELD_CORE_LANGUAGES.get(field, FIELD_CORE_LANGUAGES["SWE"]),
         "focus_areas": list(aim.get("skills", [])[:3]),
     }
     return "\n".join(lines), meta
+
+
+def analyse_progress(activity: list[dict], gap: int, weeks_total: int,
+                     today: datetime.date | None = None) -> dict | None:
+    """Performance-over-time analysis (owner concept, 2026-12-22): as
+    days go on, the AI re-reads the student's performance, remaining
+    time and skills, and updates the plan from the trend — not just
+    today's snapshot. Returns None until there is real history."""
+    activity = activity or []
+    if len(activity) < 3:
+        return None
+    today = today or today_ist()
+
+    def window(days_ago_start: int, days_ago_end: int) -> dict:
+        rows = []
+        for a in activity:
+            d = _activity_date(a)
+            if d is None:
+                continue
+            age = (today - d).days
+            if days_ago_end <= age < days_ago_start:
+                rows.append(a)
+        return {
+            "problems": sum(int(a.get("problems_solved") or 0) for a in rows),
+            "tasks": sum(int(a.get("tasks_completed") or 0) for a in rows),
+            "active_days": len([a for a in rows if _is_active(a)]),
+        }
+
+    last7 = window(7, 0)
+    prev7 = window(14, 7)
+    last14 = window(14, 0)
+    # Weekly solving rate from real problems; fall back to tasks done.
+    weekly_rate = last14["problems"] / 2 if last14["problems"] else last14["tasks"] / 2
+    if last7["problems"] > prev7["problems"] * 1.2 and last7["problems"] >= 5:
+        trend = "rising"
+    elif prev7["problems"] > 0 and last7["problems"] < prev7["problems"] * 0.6:
+        trend = "falling"
+    else:
+        trend = "steady"
+    projected_weeks = None
+    verdict = None
+    if gap > 0 and weekly_rate > 0:
+        projected_weeks = -(-gap // max(1, round(weekly_rate)))
+        if projected_weeks <= weeks_total * 0.8:
+            verdict = "ahead"
+        elif projected_weeks <= weeks_total:
+            verdict = "on-track"
+        else:
+            verdict = "behind"
+    elif gap == 0:
+        verdict = "ahead"
+    return {
+        "last7": last7, "prev7": prev7, "trend": trend,
+        "weekly_rate": round(weekly_rate, 1),
+        "projected_weeks": projected_weeks, "verdict": verdict,
+        "weeks_total": weeks_total,
+    }
 
 
 def week_topic_for(plan_text: str, current_week: int) -> tuple[int, str]:
