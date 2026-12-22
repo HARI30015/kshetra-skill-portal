@@ -92,7 +92,19 @@ def fetch_github_stats(username: str) -> dict | None:
         d = resp.json()
     except Exception:
         return None
+    # Score = total commits authored till now (owner request
+    # 2026-12-22), from GitHub's official commit search total.
+    total_commits = None
+    try:
+        sr = httpx.get("https://api.github.com/search/commits",
+                       params={"q": f"author:{username}", "per_page": 1},
+                       headers=_HEADERS, timeout=_TIMEOUT)
+        if sr.status_code == 200:
+            total_commits = sr.json().get("total_count")
+    except Exception:
+        total_commits = None
     return {
+        "total_commits": total_commits,
         "public_repos": d.get("public_repos"),
         "followers": d.get("followers"),
         "following": d.get("following"),

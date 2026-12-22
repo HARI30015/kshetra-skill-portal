@@ -1569,17 +1569,17 @@ export default function Dashboard() {
               const linked = profile[row.field];
               const key = row.kind === 'cc' ? 'codechef' : row.kind === 'gh' ? 'github' : 'gfg';
               const st = platforms[key]?.stats;
-              const score = row.kind === 'gh' ? st?.public_repos
+              const score = row.kind === 'gh' ? (st?.total_commits ?? st?.public_repos)
                 : row.kind === 'cc' ? (st?.rating ?? st?.problems_solved)
                 : st?.problems_solved;
-              const scoreLabel = row.kind === 'gh' ? 'Public repos'
+              const scoreLabel = row.kind === 'gh' ? (st?.total_commits != null ? 'Total commits' : 'Public repos')
                 : row.kind === 'cc' ? (st?.rating != null ? 'Rating' : 'Problems solved')
                 : 'Problems solved';
               const invalidHandle = linked && /\s/.test(linked);
               const analysis = !linked
                 ? `Link your ${row.label} profile to see your score and analysis here, same as LeetCode.`
                 : row.kind === 'gh'
-                  ? `${st?.followers ?? 0} followers · ${st?.following ?? 0} following. Recruiters check this — keep projects public and updated.`
+                  ? `${st?.public_repos ?? 0} public repos · ${st?.followers ?? 0} followers. Score counts every commit you have authored till now.`
                   : invalidHandle
                     ? `This is a display name, not a username. Re-link with the exact ${row.label} handle from your profile URL to display your score.`
                     : row.kind === 'cc'
