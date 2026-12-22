@@ -11,6 +11,33 @@ const errMsg = (e, fallback) => {
   return fallback;
 };
 
+// Daily task text is a link to do the problems (owner report
+// 2026-12-22: "only the text is displaying not the link to do
+// problems — make that text to link"). Each topic opens its LeetCode
+// problem list; unknown topics open the full problemset.
+const TOPIC_LEETCODE_SLUGS = {
+  'Arrays & Hashing': 'array',
+  'Two Pointers': 'two-pointers',
+  'Sliding Window': 'sliding-window',
+  Strings: 'string',
+  Stack: 'stack',
+  'Binary Search': 'binary-search',
+  'Linked List': 'linked-list',
+  Trees: 'tree',
+  Heap: 'heap-priority-queue',
+  Tries: 'trie',
+  Backtracking: 'backtracking',
+  Graphs: 'graph',
+  'Dynamic Programming': 'dynamic-programming',
+  'System Design': 'design',
+};
+const taskLink = (task) => {
+  const slug = TOPIC_LEETCODE_SLUGS[task?.topic];
+  return slug
+    ? `https://leetcode.com/problemset/?topicSlugs=${slug}`
+    : 'https://leetcode.com/problemset/';
+};
+
 // Practice — daily and weekly problems on their own page (owner
 // request 2026-12-21: "keep the weekly problems and daily problems in
 // another separate slide with side options"). The two cards moved here
@@ -234,8 +261,10 @@ export default function Practice() {
                     {todayTasks.map((t) => (
                       <li key={t.id} className="flex items-center justify-between rounded-lg border border-white/10 bg-white/5 p-3">
                         <div>
-                          <p className="font-semibold text-white">{t.task_description}</p>
-                          <p className="text-sm text-gray-400">Week {t.week} · {t.topic}</p>
+                          <a href={taskLink(t)} target="_blank" rel="noreferrer" className="font-semibold text-sky-100 hover:text-white hover:underline">
+                            {t.task_description} ↗
+                          </a>
+                          <p className="text-sm text-gray-400">Week {t.week} · {t.topic} · tap to open problems</p>
                         </div>
                         <button
                           type="button"
