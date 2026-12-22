@@ -8,6 +8,12 @@ from supabase import Client
 from deps import get_current_profile, get_current_user, get_supabase, require_lecturer, self_or_lecturer
 from shaping import normalize_profile_update, profile_out
 from services.leetcode import leetcode_user_exists
+from services.platforms import (
+    PLATFORM_CHECKS,
+    fetch_codechef_stats,
+    fetch_gfg_stats,
+    fetch_github_stats,
+)
 from services.recommender import generate_adaptive_plan
 
 router = APIRouter(prefix="/profiles", tags=["profiles"])
@@ -82,6 +88,38 @@ def email_exists(email: str, db: Client = Depends(get_supabase)):
 @router.get("/me")
 def get_me(profile: dict = Depends(get_current_profile)):
     return profile_out(profile)
+
+
+@router.get("/me/platforms")
+def my_platforms(profile: dict = Depends(get_current_profile)):
+    """Linked CodeChef / GitHub / GeeksforGeeks profiles + live stats,
+    same configuration as the LeetCode profile. Unlinked platforms
+    return username null; a platform that cannot be read returns
+    stats null — never invented numbers."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    jobs = {
+        "codechef": (profile.get("codechef_username"), fetch_codechef_stats),
+        "github": (profile.get("github_username"), fetch_github_stats),
+        "gfg": (profile.get("gfg_username"), fetch_gfg_stats),
+    }
+    out = {}
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        futures = {
+            key: pool.submit(fetch, name.strip())
+            for key, (name, fetch) in jobs.items()
+            if isinstance(name, str) and name.strip()
+        }
+        for key, (name, _fetch) in jobs.items():
+            username = name.strip() if isinstance(name, str) and name.strip() else None
+            stats = None
+            if key in futures:
+                try:
+                    stats = futures[key].result()
+                except Exception:
+                    stats = None
+            out[key] = {"username": username, "stats": stats}
+    return out
 
 
 @router.get("/me/login-history")
@@ -172,6 +210,16 @@ def update_profile(
                 status_code=400,
                 detail=f"LeetCode user '{lc_name.strip()}' not found. Enter a real LeetCode username.",
             )
+    # Same real-or-fake check for CodeChef / GitHub / GeeksforGeeks,
+    # same configuration as LeetCode (owner request 2026-12-22).
+    for field, (label, check) in PLATFORM_CHECKS.items():
+        name = updates.get(field)
+        if isinstance(name, str) and name.strip():
+            if check(name.strip()) is False:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"{label} user '{name.strip()}' not found. Enter a real {label} username.",
+                )
     if "year" in updates and not (1 <= updates["year"] <= 4):
         raise HTTPException(status_code=400, detail="year must be between 1 and 4")
     resp = db.table("profiles").update(updates).eq("id", profile_id).execute()

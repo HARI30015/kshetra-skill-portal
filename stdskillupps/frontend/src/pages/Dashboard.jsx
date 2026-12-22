@@ -26,6 +26,7 @@ import {
   getRecommendation,
   updateProfile,
   getMyLoginHistory,
+  getMyPlatforms,
 } from '../api';
 
 /* ------------------------------------------------------------------ */
@@ -33,6 +34,24 @@ import {
 /* ------------------------------------------------------------------ */
 
 // Where the plan's problems come from, and where to build AI projects.
+// CodeChef / GitHub / GeeksforGeeks — same configuration as the
+// LeetCode profile: link username (real-or-fake checked), open the
+// profile, live stats. Owner request 2026-12-22.
+const PLATFORM_ROWS = [
+  { kind: 'cc', field: 'codechef_username', label: 'CodeChef',
+    url: (u) => `https://www.codechef.com/users/${encodeURIComponent(u)}`,
+    loginUrl: 'https://www.codechef.com/login', placeholder: 'your-codechef-username',
+    statsText: (st) => (st?.rating ? `Rating ${st.rating}${st.stars ? ` · ${st.stars}★` : ''}` : null) },
+  { kind: 'gh', field: 'github_username', label: 'GitHub',
+    url: (u) => `https://github.com/${encodeURIComponent(u)}`,
+    loginUrl: 'https://github.com/login', placeholder: 'your-github-username',
+    statsText: (st) => (st?.public_repos != null ? `${st.public_repos} repos · ${st.followers ?? 0} followers` : null) },
+  { kind: 'gfg', field: 'gfg_username', label: 'GeeksforGeeks',
+    url: (u) => `https://www.geeksforgeeks.org/user/${encodeURIComponent(u)}/`,
+    loginUrl: 'https://www.geeksforgeeks.org/', placeholder: 'your-gfg-username',
+    statsText: (st) => (st?.problems_solved != null ? `${st.problems_solved} problems solved` : null) },
+];
+
 const PRACTICE_PLATFORMS = [
   { name: 'LeetCode', url: 'https://leetcode.com/' },
   { name: 'CodeChef', url: 'https://www.codechef.com/' },
@@ -534,6 +553,8 @@ export default function Dashboard() {
   // Sign-in history for the streak. If the endpoint is missing or fails, the
   // streak simply stays hidden (never faked).
   const history = useResource('login-history', () => getMyLoginHistory(), !!pid, 'history', pid);
+  const platformsRes = useResource('platforms', () => getMyPlatforms(), !!pid, 'platforms', pid);
+  const platforms = platformsRes.data || {};
   const { setData: setStatsData } = stats;
   const { setData: setPlanData } = plan;
 
@@ -733,6 +754,9 @@ export default function Dashboard() {
       year_of_study: year,
       target_job_field: profile.target_job_field || '',
       leetcode_username: profile.leetcode_username || '',
+      codechef_username: profile.codechef_username || '',
+      github_username: profile.github_username || '',
+      gfg_username: profile.gfg_username || '',
       aim_company: profile.aim_company || '',
     });
     setEditing(kind);
@@ -773,6 +797,9 @@ export default function Dashboard() {
     year_of_study: year,
     target_job_field: profile.target_job_field || null,
     leetcode_username: profile.leetcode_username || null,
+    codechef_username: profile.codechef_username || null,
+    github_username: profile.github_username || null,
+    gfg_username: profile.gfg_username || null,
     aim_company: profile.aim_company || null,
     ...o,
   });
@@ -851,6 +878,31 @@ export default function Dashboard() {
       setSyncError('');
       toast('LeetCode username removed');
     }
+  };
+
+
+  // CodeChef / GitHub / GeeksforGeeks save — same configuration as
+  // LeetCode: real-or-fake checked on the backend, then stats refresh.
+  const savePlatform = (row) => async (e) => {
+    e.preventDefault();
+    const next = (form[row.field] || '').trim();
+    setSaving(true);
+    try {
+      await withRetry(
+        () => updateProfile(profile.id, payloadWith({ [row.field]: next || null })),
+        () => true,
+        () => {}
+      );
+    } catch (err) {
+      toast(errMsg(err, `Couldn’t save your ${row.label} username.`), 4500);
+      setSaving(false);
+      return;
+    }
+    setEditing(null);
+    setSaving(false);
+    await safeRefresh();
+    platformsRes.reload();
+    toast(next ? `@${next} saved — fetching your ${row.label} stats…` : `${row.label} username removed`);
   };
 
   const handleAvatarUpload = async (event) => {
@@ -1387,6 +1439,56 @@ export default function Dashboard() {
                     </div>
                     <TapButton variant="secondary" onClick={() => (username ? openEdit('lc') : openLeetCodeAdd())}>{username ? 'Edit' : 'Add'}</TapButton>
                   </div>
+                  {PLATFORM_ROWS.map((row) => {
+                    const linked = profile[row.field];
+                    const key = row.kind === 'cc' ? 'codechef' : row.kind === 'gh' ? 'github' : 'gfg';
+                    const statsLine = linked ? row.statsText(platforms[key]?.stats) : null;
+                    return (
+                      <div key={row.kind} className="rounded-2xl border border-white/10 bg-white/[0.05] p-4">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div>
+                            <p className="text-xs uppercase tracking-wider text-zinc-400">{row.label}</p>
+                            {linked ? (
+                              <a href={row.url(linked)} target="_blank" rel="noreferrer" className="mt-1 block font-semibold text-white underline decoration-sky-100/40 underline-offset-2">
+                                @{linked} ↗
+                              </a>
+                            ) : (
+                              <p className="mt-1 font-semibold text-white">Not linked yet</p>
+                            )}
+                            {linked && (
+                              <p className="mt-1 text-xs text-zinc-400">{statsLine || 'Stats unavailable right now — profile link works.'}</p>
+                            )}
+                          </div>
+                          <TapButton variant="secondary" onClick={() => openEdit(row.kind)}>{linked ? 'Edit' : 'Add'}</TapButton>
+                        </div>
+                        {editing === row.kind && (
+                          <EditPanel onSubmit={savePlatform(row)} onCancel={() => setEditing(null)} saving={saving}>
+                            {!linked && (
+                              <div className="space-y-2">
+                                <a
+                                  href={row.loginUrl}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex touch-manipulation items-center gap-1.5 rounded-xl border border-white/30 bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-white/15"
+                                >
+                                  Log in to {row.label} ↗
+                                </a>
+                                <p className="text-xs text-zinc-300">Log in to {row.label}, then enter your username below.</p>
+                              </div>
+                            )}
+                            <AnimatedInput
+                              id={`${row.kind}-username-input`}
+                              label={`${row.label} username`}
+                              value={form[row.field] || ''}
+                              onChange={setField(row.field)}
+                              placeholder={row.placeholder}
+                            />
+                            <p className="text-xs text-zinc-400">Saving checks the account is real and fetches your stats.</p>
+                          </EditPanel>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
                 <p className="mt-4 text-xs leading-relaxed text-zinc-400">
                   Your profile picture is stored privately. Coding usernames remain editable from this profile panel.

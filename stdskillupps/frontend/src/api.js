@@ -48,6 +48,8 @@ export const updateProfile = (id, payload) => api.put(`/profiles/${id}`, payload
 
 // ---- Login history (read-only, signed-in user's own sign-ins; used for the streak) ----
 export const getMyLoginHistory = () => api.get('/profiles/me/login-history').then((r) => r.data);
+// CodeChef / GitHub / GeeksforGeeks linked profiles + live stats (same config as LeetCode)
+export const getMyPlatforms = () => api.get('/profiles/me/platforms').then((r) => r.data);
 
 // ---- Stats ----
 export const syncStats = (profileId) => api.post(`/stats/sync/${profileId}`).then((r) => r.data);
