@@ -1313,8 +1313,8 @@ export default function Dashboard() {
           aria-hidden={!profileOpen}
           className={`fixed inset-y-0 right-0 z-[60] w-[min(380px,94vw)] overflow-y-auto p-3 transition-transform duration-300 sm:p-4 ${profileOpen ? 'translate-x-0' : 'pointer-events-none translate-x-full'}`}
         >
-          <div className="sticky top-0 z-10 mb-3 flex items-center justify-between rounded-2xl border border-white/20 bg-[#173B32] py-3 pl-4 pr-16">
-            <p className="text-sm font-bold text-white">Profile &amp; settings</p>
+          <div className="sticky top-0 z-10 mb-3 flex items-center justify-between rounded-2xl border border-[#173B32]/15 bg-[#FBF6EA] py-3 pl-4 pr-16 shadow-sm">
+            <p className="text-sm font-bold text-[#173B32]">Profile &amp; settings</p>
             <button
               type="button"
               onClick={() => setProfileOpen(false)}
