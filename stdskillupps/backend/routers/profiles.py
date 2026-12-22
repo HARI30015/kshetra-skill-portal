@@ -8,6 +8,7 @@ from supabase import Client
 from deps import get_current_profile, get_current_user, get_supabase, require_lecturer, self_or_lecturer
 from shaping import normalize_profile_update, profile_out
 from services.leetcode import leetcode_user_exists
+from services.recommender import generate_adaptive_plan
 
 router = APIRouter(prefix="/profiles", tags=["profiles"])
 
@@ -176,4 +177,28 @@ def update_profile(
     resp = db.table("profiles").update(updates).eq("id", profile_id).execute()
     if not resp.data:
         raise HTTPException(status_code=404, detail="Profile not found")
-    return profile_out(resp.data[0])
+    updated = resp.data[0]
+    # Owner concept (2026-12-22): the AI analyses the student's current
+    # year + chosen placement company and generates their unique plan
+    # the moment the account is created — this update is where sign-up
+    # saves year + aim company. Changing either later regenerates too.
+    # Best-effort: a plan failure must never break sign-up/profile save.
+    if ("aim_company" in updates or "year" in updates) and updated.get("role") == "student" \
+            and updated.get("aim_company") and updated.get("year"):
+        try:
+            stats_resp = (
+                db.table("student_stats").select("*").eq("profile_id", profile_id)
+                .limit(1).execute()
+            )
+            stats = stats_resp.data[0] if stats_resp.data else {}
+            plan_text, meta = generate_adaptive_plan(updated, stats, [])
+            db.table("recommendations").insert({
+                "profile_id": profile_id,
+                "year": meta["year"],
+                "recommended_languages": meta["recommended_languages"],
+                "focus_areas": meta["focus_areas"],
+                "plan": plan_text,
+            }).execute()
+        except Exception:
+            pass
+    return profile_out(updated)

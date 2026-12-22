@@ -32,6 +32,22 @@ Company topics (company_profiles.json, researched + sourced):
 - Companies with no coding round (e.g. McKinsey Business Analyst) get
   an aptitude / case / communication plan. LeetCode is never forced.
 
+Student analysis (owner concept, 2026-12-22 — analyse_student):
+- The plan is generated from the company the student picks at sign-up
+  plus their current year, the moment the account is created (the
+  profile update that saves year + aim company triggers generation;
+  changing either later regenerates). No waiting for first dashboard.
+- analyse_student computes THIS student's gap (total + Easy/Medium/
+  Hard), the exact daily pace that closes it in the weeks left, the
+  year strategy (Y1 foundation, Y2 steady, Y3 faster, Y4 intensive),
+  the company's top topics, other skills and hiring rounds. The plan
+  text carries a "Your analysis" section with their name and numbers,
+  so same-year same-company students get different plans when their
+  current level differs.
+- Pace is gap-driven: required pace above the year base raises the
+  plan pace (cap 8/day, weak weeks still ease). Final weeks switch to
+  interview-round preparation named after the company's real process.
+
 Reminders (reminder_nudge): gentle in-app nudge from real task/login
 data only; escalation at 1, 3 and 7 missed days, always encouraging.
 """
@@ -579,8 +595,121 @@ def compute_status(completion_pct: float, active_days: int, gap_ratio: float) ->
     return "STEADY"
 
 
+# Year strategy (owner concept, 2026-12-22): the plan is generated from
+# the company the student picks at sign-up + their current year, and the
+# analysis below makes every student's plan unique to their own numbers.
+YEAR_STRATEGY: dict[int, dict] = {
+    1: {"label": "Foundation year",
+        "focus": "One language deeply (start with the first recommended language), programming basics, and easy problems a few times a week. No pressure — build the habit."},
+    2: {"label": "Steady build year",
+        "focus": "Core DSA topics in your aim company's order, steady daily pace, and your first real projects. This is the year the base is built."},
+    3: {"label": "Faster training year",
+        "focus": "Harder problems at a faster pace, CS fundamentals (OS, DBMS, CN), and internship applications — your aim company's intern route opens now."},
+    4: {"label": "Intensive placement year",
+        "focus": "Placement season is this year: company-pattern mocks, revision of top topics, and interview-round practice. New topics only where the gap demands it."},
+}
+
+
+def analyse_student(year: int, aim_name: str, aim: dict, company: dict | None,
+                    current: dict, weeks_total: int,
+                    stats: dict | None = None, effort: dict | None = None) -> dict:
+    """The AI's analysis of THIS student: current year + chosen company +
+    their real numbers -> the exact gap and the pace that closes it.
+
+    required_pace is gap-driven (problems still needed / study days
+    left), not a fixed year number, so two students aiming at the same
+    company in the same year still get different plans when their
+    current level differs. The analysis also reads everything the user
+    has given us: difficulty mix, languages actually used on LeetCode,
+    consistency (active days / streak / completion) — and turns it into
+    a level diagnosis, a lagging-difficulty call, a language verdict,
+    readiness %, milestones and honest risk flags."""
+    stats = stats or {}
+    effort = effort or {}
+    total = current["total"]
+    gap = max(0, aim["target"] - total)
+    study_days = max(1, weeks_total * 6)
+    required_pace = -(-gap // study_days) if gap else 0  # ceil
+    ranked = [t["topic"] for t in (company or {}).get("ranked_topics", [])]
+
+    # Level diagnosis from total + hard share.
+    hard_share = current["hard"] / total if total else 0
+    if total >= aim["target"]:
+        level = "Placement-ready level"
+    elif total >= 250 or (total >= 150 and hard_share >= 0.15):
+        level = "Advanced"
+    elif total >= 100:
+        level = "Intermediate"
+    elif total >= 30:
+        level = "Building"
+    elif total > 0:
+        level = "Beginner"
+    else:
+        level = "Starting from zero"
+
+    # Which difficulty lags furthest behind the company's target mix.
+    mix = [("Easy", current["easy"], aim["easy"]), ("Medium", current["medium"], aim["med"]),
+           ("Hard", current["hard"], aim["hard"])]
+    lagging = min(mix, key=lambda m: (m[1] / m[2]) if m[2] else 1)
+    lagging_difficulty = lagging[0] if total and lagging[1] < lagging[2] else None
+
+    # Language analysis: what they actually solve in vs what the
+    # company interviews in (from other_skills / skills text).
+    language_stats = stats.get("language_stats") or {}
+    strongest_language = None
+    if isinstance(language_stats, dict) and language_stats:
+        strongest_language = max(language_stats.items(), key=lambda kv: kv[1] or 0)[0]
+
+    readiness_pct = min(100, round(100 * total / aim["target"])) if aim["target"] else 100
+
+    # Consistency verdict from real activity.
+    active_days = effort.get("active_days", 0)
+    streak = effort.get("streak", 0)
+    completion = effort.get("completion_rate")
+    if streak >= 5 or active_days >= 5:
+        consistency = f"Strong habit — {active_days} active days this week, {streak}-day streak. The plan trusts you with more."
+    elif active_days >= 3:
+        consistency = f"Building habit — {active_days} active days this week. Two more active days a week changes everything."
+    elif active_days > 0 or completion is not None:
+        consistency = "Habit is shaky right now — the plan eases the load so showing up daily gets easy again."
+    else:
+        consistency = "No activity history yet — the plan starts steady and adapts from your first week."
+
+    risks = []
+    if required_pace > 8:
+        risks.append(f"Gap needs {required_pace}/day — above the safe cap, so top topics are prioritised over covering everything.")
+    if year >= 4 and gap > aim["target"] * 0.5:
+        risks.append("Final year with over half the target still to go — mocks and top-topic revision matter more than new topics now.")
+    if lagging_difficulty == "Hard" and year >= 3 and total >= 100:
+        risks.append("Hard problems are your lagging difficulty — dream companies filter on exactly these.")
+    if not total:
+        risks.append("No LeetCode score linked yet — link your profile so the plan can measure you for real.")
+
+    return {
+        "year_label": YEAR_STRATEGY[year]["label"],
+        "year_focus": YEAR_STRATEGY[year]["focus"],
+        "gap": gap,
+        "gap_easy": max(0, aim["easy"] - current["easy"]),
+        "gap_medium": max(0, aim["med"] - current["medium"]),
+        "gap_hard": max(0, aim["hard"] - current["hard"]),
+        "required_pace": required_pace,
+        "pace_feasible": required_pace <= 8,
+        "top_topics": ranked[:3],
+        "process": list((company or {}).get("process") or []),
+        "other_skills": list((company or {}).get("other_skills") or []),
+        "role": (company or {}).get("role"),
+        "level": level,
+        "lagging_difficulty": lagging_difficulty,
+        "strongest_language": strongest_language,
+        "readiness_pct": readiness_pct,
+        "consistency": consistency,
+        "risks": risks,
+    }
+
+
 def build_schedule(weeks_total: int, year: int, aim: dict, status: str,
-                   aim_name: str | None = None, effort: dict | None = None) -> list[dict]:
+                   aim_name: str | None = None, effort: dict | None = None,
+                   required_pace: int = 0, process: list | None = None) -> list[dict]:
     """Week-by-week topic rotation until placements.
 
     Order: the aim company's ranked topics first (from the researched
@@ -588,7 +717,12 @@ def build_schedule(weeks_total: int, year: int, aim: dict, status: str,
     the rest. Later cycles repeat the top topics at harder difficulty.
     Companies with no coding round get aptitude/case topics instead.
     Effort mode adjusts pace: STRONG +1/day, WEAK lighter (see the
-    rules block at the top of this file).
+    rules block at the top of this file). The pace also honours the
+    student's own gap: when closing their gap needs more than the year
+    base pace, the plan runs at the required pace (cap 8/day; a weak
+    week still eases off — the note in the plan says so honestly).
+    The final weeks switch to interview-round preparation mapped to
+    the aim company's real hiring process.
     """
     pace = _ADAPTIVE_YEAR_PACE.get(year, 4)
     effort = effort or {}
@@ -599,6 +733,8 @@ def build_schedule(weeks_total: int, year: int, aim: dict, status: str,
         daily_pace = max(effort.get("pace_floor", 2), pace - 2)
     else:
         daily_pace = pace
+    if mode != "weak" and required_pace > daily_pace:
+        daily_pace = min(8, required_pace)
     profile = company_profile(aim_name) if aim_name else None
     coding = True if profile is None else profile.get("coding_round") is not False
     if coding:
@@ -606,9 +742,17 @@ def build_schedule(weeks_total: int, year: int, aim: dict, status: str,
     else:
         cycle = non_coding_topics(profile)
     ranked = [t["topic"] for t in (profile or {}).get("ranked_topics", [])] if coding else []
+    # Final interview-prep phase: last weeks mapped to the company's
+    # real process rounds (only when the runway is long enough).
+    rounds = [r for r in (process or []) if r]
+    final_weeks = min(6, max(2, weeks_total // 8)) if weeks_total >= 8 and rounds else 0
     schedule = []
     for w in range(1, weeks_total + 1):
-        if status == "BEHIND" and w == 1 and mode != "strong":
+        if final_weeks and w > weeks_total - final_weeks:
+            idx = min(len(rounds) - 1, (w - (weeks_total - final_weeks) - 1) * len(rounds) // final_weeks)
+            topic, phase = f"Interview prep — {rounds[idx]}", "Interview prep"
+            difficulty = "Hard" if coding else "Medium"
+        elif status == "BEHIND" and w == 1 and mode != "strong":
             topic, phase = "Revision & catch-up", "Catch-up"
             difficulty = "Easy"
         else:
@@ -670,8 +814,15 @@ def generate_adaptive_plan(profile: dict, stats: dict | None, recent_activity: l
     effort = assess_effort(recent_activity, task_counts, leetcode_delta, year, days_left)
     company = company_profile(aim_name)
     coding = True if company is None else company.get("coding_round") is not False
+    analysis = analyse_student(
+        year, aim_name, aim, company,
+        {"total": current_total, "easy": easy, "medium": medium, "hard": hard},
+        weeks_total, stats=stats, effort=effort,
+    )
+    student_name = (profile.get("full_name") or "").strip()
 
-    schedule = build_schedule(weeks_total, year, aim, status, aim_name=aim_name, effort=effort)
+    schedule = build_schedule(weeks_total, year, aim, status, aim_name=aim_name, effort=effort,
+                              required_pace=analysis["required_pace"], process=analysis["process"])
     pace = schedule[0]["daily_pace"] if schedule else _ADAPTIVE_YEAR_PACE.get(year, 4)
 
     lines = []
@@ -680,6 +831,49 @@ def generate_adaptive_plan(profile: dict, stats: dict | None, recent_activity: l
     lines.append(f"**Status:** {status}  •  **Gap:** {gap_label} ({gap_remaining} problems to go)")
     lines.append(f"**Target:** {target_total} total  (Easy {aim['easy']} · Med {aim['med']} · Hard {aim['hard']})")
     lines.append(f"**Current:** {current_total} total (Easy {easy} · Med {medium} · Hard {hard})\n")
+    # --- The analysis: this student's year + chosen company + real
+    # numbers. This is what makes the plan unique to them. ---
+    who = f"{student_name}, this" if student_name else "This"
+    lines.append("## Your analysis")
+    lines.append(f"{who} plan was built for a Year {year} student aiming at {aim_name}"
+                 + (f" ({analysis['role']})" if analysis["role"] else "") + ".")
+    lines.append(f"- **Your year:** {analysis['year_label']} — {analysis['year_focus']}")
+    if coding:
+        lines.append(f"- **Your gap to {aim_name}:** {analysis['gap']} problems "
+                     f"(Easy {analysis['gap_easy']} · Medium {analysis['gap_medium']} · Hard {analysis['gap_hard']}) "
+                     f"in {weeks_total} weeks.")
+        if analysis["gap"] == 0:
+            lines.append("- **Your pace:** target reached — revision and mocks keep you sharp.")
+        elif analysis["pace_feasible"]:
+            lines.append(f"- **Your pace:** {analysis['required_pace']} problem{'s' if analysis['required_pace'] != 1 else ''}/day closes your gap in time; "
+                         f"this plan runs at {pace}/day.")
+        else:
+            lines.append(f"- **Your pace:** closing the full gap needs {analysis['required_pace']}/day, "
+                         f"above the safe cap — this plan runs at {pace}/day and prioritises "
+                         f"{aim_name}'s top topics first, so every problem counts double.")
+    if analysis["top_topics"]:
+        lines.append(f"- **{aim_name}'s top topics for you:** {', '.join(analysis['top_topics'])} — these come first and repeat harder.")
+    if coding:
+        lines.append(f"- **Your level:** {analysis['level']} — {analysis['readiness_pct']}% of {aim_name}'s {target_total}-problem bar."
+                     + (f" Your lagging difficulty is **{analysis['lagging_difficulty']}** — the plan weights it heavier." if analysis["lagging_difficulty"] else ""))
+        if analysis["strongest_language"]:
+            lines.append(f"- **Your language:** you solve mostly in {analysis['strongest_language']} — keep it as your interview language and go deep, not wide.")
+        lines.append(f"- **Your consistency:** {analysis['consistency']}")
+        if analysis["gap"] and pace:
+            weeks_to_close = -(-analysis["gap"] // (pace * 6))
+            close_date = today_ist() + datetime.timedelta(weeks=weeks_to_close)
+            lines.append(f"- **Your milestones:** at {pace}/day you close the gap in ~{weeks_to_close} weeks "
+                         f"(around {close_date.strftime('%d %b %Y')}); checkpoints at "
+                         f"{current_total + analysis['gap'] // 4}, {current_total + analysis['gap'] // 2} and "
+                         f"{current_total + 3 * analysis['gap'] // 4} problems.")
+        for risk in analysis["risks"]:
+            lines.append(f"- **Watch out:** {risk}")
+    if analysis["other_skills"]:
+        lines.append(f"- **Beyond problems:** {', '.join(analysis['other_skills'][:3])}.")
+    if analysis["process"]:
+        lines.append(f"- **{aim_name}'s hiring rounds:** {' → '.join(analysis['process'])}. "
+                     f"Your final weeks prepare for these rounds by name.")
+    lines.append("")
     lines.append(f"## What {aim_name} looks for")
     lines.append(f"Package: {aim['package']}  •  Difficulty: {aim['difficulty']}")
     lines.append(f"Skills: {', '.join(aim['skills'])}")
@@ -725,6 +919,14 @@ def generate_adaptive_plan(profile: dict, stats: dict | None, recent_activity: l
         "effort_mode": effort["mode"], "effort_reason": effort["reason"],
         "active_days_7": effort["active_days"], "streak_days": effort["streak"],
         "coding_round": coding,
+        "required_pace": analysis["required_pace"],
+        "pace_feasible": analysis["pace_feasible"],
+        "year_label": analysis["year_label"],
+        "gap_easy": analysis["gap_easy"], "gap_medium": analysis["gap_medium"],
+        "gap_hard": analysis["gap_hard"],
+        "level": analysis["level"], "readiness_pct": analysis["readiness_pct"],
+        "lagging_difficulty": analysis["lagging_difficulty"],
+        "strongest_language": analysis["strongest_language"],
         "ranked_topics": [t["topic"] for t in (company or {}).get("ranked_topics", [])],
         "recommended_languages": FIELD_CORE_LANGUAGES.get(field, FIELD_CORE_LANGUAGES["SWE"]),
         "focus_areas": list(aim.get("skills", [])[:3]),
