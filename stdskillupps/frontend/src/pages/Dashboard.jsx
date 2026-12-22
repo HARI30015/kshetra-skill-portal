@@ -1214,7 +1214,7 @@ export default function Dashboard() {
             aria-label="Profile & settings"
             title="Profile & settings"
             onClick={() => setProfileOpen(true)}
-            className="shrink-0 touch-manipulation rounded-full border border-white/30 bg-white/10 p-1 transition hover:bg-white/20"
+            className="fixed right-4 top-20 z-40 shrink-0 touch-manipulation rounded-full border border-white/30 bg-white/10 p-1 shadow-lg transition hover:bg-white/20"
           >
             <Avatar name={profile.full_name} email={profile.email} avatarPath={profile.avatar_path} size={38} solid />
           </button>
