@@ -1021,3 +1021,58 @@ body:has(.onboarding-page) .sidebar-glass {
 .selected-pill[aria-pressed="true"] {
   border-color: var(--forest) !important;
 }
+
+/* ================================================================
+   DESIGN SYSTEM — structural organization pass (2026-12-22)
+   One consistent system site-wide: spacing, alignment, radius,
+   typography hierarchy, focus, responsive safety. Theme colours
+   and the old glass button style are preserved exactly.
+   ================================================================ */
+:root {
+  --space-page-x: clamp(1rem, 3vw, 2.5rem);
+  --radius-card: 1.5rem;
+  --radius-control: 0.9rem;
+  --shadow-card: 0 10px 30px rgba(23, 59, 50, 0.08);
+}
+html, body { overflow-x: clip; }
+body { text-rendering: optimizeLegibility; }
+img, video, canvas, svg { max-width: 100%; }
+h1, h2, h3 { line-height: 1.15; letter-spacing: -0.01em; }
+p { line-height: 1.6; }
+
+/* Consistent page container rhythm on every page */
+.bloom-page main {
+  padding-left: var(--space-page-x);
+  padding-right: var(--space-page-x);
+}
+.bloom-page section { scroll-margin-top: 8.5rem; }
+
+/* Cards: one radius, one shadow, balanced inner spacing */
+.glass, .glass-strong, .bloom-card {
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+/* Forms: consistent control height + visible keyboard focus */
+input, select, textarea { min-height: 2.75rem; border-radius: var(--radius-control); }
+:focus-visible {
+  outline: 2px solid var(--forest, #173B32);
+  outline-offset: 2px;
+}
+
+/* Tables/data: never break the layout on small screens */
+table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
+th, td { padding: 0.65rem 0.85rem; text-align: left; vertical-align: top; }
+
+/* Tabs: even spacing, scrollable row on mobile, no overlap */
+.dashboard-tabs { gap: 0.5rem; scrollbar-width: none; }
+.dashboard-tab { white-space: nowrap; }
+
+/* Buttons: consistent touch target, never overlay neighbours */
+button, a[role="button"] { min-height: 2.5rem; }
+.liquid-btn-premium { max-width: 100%; }
+
+@media (max-width: 640px) {
+  .bloom-display { font-size: clamp(1.9rem, 8vw, 2.6rem); }
+  .dashboard-tabs { max-width: calc(100vw - 5.5rem); }
+}

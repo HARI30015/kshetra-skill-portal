@@ -14,12 +14,12 @@ export default function BloomShell({
 }) {
   return (
     <PageWrapper className="bloom-page">
-      <main className="w-full px-4 pb-16 pt-28">
+      <main className="mx-auto w-full max-w-[1440px] px-4 pb-24 pt-28 sm:px-6 lg:px-10">
         {(eyebrow || title || subtitle) && (
           <header className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
               {eyebrow && <p className="bloom-kicker mb-3">{eyebrow}</p>}
-              {title && <h1 className="bloom-display text-4xl md:text-6xl">{title}</h1>}
+              {title && <h1 className="bloom-display text-4xl md:text-5xl">{title}</h1>}
               {subtitle && (
                 <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--bloom-muted)]">{subtitle}</p>
               )}
