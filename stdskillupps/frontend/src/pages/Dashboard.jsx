@@ -38,14 +38,14 @@ import {
 // LeetCode profile: link username (real-or-fake checked), open the
 // profile, live stats. Owner request 2026-12-22.
 const PLATFORM_ROWS = [
-  { kind: 'cc', field: 'codechef_username', label: 'CodeChef',
-    url: (u) => `https://www.codechef.com/users/${encodeURIComponent(u)}`,
-    loginUrl: 'https://www.codechef.com/login', placeholder: 'your-codechef-username',
-    statsText: (st) => (st?.rating ? `Rating ${st.rating}${st.stars ? ` · ${st.stars}★` : ''}` : null) },
   { kind: 'gh', field: 'github_username', label: 'GitHub',
     url: (u) => `https://github.com/${encodeURIComponent(u)}`,
     loginUrl: 'https://github.com/login', placeholder: 'your-github-username',
     statsText: (st) => (st?.public_repos != null ? `${st.public_repos} repos · ${st.followers ?? 0} followers` : null) },
+  { kind: 'cc', field: 'codechef_username', label: 'CodeChef',
+    url: (u) => `https://www.codechef.com/users/${encodeURIComponent(u)}`,
+    loginUrl: 'https://www.codechef.com/login', placeholder: 'your-codechef-username',
+    statsText: (st) => (st?.rating ? `Rating ${st.rating}${st.stars ? ` · ${st.stars}★` : ''}` : null) },
   { kind: 'gfg', field: 'gfg_username', label: 'GeeksforGeeks',
     url: (u) => `https://www.geeksforgeeks.org/user/${encodeURIComponent(u)}/`,
     loginUrl: 'https://www.geeksforgeeks.org/', placeholder: 'your-gfg-username',
@@ -1432,31 +1432,56 @@ export default function Dashboard() {
                 <h3 className="bloom-display text-2xl">Connected coding profiles</h3>
                 <p className="mt-1 text-sm text-zinc-400">Edit your handles here; stats and sync tools are below.</p>
                 <div className="mt-4 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.05] p-4">
-                    <div>
-                      <p className="text-xs uppercase tracking-wider text-zinc-400">LeetCode</p>
-                      <p className="mt-1 font-semibold text-white">{username ? `@${username}` : 'Not linked yet'}</p>
+                  {/* Each web profile gets its own separate, neat card:
+                      LeetCode first, then GitHub, CodeChef, GeeksforGeeks. */}
+                  <div className="rounded-2xl border border-white/15 bg-white/[0.06] p-4">
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-sm font-bold text-white">L</span>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-bold text-white">LeetCode</p>
+                        <p className="text-xs text-zinc-400">{username ? 'Connected' : 'Not connected'}</p>
+                      </div>
+                      <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${username ? 'bg-emerald-400' : 'bg-zinc-500'}`} />
                     </div>
-                    <TapButton variant="secondary" onClick={() => (username ? openEdit('lc') : openLeetCodeAdd())}>{username ? 'Edit' : 'Add'}</TapButton>
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        {username ? (
+                          <a href={`https://leetcode.com/u/${encodeURIComponent(username)}`} target="_blank" rel="noreferrer" className="block truncate font-semibold text-white underline decoration-sky-100/40 underline-offset-2">
+                            @{username} ↗
+                          </a>
+                        ) : (
+                          <p className="font-semibold text-zinc-300">Not linked yet</p>
+                        )}
+                        {username && <p className="mt-0.5 text-xs text-zinc-400">{totalSolved} problems solved</p>}
+                      </div>
+                      <TapButton variant="secondary" onClick={() => (username ? openEdit('lc') : openLeetCodeAdd())}>{username ? 'Edit' : 'Add'}</TapButton>
+                    </div>
                   </div>
                   {PLATFORM_ROWS.map((row) => {
                     const linked = profile[row.field];
                     const key = row.kind === 'cc' ? 'codechef' : row.kind === 'gh' ? 'github' : 'gfg';
                     const statsLine = linked ? row.statsText(platforms[key]?.stats) : null;
                     return (
-                      <div key={row.kind} className="rounded-2xl border border-white/10 bg-white/[0.05] p-4">
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                          <div>
-                            <p className="text-xs uppercase tracking-wider text-zinc-400">{row.label}</p>
+                      <div key={row.kind} className="rounded-2xl border border-white/15 bg-white/[0.06] p-4">
+                        <div className="flex items-center gap-3">
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-sm font-bold text-white">{row.label[0]}</span>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm font-bold text-white">{row.label}</p>
+                            <p className="text-xs text-zinc-400">{linked ? 'Connected' : 'Not connected'}</p>
+                          </div>
+                          <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${linked ? 'bg-emerald-400' : 'bg-zinc-500'}`} />
+                        </div>
+                        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                          <div className="min-w-0">
                             {linked ? (
-                              <a href={row.url(linked)} target="_blank" rel="noreferrer" className="mt-1 block font-semibold text-white underline decoration-sky-100/40 underline-offset-2">
+                              <a href={row.url(linked)} target="_blank" rel="noreferrer" className="block truncate font-semibold text-white underline decoration-sky-100/40 underline-offset-2">
                                 @{linked} ↗
                               </a>
                             ) : (
-                              <p className="mt-1 font-semibold text-white">Not linked yet</p>
+                              <p className="font-semibold text-zinc-300">Not linked yet</p>
                             )}
                             {linked && (
-                              <p className="mt-1 text-xs text-zinc-400">{statsLine || 'Stats unavailable right now — profile link works.'}</p>
+                              <p className="mt-0.5 text-xs text-zinc-400">{statsLine || 'Stats unavailable right now — profile link works.'}</p>
                             )}
                           </div>
                           <TapButton variant="secondary" onClick={() => openEdit(row.kind)}>{linked ? 'Edit' : 'Add'}</TapButton>
