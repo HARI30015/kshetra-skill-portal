@@ -1564,78 +1564,87 @@ export default function Dashboard() {
         </section>
 
         <section id="student-progress" className="scroll-mt-32 lg:col-span-2">
-          {/* LeetCode */}
-          <GlassCard delay={0.1} tone="blue">
-            <div className="grid gap-6 2xl:grid-cols-[minmax(0,1.2fr)_minmax(220px,0.8fr)]">
-              <div>
-                <h2 className="bloom-display text-2xl">LeetCode activity</h2>
-                <div className="mt-4 rounded-2xl border border-white/10 bg-white/[0.045] px-4 py-3 text-sm">
-                  <span className="text-zinc-400">Username</span>
-                  <div className="mt-1">
-                    {username ? (
-                      <a
-                        href={`https://leetcode.com/u/${encodeURIComponent(username)}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="font-semibold text-white underline decoration-sky-100/40 underline-offset-2"
-                      >
-                        @{username} ↗
-                      </a>
-                    ) : <span className="font-semibold text-zinc-300">Not linked yet</span>}
-                  </div>
+          {/* Coding progress: LeetCode as a small tab, GitHub / CodeChef /
+              GeeksforGeeks score + analysis same as LeetCode's, all side
+              by side neatly (owner request 2026-12-22). */}
+          <h2 className="bloom-display mb-4 text-2xl">Coding progress</h2>
+          <div className="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <GlassCard delay={0.1} tone="blue">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-sm font-bold text-white">L</span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-bold text-white">LeetCode</p>
+                  {username ? (
+                    <a href={`https://leetcode.com/u/${encodeURIComponent(username)}`} target="_blank" rel="noreferrer" className="block truncate text-xs font-semibold text-white underline decoration-sky-100/40 underline-offset-2">
+                      @{username} ↗
+                    </a>
+                  ) : <p className="text-xs text-zinc-400">Not linked yet</p>}
                 </div>
-                {statsBody}
+                <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${username ? 'bg-emerald-400' : 'bg-zinc-500'}`} />
               </div>
+              {statsBody}
+              <div className="mt-4 flex flex-col gap-2.5">
+                <TapButton onClick={() => (username ? doSync() : setProfileOpen(true))} loading={syncBusy}>
+                  {syncBusy ? 'Syncing…' : username ? 'Sync LeetCode stats' : 'Add username'}
+                </TapButton>
+                {username && (
+                  <TapButton variant="secondary" onClick={() => setProfileOpen(true)}>Change username</TapButton>
+                )}
+              </div>
+            </GlassCard>
 
-              <aside className="h-fit rounded-2xl border border-white/15 bg-white/[0.045] p-4">
-                <h3 className="text-sm font-semibold text-white">Actions</h3>
-                <div className="mt-3 flex flex-col gap-2.5">
-                  <TapButton variant="secondary" onClick={() => (username ? openEdit('lc') : openLeetCodeAdd())}>
-                    {username ? 'Change username' : 'Add username'}
-                  </TapButton>
-                  <TapButton onClick={() => (username ? doSync() : openLeetCodeAdd())} loading={syncBusy}>
-                    {syncBusy ? 'Syncing…' : username ? 'Sync LeetCode stats' : 'Add username to sync'}
-                  </TapButton>
-                </div>
-                {!username && (
-                  <a
-                    href={LEETCODE_URL}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-3 inline-block text-xs font-semibold text-sky-100 underline underline-offset-2"
-                  >
-                    Open leetcode.com ↗
-                  </a>
-                )}
-                {editing === 'lc' && (
-                  <EditPanel onSubmit={saveLeetCode} onCancel={() => setEditing(null)} saving={saving}>
-                    {!username && (
-                      <div className="space-y-2">
-                        <a
-                          href={LEETCODE_LOGIN_URL}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex touch-manipulation items-center gap-1.5 rounded-xl border border-white/30 bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-white/15"
-                        >
-                          Log in to LeetCode ↗
+            {PLATFORM_ROWS.map((row) => {
+              const linked = profile[row.field];
+              const key = row.kind === 'cc' ? 'codechef' : row.kind === 'gh' ? 'github' : 'gfg';
+              const st = platforms[key]?.stats;
+              const score = row.kind === 'gh' ? st?.public_repos
+                : row.kind === 'cc' ? st?.rating
+                : st?.problems_solved;
+              const scoreLabel = row.kind === 'gh' ? 'Public repos'
+                : row.kind === 'cc' ? 'Rating'
+                : 'Problems solved';
+              const analysis = !linked
+                ? `Link your ${row.label} profile to see your score and analysis here, same as LeetCode.`
+                : row.kind === 'gh'
+                  ? `${st?.followers ?? 0} followers · ${st?.following ?? 0} following. Recruiters check this — keep projects public and updated.`
+                  : row.kind === 'cc'
+                    ? `${st?.stars ? `${st.stars}★ rated. ` : ''}Contest rating shows speed under pressure — one rated contest a week builds it.`
+                    : 'GeeksforGeeks practice strengthens theory + interview questions alongside LeetCode.';
+              return (
+                <GlassCard key={row.kind} delay={0.12} tone="blue">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-sm font-bold text-white">{row.label[0]}</span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-bold text-white">{row.label}</p>
+                      {linked ? (
+                        <a href={row.url(linked)} target="_blank" rel="noreferrer" className="block truncate text-xs font-semibold text-white underline decoration-sky-100/40 underline-offset-2">
+                          @{linked} ↗
                         </a>
-                        <p className="text-xs text-zinc-300">Log in to LeetCode, then enter your username below.</p>
-                      </div>
+                      ) : <p className="text-xs text-zinc-400">Not linked yet</p>}
+                    </div>
+                    <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${linked ? 'bg-emerald-400' : 'bg-zinc-500'}`} />
+                  </div>
+                  <div className="mt-6 text-center">
+                    <div className="text-5xl font-extrabold text-[var(--bloom-ink)]">{linked && score != null ? score : '—'}</div>
+                    <p className="mt-1 text-xs font-medium uppercase tracking-widest text-zinc-400">{scoreLabel}</p>
+                  </div>
+                  <p className="mt-4 text-center text-xs leading-relaxed text-zinc-400">{analysis}</p>
+                  {linked && score == null && (
+                    <p className="mt-2 text-center text-xs text-zinc-400">Stats unavailable right now — profile link works.</p>
+                  )}
+                  <div className="mt-4 flex flex-col gap-2.5">
+                    <TapButton onClick={() => (linked ? (platformsRes.reload(), toast(`Refreshing ${row.label} stats…`)) : setProfileOpen(true))}>
+                      {linked ? `Sync ${row.label} stats` : 'Add username'}
+                    </TapButton>
+                    {linked && (
+                      <TapButton variant="secondary" onClick={() => setProfileOpen(true)}>Change username</TapButton>
                     )}
-                    <AnimatedInput
-                      id="leetcode-username-input"
-                      label="LeetCode username"
-                      value={form.leetcode_username}
-                      onChange={setField('leetcode_username')}
-                      placeholder="your-leetcode-username"
-                    />
-                    <p className="text-xs text-zinc-400">Saving fetches your fresh score.</p>
-                  </EditPanel>
-                )}
-              </aside>
-            </div>
-          </GlassCard>
-          </section>
+                  </div>
+                </GlassCard>
+              );
+            })}
+          </div>
+        </section>
         </div>
 
           <section id="student-plan" className="mt-6 scroll-mt-32">
