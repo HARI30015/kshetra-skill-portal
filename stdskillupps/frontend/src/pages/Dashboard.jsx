@@ -1600,11 +1600,11 @@ export default function Dashboard() {
                     <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${linked ? 'bg-emerald-400' : 'bg-zinc-500'}`} />
                   </div>
                   <div className="mt-6 text-center">
-                    <div className="text-5xl font-extrabold text-[var(--bloom-ink)]">{linked && score != null ? score : '—'}</div>
+                    <div className="text-5xl font-extrabold text-[var(--bloom-ink)]">{linked && score != null ? score : linked && row.kind === 'cc' && st ? 'Unrated' : '—'}</div>
                     <p className="mt-1 text-xs font-medium uppercase tracking-widest text-zinc-400">{scoreLabel}</p>
                   </div>
                   <p className="mt-4 text-center text-xs leading-relaxed text-zinc-400">{analysis}</p>
-                  {linked && score == null && (
+                  {linked && score == null && row.kind !== 'cc' && (
                     <p className="mt-2 text-center text-xs text-zinc-400">Stats unavailable right now — profile link works.</p>
                   )}
                   <div className="mt-4 flex flex-col gap-2.5">
