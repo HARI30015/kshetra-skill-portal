@@ -1570,18 +1570,21 @@ export default function Dashboard() {
               const key = row.kind === 'cc' ? 'codechef' : row.kind === 'gh' ? 'github' : 'gfg';
               const st = platforms[key]?.stats;
               const score = row.kind === 'gh' ? st?.public_repos
-                : row.kind === 'cc' ? st?.rating
+                : row.kind === 'cc' ? (st?.rating ?? st?.problems_solved)
                 : st?.problems_solved;
               const scoreLabel = row.kind === 'gh' ? 'Public repos'
-                : row.kind === 'cc' ? 'Rating'
+                : row.kind === 'cc' ? (st?.rating != null ? 'Rating' : 'Problems solved')
                 : 'Problems solved';
+              const invalidHandle = linked && /\s/.test(linked);
               const analysis = !linked
                 ? `Link your ${row.label} profile to see your score and analysis here, same as LeetCode.`
                 : row.kind === 'gh'
                   ? `${st?.followers ?? 0} followers · ${st?.following ?? 0} following. Recruiters check this — keep projects public and updated.`
-                  : row.kind === 'cc'
-                    ? `${st?.stars ? `${st.stars}★ rated. ` : ''}Contest rating shows speed under pressure — one rated contest a week builds it.`
-                    : 'GeeksforGeeks practice strengthens theory + interview questions alongside LeetCode.';
+                  : invalidHandle
+                    ? `This is a display name, not a username. Re-link with the exact ${row.label} handle from your profile URL to display your score.`
+                    : row.kind === 'cc'
+                      ? `${st?.stars ? `${st.stars}★ rated. ` : st?.rating == null ? 'No contest rating yet — play one rated contest to get rated. ' : ''}Contest rating shows speed under pressure — one rated contest a week builds it.`
+                      : 'GeeksforGeeks practice strengthens theory + interview questions alongside LeetCode.';
               return (
                 <GlassCard key={row.kind} delay={0.12} tone="blue">
                   <div className="flex items-center gap-3">

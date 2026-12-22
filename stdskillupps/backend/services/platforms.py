@@ -118,9 +118,18 @@ def fetch_codechef_stats(username: str) -> dict | None:
     m = re.search(r'(\d)\s*★', html)
     if m:
         stars = int(m.group(1))
-    if rating is None and stars is None:
-        return {"url": f"https://www.codechef.com/users/{username}"}
+    # Unrated accounts (no contest yet) still have a real score:
+    # problems solved + contests played, both on the profile page.
+    solved = None
+    m = re.search(r'Total Problems Solved:\s*(\d+)', html)
+    if m:
+        solved = int(m.group(1))
+    contests = None
+    m = re.search(r'Contests \((\d+)\)', html)
+    if m:
+        contests = int(m.group(1))
     return {"rating": rating, "stars": stars,
+            "problems_solved": solved, "contests": contests,
             "url": f"https://www.codechef.com/users/{username}"}
 
 
