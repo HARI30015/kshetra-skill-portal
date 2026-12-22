@@ -27,6 +27,24 @@ export default function DashboardTabs({ items, label = 'Dashboard sections' }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idsKey]);
 
+  // Each option in the top bar must work respectively (owner request
+  // 2026-12-22): clicking scrolls to that exact section, landing
+  // below the sticky bar. Weekly schedule lives inside the plan, so
+  // before a plan exists it falls back to the plan section instead
+  // of doing nothing.
+  const goTo = (item) => (event) => {
+    event.preventDefault();
+    setActiveId(item.id);
+    const target =
+      document.getElementById(item.id) ||
+      (item.id === 'student-weekly-schedule'
+        ? document.getElementById('student-plan')
+        : null);
+    if (!target) return;
+    const top = target.getBoundingClientRect().top + window.scrollY - 150;
+    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+  };
+
   return (
     <nav className="dashboard-tabs" aria-label={label}>
       {items.map((item) => (
@@ -34,7 +52,7 @@ export default function DashboardTabs({ items, label = 'Dashboard sections' }) {
           key={item.id}
           href={`#${item.id}`}
           aria-current={activeId === item.id ? 'location' : undefined}
-          onClick={() => setActiveId(item.id)}
+          onClick={goTo(item)}
           className="dashboard-tab"
         >
           {item.label}
