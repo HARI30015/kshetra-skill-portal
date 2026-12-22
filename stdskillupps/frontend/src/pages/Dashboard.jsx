@@ -1167,35 +1167,7 @@ export default function Dashboard() {
 
   return (
     <PageWrapper className="bloom-page">
-      <main className="w-full px-4 pb-24 pt-28 sm:px-6 lg:pr-[20rem]">
-        <aside className="fixed right-5 top-24 z-20 hidden w-64 space-y-4 lg:block">
-          <div className="glass-strong p-5">
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-sky-100/70">Related for you</p>
-            <h2 className="bloom-display mt-2 text-2xl">{field || 'SWE'} preparation</h2>
-            <p className="mt-2 text-xs leading-relaxed text-zinc-300">
-              Your sidebar companion for the next placement step.
-            </p>
-            <div className="mt-4 space-y-2">
-              <a href="#student-progress" className="block rounded-xl border border-white/10 bg-white/[0.06] p-3 text-sm text-zinc-200 transition hover:bg-white/10">
-                <span className="block text-xs text-zinc-400">Coding progress</span>
-                <span className="mt-1 block font-semibold text-white">{totalSolved} problems solved</span>
-              </a>
-              <a href="#student-plan" className="block rounded-xl border border-white/10 bg-white/[0.06] p-3 text-sm text-zinc-200 transition hover:bg-white/10">
-                <span className="block text-xs text-zinc-400">Next action</span>
-                <span className="mt-1 block font-semibold text-white">{r ? 'Review your plan' : 'Generate your plan'}</span>
-              </a>
-              <a href="/placements" className="block rounded-xl border border-white/10 bg-white/[0.06] p-3 text-sm text-zinc-200 transition hover:bg-white/10">
-                <span className="block text-xs text-zinc-400">Placement targets</span>
-                <span className="mt-1 block font-semibold text-white">Explore company paths ↗</span>
-              </a>
-            </div>
-          </div>
-          <div className="rounded-2xl border border-sky-100/15 bg-sky-100/[0.06] p-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-sky-100/70">Readiness</p>
-            <p className="mt-2 text-2xl font-extrabold text-white">{readiness === null ? '—' : `${readiness}%`}</p>
-            <p className="mt-1 text-xs text-zinc-300">{readinessLabel}</p>
-          </div>
-        </aside>
+      <main className="w-full px-4 pb-24 pt-28 sm:px-6 lg:px-10">
         {/* Section tabs at the TOP of the dashboard (owner request
             2026-12-22); Profile & settings lives at the top-right
             corner as a small profile picture. */}
