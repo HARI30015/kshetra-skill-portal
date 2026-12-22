@@ -1283,9 +1283,9 @@ export default function Dashboard() {
         />
 
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
-        <section id="student-profile" className="scroll-mt-32">
+        <section id="student-profile" className="scroll-mt-32 lg:col-span-2">
           <GlassCard delay={0.05} tone="peach">
-            <div className="grid gap-7 2xl:grid-cols-[minmax(0,1.15fr)_minmax(280px,0.85fr)]">
+            <div className="grid gap-7">
               <div>
                 <div className="flex flex-wrap items-center gap-4">
                   <Avatar name={profile.full_name} email={profile.email} avatarPath={profile.avatar_path} size={68} solid />
@@ -1308,7 +1308,7 @@ export default function Dashboard() {
                 </div>
                 <p className="mt-2 text-xs text-zinc-400">PNG, JPG, or WebP · up to 2 MB · used only as your profile photo</p>
 
-                <div className="mt-5 grid gap-3 text-sm sm:grid-cols-2">
+                <div className="mt-5 grid gap-3 text-sm sm:grid-cols-3">
                   <div className="rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-3">
                     <span className="block text-xs uppercase tracking-wider text-zinc-400">Year of study</span>
                     <span className="mt-1 block font-semibold text-white">Year {year}</span>
@@ -1317,7 +1317,7 @@ export default function Dashboard() {
                     <span className="block text-xs uppercase tracking-wider text-zinc-400">Target field</span>
                     <span className="mt-1 block font-semibold text-white">{field || 'Not set'}</span>
                   </div>
-                  <div className="rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-3 sm:col-span-2">
+                  <div className="rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-3">
                     <span className="block text-xs uppercase tracking-wider text-zinc-400">Aim company</span>
                     <span className="mt-1 block font-semibold text-white">{profile.aim_company || 'Not set'}</span>
                     {companyByShort(profile.aim_company) && (
@@ -1331,12 +1331,12 @@ export default function Dashboard() {
                   </div>
                 </div>
 
-                <div className="mt-4 flex flex-wrap gap-3">
-                  <TapButton variant="secondary" onClick={() => openEdit('profile')}>Edit details</TapButton>
-                  <TapButton variant="secondary" onClick={startPasswordOtp} loading={passwordBusy}>
+                <div className="mt-5 flex flex-wrap gap-4">
+                  <TapButton variant="secondary" className="min-w-[170px]" onClick={() => openEdit('profile')}>Edit details</TapButton>
+                  <TapButton variant="secondary" className="min-w-[220px]" onClick={startPasswordOtp} loading={passwordBusy}>
                     Change password by email code
                   </TapButton>
-                  <TapButton variant="secondary" onClick={() => setEmailOpen((open) => !open)}>
+                  <TapButton variant="secondary" className="min-w-[170px]" onClick={() => setEmailOpen((open) => !open)}>
                     {emailOpen ? 'Close email settings' : 'Change email'}
                   </TapButton>
                 </div>
@@ -1428,10 +1428,10 @@ export default function Dashboard() {
                 </div>
               </div>
 
-              <aside className="rounded-3xl border border-white/15 bg-white/[0.045] p-5">
+              <aside className="rounded-3xl border border-white/15 bg-white/[0.045] p-5 sm:p-6">
                 <h3 className="bloom-display text-2xl">Connected coding profiles</h3>
                 <p className="mt-1 text-sm text-zinc-400">Edit your handles here; stats and sync tools are below.</p>
-                <div className="mt-4 space-y-3">
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
                   {/* Each web profile gets its own separate, neat card:
                       LeetCode first, then GitHub, CodeChef, GeeksforGeeks. */}
                   <div className="rounded-2xl border border-white/15 bg-white/[0.06] p-4">
@@ -1523,7 +1523,7 @@ export default function Dashboard() {
           </GlassCard>
         </section>
 
-        <section id="student-progress" className="scroll-mt-32">
+        <section id="student-progress" className="scroll-mt-32 lg:col-span-2">
           {/* LeetCode */}
           <GlassCard delay={0.1} tone="blue">
             <div className="grid gap-6 2xl:grid-cols-[minmax(0,1.2fr)_minmax(220px,0.8fr)]">
