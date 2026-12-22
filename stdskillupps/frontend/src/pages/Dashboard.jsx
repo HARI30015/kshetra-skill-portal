@@ -1195,6 +1195,29 @@ export default function Dashboard() {
             <p className="mt-1 text-xs text-zinc-300">{readinessLabel}</p>
           </div>
         </aside>
+        {/* Section tabs at the TOP of the dashboard (owner request
+            2026-12-22); Profile & settings lives at the top-right
+            corner as a small profile picture. */}
+        <div className="sticky top-[5.4rem] z-30 flex items-center justify-between gap-3">
+          <DashboardTabs
+            label="Student dashboard sections"
+            items={[
+              { id: 'student-progress', label: 'Coding progress' },
+              { id: 'student-plan', label: 'My plan' },
+              { id: 'student-weekly-schedule', label: 'Weekly schedule' },
+              { id: 'student-growth', label: 'Achievements' },
+            ]}
+          />
+          <a
+            href="#student-profile"
+            aria-label="Profile & settings"
+            title="Profile & settings"
+            className="shrink-0 rounded-full border border-white/30 bg-white/10 p-1 transition hover:bg-white/20"
+          >
+            <Avatar name={profile.full_name} email={profile.email} avatarPath={profile.avatar_path} size={38} solid />
+          </a>
+        </div>
+
         {/* Home hero: greeting + real-data stats + continue learning + upcoming.
             Every number below comes from live data (login history, LeetCode
             stats, stored plan) — never mock numbers. */}
@@ -1270,17 +1293,6 @@ export default function Dashboard() {
             </div>
           </GlassCard>
         </div>
-
-        <DashboardTabs
-          label="Student dashboard sections"
-          items={[
-            { id: 'student-profile', label: 'Profile & settings' },
-            { id: 'student-progress', label: 'Coding progress' },
-            { id: 'student-plan', label: 'My plan' },
-            { id: 'student-weekly-schedule', label: 'Weekly schedule' },
-            { id: 'student-growth', label: 'Achievements' },
-          ]}
-        />
 
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
         <section id="student-profile" className="scroll-mt-32 lg:col-span-2">
