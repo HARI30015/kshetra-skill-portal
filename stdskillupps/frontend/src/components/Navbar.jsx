@@ -303,7 +303,7 @@ export default function Navbar() {
         initial={{ y: -70, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className="fixed inset-x-0 top-0 z-40 md:inset-y-0 md:left-0 md:right-auto md:w-64"
+        className="fixed inset-x-0 top-0 z-40 md:inset-y-0 md:left-0 md:right-auto md:w-auto"
       >
         <div className="mx-auto h-full max-w-7xl px-4 pt-4 md:p-4">
           <nav className={`glass sidebar-glass flex items-center justify-between px-4 py-3 sm:px-6 md:h-full md:flex-col md:items-stretch md:justify-start md:px-2 md:py-4 ${sidebarExpanded ? 'sidebar-expanded' : 'sidebar-collapsed'}`}>

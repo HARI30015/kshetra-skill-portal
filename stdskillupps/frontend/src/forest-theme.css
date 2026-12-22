@@ -1076,3 +1076,64 @@ button, a[role="button"] { min-height: 2.5rem; }
   .bloom-display { font-size: clamp(1.9rem, 8vw, 2.6rem); }
   .dashboard-tabs { max-width: calc(100vw - 5.5rem); }
 }
+
+/* Sidebar: small tiny light rail (owner request 2026-12-22).
+   Was a wide dark-green bar with a big empty gap before content:
+   header reserved 16rem while the collapsed rail is ~5.6rem.
+   Now light mint-cream, tiny, and content starts right after it. */
+@media (min-width: 768px) {
+  .has-sidebar { padding-left: 7.25rem !important; }
+  nav.sidebar-collapsed { width: 4.6rem !important; }
+  nav.sidebar-expanded { width: 14.5rem !important; }
+  nav.sidebar-collapsed .sidebar-link,
+  nav.sidebar-collapsed .sidebar-cta,
+  nav.sidebar-collapsed .sidebar-logout {
+    width: 3rem !important;
+    min-height: 3rem !important;
+    min-width: 3rem !important;
+  }
+}
+nav.sidebar-glass,
+.sidebar-glass {
+  background: #EDF5EE !important;
+  border: 1px solid rgba(23, 59, 50, 0.14) !important;
+  box-shadow: 0 10px 28px rgba(23, 59, 50, 0.10) !important;
+  color: var(--forest) !important;
+}
+.sidebar-glass .sidebar-label { color: var(--forest) !important; }
+.sidebar-wordmark-gradient {
+  background: linear-gradient(90deg, #173B32, #2E7D5B) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+}
+nav.sidebar-glass .liquid-nav-link,
+.sidebar-glass .liquid-nav-link,
+.sidebar-glass .liquid-nav-link--mobile {
+  color: rgba(23, 59, 50, 0.82) !important;
+}
+nav.sidebar-glass .liquid-nav-link:hover,
+.sidebar-glass .liquid-nav-link:hover,
+.sidebar-glass .liquid-nav-link--mobile:hover {
+  color: var(--forest) !important;
+  background: rgba(23, 59, 50, 0.07) !important;
+}
+nav.sidebar-glass .liquid-nav-link--active,
+.sidebar-glass .liquid-nav-link--active,
+.sidebar-glass .liquid-nav-link--mobile.liquid-nav-link--active {
+  background: #FFFFFF !important;
+  color: var(--forest) !important;
+  box-shadow: 0 6px 16px rgba(23, 59, 50, 0.14) !important;
+}
+nav.sidebar-glass .sidebar-toggle,
+.sidebar-glass .sidebar-toggle { color: rgba(23, 59, 50, 0.75) !important; }
+nav.sidebar-glass .sidebar-logout,
+.sidebar-glass .sidebar-logout {
+  color: var(--forest) !important;
+  border-color: rgba(23, 59, 50, 0.25) !important;
+}
+nav.sidebar-glass .sidebar-cta,
+.sidebar-glass .sidebar-cta {
+  background: var(--forest) !important;
+  color: var(--forest-cream) !important;
+}
+.sidebar-glass .liquid-button[data-variant="ghost"] { color: var(--forest) !important; }
