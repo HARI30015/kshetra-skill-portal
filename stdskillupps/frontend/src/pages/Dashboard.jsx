@@ -1208,14 +1208,20 @@ export default function Dashboard() {
               { id: 'student-growth', label: 'Achievements' },
             ]}
           />
-          <a
-            href="#student-profile"
+          <button
+            type="button"
             aria-label="Profile & settings"
             title="Profile & settings"
-            className="shrink-0 rounded-full border border-white/30 bg-white/10 p-1 transition hover:bg-white/20"
+            onClick={() => {
+              // Clicking the profile pic opens the profile settings:
+              // jump to the profile section and open its edit panel.
+              document.getElementById('student-profile')?.scrollIntoView({ behavior: 'smooth' });
+              openEdit('profile');
+            }}
+            className="shrink-0 touch-manipulation rounded-full border border-white/30 bg-white/10 p-1 transition hover:bg-white/20"
           >
             <Avatar name={profile.full_name} email={profile.email} avatarPath={profile.avatar_path} size={38} solid />
-          </a>
+          </button>
         </div>
 
         {/* Home hero: greeting + real-data stats + continue learning + upcoming.
