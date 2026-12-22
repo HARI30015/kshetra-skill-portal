@@ -358,11 +358,11 @@ function EditPanel({ onSubmit, onCancel, saving, children }) {
       className="mt-4 space-y-3 rounded-2xl border border-white/15 bg-white/5 p-4"
     >
       {children}
-      <div className="flex gap-3 pt-1">
-        <TapButton variant="secondary" onClick={onCancel} className="flex-1">
+      <div className="grid grid-cols-2 gap-4 pt-2">
+        <TapButton variant="secondary" onClick={onCancel} className="w-full">
           Cancel
         </TapButton>
-        <TapButton type="submit" loading={saving} className="flex-1">
+        <TapButton type="submit" loading={saving} className="w-full">
           {saving ? 'Saving…' : 'Save'}
         </TapButton>
       </div>
@@ -1313,7 +1313,7 @@ export default function Dashboard() {
           aria-hidden={!profileOpen}
           className={`fixed inset-y-0 right-0 z-50 w-[min(580px,94vw)] overflow-y-auto p-3 transition-transform duration-300 sm:p-4 ${profileOpen ? 'translate-x-0' : 'pointer-events-none translate-x-full'}`}
         >
-          <div className="mb-2 flex items-center justify-between px-1">
+          <div className="sticky top-0 z-10 mb-3 flex items-center justify-between rounded-2xl border border-white/20 bg-[#173B32] px-4 py-3">
             <p className="text-sm font-bold text-white">Profile &amp; settings</p>
             <button
               type="button"
@@ -1371,7 +1371,7 @@ export default function Dashboard() {
                   </div>
                 </div>
 
-                <div className="mt-5 flex flex-wrap gap-4">
+                <div className="mt-5 grid gap-4 sm:grid-cols-3">
                   <TapButton variant="secondary" className="min-w-[170px]" onClick={() => openEdit('profile')}>Edit details</TapButton>
                   <TapButton variant="secondary" className="min-w-[220px]" onClick={startPasswordOtp} loading={passwordBusy}>
                     Change password by email code
