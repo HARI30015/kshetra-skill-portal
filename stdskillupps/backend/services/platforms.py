@@ -156,7 +156,9 @@ def fetch_gfg_stats(username: str) -> dict | None:
     except Exception:
         return None
     solved = None
-    m = re.search(r'"total_problems_solved"\s*:\s*(\d+)', html) or \
+    # GFG embeds profile JSON with escaped quotes
+    # (total_problems_solved\":9) — allow optional backslashes.
+    m = re.search(r'total_problems_solved\\?"\s*:\s*(\d+)', html) or \
         re.search(r'Problems Solved[^0-9]{0,40}(\d+)', html)
     if m:
         solved = int(m.group(1))
