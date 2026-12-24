@@ -211,10 +211,10 @@ def list_profiles(
     for row in resp.data:
         item = profile_out(row)
         st = stats.get(row["id"]) or {}
-        item["leetcode_total_solved"] = st.get("total_solved")
-        item["leetcode_easy"] = st.get("easy_solved")
-        item["leetcode_medium"] = st.get("medium_solved")
-        item["leetcode_hard"] = st.get("hard_solved")
+        item["leetcode_total_solved"] = st.get("leetcode_total_solved")
+        item["leetcode_easy"] = st.get("leetcode_easy")
+        item["leetcode_medium"] = st.get("leetcode_medium")
+        item["leetcode_hard"] = st.get("leetcode_hard")
         item["leetcode_last_synced"] = st.get("last_synced_at") or st.get("updated_at")
         out.append(item)
     return out
