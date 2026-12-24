@@ -200,7 +200,7 @@ def list_profiles(
     _lecturer: dict = Depends(require_lecturer),
     db: Client = Depends(get_supabase),
 ):
-    resp = db.table("profiles").select("*").order("created_at").execute()
+    resp = db.table("profiles").select("*").eq("role", "student").order("created_at").execute()
     return [profile_out(row) for row in resp.data]
 
 
