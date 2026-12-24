@@ -59,7 +59,6 @@ def get_current_user(request: Request):
 def get_current_profile(
     request: Request,
     db: Client = Depends(get_supabase),
-    user=Depends(get_current_user),
 ) -> dict:
     """Validate Authorization: Bearer <supabase_jwt> and return the profile row."""
     auth = request.headers.get("Authorization", "")
@@ -67,6 +66,7 @@ def get_current_profile(
     hit = _profile_cache.get(cache_key)
     if hit and hit[0] > time.time():
         return hit[1]
+    user = get_current_user(request)
     try:
         profile_resp = db.table("profiles").select("*").eq("id", user.id).single().execute()
     except Exception:
