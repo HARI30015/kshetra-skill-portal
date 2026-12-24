@@ -68,8 +68,10 @@ function Modal({ onClose, children, title }) {
 
 export default function LecturerDashboard() {
   // --- Students ---
-  const [students, setStudents] = useState([]);
-  const [studentsLoading, setStudentsLoading] = useState(true);
+  const [students, setStudents] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('lecturer_students_cache') || '[]'); } catch { return []; }
+  });
+  const [studentsLoading, setStudentsLoading] = useState(() => { try { return !localStorage.getItem('lecturer_students_cache'); } catch { return true; } });
   const [studentQuery, setStudentQuery] = useState('');
   const [lecTasks, setLecTasks] = useState([]);
   const [taskForm, setTaskForm] = useState({ title: '', description: '', topic: '', due_date: '', student_id: '' });
@@ -109,7 +111,9 @@ export default function LecturerDashboard() {
     setStudentsLoading(true);
     try {
       const data = await getAllProfiles();
-      setStudents(Array.isArray(data) ? data : data.profiles || []);
+      const rows = Array.isArray(data) ? data : data.profiles || [];
+      setStudents(rows);
+      try { localStorage.setItem('lecturer_students_cache', JSON.stringify(rows)); } catch { /* ignore */ }
     } catch (err) {
       flash(err?.response?.data?.detail || 'Failed to load students.');
     } finally {
