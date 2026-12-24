@@ -117,6 +117,12 @@ export default function LecturerDashboard() {
     }
   }, []);
 
+  useEffect(() => {
+    let alive = true;
+    syncAllStats().then(() => { if (alive) loadStudents(); }).catch(() => {});
+    return () => { alive = false; };
+  }, [loadStudents]);
+
   const handleSyncAll = async () => {
     setSyncingAll(true);
     try {
@@ -353,8 +359,14 @@ export default function LecturerDashboard() {
                         </td>
                         <td className="px-6 py-3.5">
                           <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-zinc-200">
-                            {s.leetcode_total_solved ?? s.total_solved ?? '—'}
+                            {s.leetcode_total_solved ?? s.total_solved ?? '—'} solved
                           </span>
+                          {s.leetcode_total_solved != null && (
+                            <span className="mt-1 block text-xs text-zinc-400">
+                              E {s.leetcode_easy ?? 0} · M {s.leetcode_medium ?? 0} · H {s.leetcode_hard ?? 0}
+                              {s.aim_company ? ` · Aim ${s.aim_company}` : ''}
+                            </span>
+                          )}
                         </td>
                         <td className="px-6 py-3.5">
                           <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${statusColor(s.status)}`}>
