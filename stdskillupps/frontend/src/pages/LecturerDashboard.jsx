@@ -315,77 +315,38 @@ export default function LecturerDashboard() {
           ) : filteredStudents.length === 0 ? (
             <p className="p-6 pt-2 text-sm text-zinc-400">No students found.</p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[980px] text-left text-sm">
-                <thead>
-                  <tr className="border-y border-white/10 text-xs uppercase tracking-wider text-zinc-400">
-                    {['Name', 'Email', 'Year', 'Target field', 'LeetCode', 'LeetCode solved', 'Status', ''].map((h) => (
-                      <th key={h} className="px-6 py-3 font-semibold">{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  <AnimatePresence>
-                    {filteredStudents.map((s, i) => (
-                      <motion.tr
-                        key={s.id}
-                        initial={{ opacity: 0, x: -16 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: Math.min(i * 0.04, 0.6) }}
-                        className="border-b border-white/5 transition-colors hover:bg-white/5"
-                      >
-                        <td className="px-6 py-3.5 font-semibold text-white">
-                          <span className="flex items-center gap-3">
-                            <Avatar name={s.full_name} email={s.email} avatarPath={s.avatar_path} size={34} tone={AVATAR_TONES[i % AVATAR_TONES.length]} />
-                            <span>{s.full_name}</span>
-                          </span>
-                        </td>
-                        <td className="px-6 py-3.5 text-zinc-300">{s.email}</td>
-                        <td className="px-6 py-3.5 text-zinc-300">{s.year_of_study ? `Y${s.year_of_study}` : '—'}</td>
-                        <td className="px-6 py-3.5 text-zinc-300">{s.target_job_field || '—'}</td>
-                        <td className="px-6 py-3.5">
-                          {s.leetcode_username ? (
-                            <a
-                              href={`https://leetcode.com/u/${s.leetcode_username}`}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="font-semibold text-zinc-200 underline decoration-white/40 underline-offset-2 hover:text-zinc-200"
-                            >
-                              @{s.leetcode_username} ↗
-                            </a>
-                          ) : (
-                            <span className="text-zinc-400">—</span>
-                          )}
-                        </td>
-                        <td className="px-6 py-3.5">
-                          <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-zinc-200">
-                            {s.leetcode_total_solved ?? s.total_solved ?? '—'} solved
-                          </span>
-                          {s.leetcode_total_solved != null && (
-                            <span className="mt-1 block text-xs text-zinc-400">
-                              E {s.leetcode_easy ?? 0} · M {s.leetcode_medium ?? 0} · H {s.leetcode_hard ?? 0}
-                              {s.aim_company ? ` · Aim ${s.aim_company}` : ''}
-                            </span>
-                          )}
-                        </td>
-                        <td className="px-6 py-3.5">
-                          <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${statusColor(s.status)}`}>
-                            {s.status || 'active'}
-                          </span>
-                        </td>
-                        <td className="px-6 py-3.5">
-                          <button
-                            onClick={() => openStudentEdit(s)}
-                            className="liquid-button rounded-lg px-3 py-1.5 text-xs font-semibold text-white"
-                          >
-                            Edit
-                          </button>
-                        </td>
-                      </motion.tr>
-                    ))}
-                  </AnimatePresence>
-                </tbody>
-              </table>
+            <div className="grid gap-3 p-4 pt-2 sm:p-6 sm:pt-2">
+              {filteredStudents.map((s, i) => (
+                <div key={s.id} className="rounded-2xl border border-[#102A43]/10 bg-white p-4 shadow-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <Avatar name={s.full_name} email={s.email} avatarPath={s.avatar_path} size={40} tone={AVATAR_TONES[i % AVATAR_TONES.length]} />
+                      <div className="min-w-0">
+                        <p className="truncate font-bold text-[#102A43]">{s.full_name}</p>
+                        <p className="truncate text-xs text-[#486581]">{s.email}</p>
+                      </div>
+                    </div>
+                    <span className="rounded-full bg-[#E1F2FE] px-3 py-1 text-xs font-bold text-[#102A43]">
+                      {s.leetcode_total_solved != null ? `${s.leetcode_total_solved} solved` : 'LeetCode not linked'}
+                    </span>
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold text-[#486581]">
+                    <span className="rounded-full bg-[#F4F9FF] px-2.5 py-1">{s.year_of_study ? `Year ${s.year_of_study}` : 'Year —'}</span>
+                    <span className="rounded-full bg-[#F4F9FF] px-2.5 py-1">{s.target_job_field || 'Field —'}</span>
+                    <span className="rounded-full bg-[#F4F9FF] px-2.5 py-1">Aim {s.aim_company || '—'}</span>
+                    {s.leetcode_total_solved != null && (
+                      <span className="rounded-full bg-[#F4F9FF] px-2.5 py-1">E {s.leetcode_easy ?? 0} · M {s.leetcode_medium ?? 0} · H {s.leetcode_hard ?? 0}</span>
+                    )}
+                    <span className="rounded-full bg-[#E0F7FE] px-2.5 py-1 text-[#102A43]">{s.status || 'active'}</span>
+                  </div>
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                    {s.leetcode_username ? (
+                      <a href={`https://leetcode.com/u/${s.leetcode_username}`} target="_blank" rel="noreferrer" className="text-sm font-semibold text-[#2F80ED] underline underline-offset-2">@{s.leetcode_username} ↗</a>
+                    ) : <span className="text-sm text-[#627D98]">No LeetCode username</span>}
+                    <button type="button" data-no-liquid data-no-glass onClick={() => openStudentEdit(s)} className="rounded-full border border-[#102A43]/20 px-3 py-1 text-xs font-bold text-[#102A43]">Edit</button>
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </GlassCard>
