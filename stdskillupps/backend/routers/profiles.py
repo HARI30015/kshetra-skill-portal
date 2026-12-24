@@ -200,13 +200,21 @@ def list_profiles(
     _lecturer: dict = Depends(require_lecturer),
     db: Client = Depends(get_supabase),
 ):
-    resp = db.table("profiles").select("*").eq("role", "student").order("created_at").execute()
-    stats = {}
-    try:
-        for row in db.table("student_stats").select("*").execute().data or []:
-            stats[row["profile_id"]] = row
-    except Exception:
+    from concurrent.futures import ThreadPoolExecutor
+    cols = "id,full_name,email,role,year,target_field,aim_company,leetcode_username,avatar_path,onboarded,created_at"
+    def _profiles():
+        return db.table("profiles").select(cols).eq("role", "student").order("created_at").execute()
+    def _stats():
+        return db.table("student_stats").select("profile_id,leetcode_total_solved,leetcode_easy,leetcode_medium,leetcode_hard,updated_at").execute()
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        f1, f2 = pool.submit(_profiles), pool.submit(_stats)
+        resp = f1.result()
         stats = {}
+        try:
+            for row in f2.result().data or []:
+                stats[row["profile_id"]] = row
+        except Exception:
+            stats = {}
     out = []
     for row in resp.data:
         item = profile_out(row)

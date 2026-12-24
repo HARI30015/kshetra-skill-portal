@@ -1,11 +1,14 @@
 """Shared dependencies: Supabase clients + auth guards."""
+import hashlib
 import os
+import time
 
 from fastapi import Depends, HTTPException, Request
 from supabase import Client, create_client
 
 _supabase_service: Client | None = None
 _supabase_anon: Client | None = None
+_profile_cache: dict = {}  # token-hash -> (expiry, profile), 60s
 
 
 def get_supabase() -> Client:
@@ -59,6 +62,11 @@ def get_current_profile(
     user=Depends(get_current_user),
 ) -> dict:
     """Validate Authorization: Bearer <supabase_jwt> and return the profile row."""
+    auth = request.headers.get("Authorization", "")
+    cache_key = hashlib.sha256(auth.encode()).hexdigest() if auth else ""
+    hit = _profile_cache.get(cache_key)
+    if hit and hit[0] > time.time():
+        return hit[1]
     try:
         profile_resp = db.table("profiles").select("*").eq("id", user.id).single().execute()
     except Exception:
@@ -68,6 +76,8 @@ def get_current_profile(
     if profile is None:
         # 404 (not 403): the frontend treats this as "new user → create profile".
         raise HTTPException(status_code=404, detail="Profile not found")
+    if cache_key:
+        _profile_cache[cache_key] = (time.time() + 60, profile)
     return profile
 
 
