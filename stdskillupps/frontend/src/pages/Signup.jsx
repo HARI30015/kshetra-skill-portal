@@ -6,7 +6,7 @@ import AnimatedInput from '../components/AnimatedInput';
 import AnimatedButton from '../components/AnimatedButton';
 import { supabase } from '../supabaseClient';
 import { useAuth } from '../context/AuthContext';
-import { updateProfile } from '../api';
+import { claimLecturer, updateProfile } from '../api';
 import CompanyPicker from '../components/CompanyPicker';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -17,6 +17,8 @@ export default function Signup() {
   const { ensureProfile, refreshProfile } = useAuth();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
+  const [accountType, setAccountType] = useState('student');
+  const [teacherCode, setTeacherCode] = useState('');
   const [year, setYear] = useState(null);
   const [aimCompany, setAimCompany] = useState('');
   const [code, setCode] = useState('');
@@ -57,11 +59,15 @@ export default function Signup() {
     event.preventDefault();
     setError('');
     setInfo('');
-    if (!year) {
+    if (accountType === 'teacher' && !teacherCode.trim()) {
+      setError('Enter the teacher code given by the site owner.');
+      return;
+    }
+    if (accountType === 'student' && !year) {
       setError('Please select your year of study.');
       return;
     }
-    if (!aimCompany) {
+    if (accountType === 'student' && !aimCompany) {
       setError('Please pick the placement you want in 4th year.');
       return;
     }
@@ -141,6 +147,11 @@ export default function Signup() {
       throw new Error('The profile could not be saved yet. Please try Create Account again in a moment.');
     }
 
+    if (accountType === 'teacher') {
+      await claimLecturer(teacherCode.trim());
+      await refreshProfile();
+      return;
+    }
     let saved = false;
     for (let attempt = 0; attempt < 5 && !saved; attempt += 1) {
       try {
@@ -185,7 +196,7 @@ export default function Signup() {
       const { error: updateError } = await supabase.auth.updateUser({ password });
       if (updateError) throw updateError;
       await createOnboardedProfile();
-      navigate('/dashboard', { replace: true });
+      navigate(accountType === 'teacher' ? '/lecturer' : '/dashboard', { replace: true });
     } catch (err) {
       setError(err?.response?.data?.detail || err?.message || 'Could not finish account setup. Please try again.');
     } finally {
@@ -221,7 +232,7 @@ export default function Signup() {
   );
 
   const titles = {
-    details: ['Create your student account', 'Pick your 4th-year placement — your plan is built for it.'],
+    details: accountType === 'teacher' ? ['Create your teacher account', 'Enter the teacher code given by the site owner.'] : ['Create your student account', 'Pick your 4th-year placement — your plan is built for it.'],
     code: ['Verify your email', `Enter the 6-digit code sent to ${email.trim()}.`],
     password: ['Set your password', 'This is the password you will use to sign in.'],
   };
@@ -272,6 +283,24 @@ export default function Signup() {
                 required
               />
               <fieldset>
+                <legend className="mb-2 block text-sm font-medium text-zinc-200">I am a</legend>
+                <div className="grid grid-cols-2 gap-2 rounded-2xl border border-white/20 bg-white/[0.06] p-1.5 backdrop-blur-xl">
+                  {[['student', 'Student'], ['teacher', 'Teacher']].map(([value, label]) => (
+                    <button key={value} type="button" aria-pressed={accountType === value}
+                      onClick={() => setAccountType(value)} data-no-liquid
+                      className={`liquid-button selected-pill relative rounded-xl px-2 py-2.5 text-sm font-semibold ${accountType === value ? 'text-slate-950' : 'text-zinc-300'}`}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+              {accountType === 'teacher' && (
+                <AnimatedInput label="Teacher code" name="teacher_code" value={teacherCode}
+                  onChange={(event) => setTeacherCode(event.target.value)}
+                  placeholder="Code given by the site owner" autoComplete="off" required />
+              )}
+              {accountType === 'student' && (<>
+              <fieldset>
                 <legend className="mb-2 block text-sm font-medium text-zinc-200">Year of study</legend>
                 <div className="grid grid-cols-4 gap-2 rounded-2xl border border-white/20 bg-white/[0.06] p-1.5 backdrop-blur-xl">
                   {[1, 2, 3, 4].map((yearOption) => (
@@ -306,6 +335,7 @@ export default function Signup() {
                   <CompanyPicker value={aimCompany} onSelect={setAimCompany} size="sm" />
                 </div>
               </fieldset>
+              </>)}
               {renderError()}
               <AnimatedButton type="submit" loading={loading} className="w-full">
                 {loading ? 'Sending code…' : 'Send verification code'}

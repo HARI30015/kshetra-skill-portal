@@ -1,4 +1,6 @@
 """Profile endpoints."""
+import hmac
+import os
 import re
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -84,6 +86,28 @@ def email_exists(email: str, db: Client = Depends(get_supabase)):
         .execute()
     )
     return {"exists": bool(resp.data)}
+
+
+class LecturerClaim(BaseModel):
+    code: str
+
+
+@router.post("/me/lecturer-claim")
+def lecturer_claim(
+    body: LecturerClaim,
+    profile: dict = Depends(get_current_profile),
+    db: Client = Depends(get_supabase),
+):
+    """Teacher sign-up: only a really correct secret code (set by the
+    owner in the backend env, never in code) turns this account into
+    a lecturer. Wrong/missing code changes nothing."""
+    expected = os.environ.get("LECTURER_SIGNUP_CODE", "")
+    if not expected or not hmac.compare_digest(body.code.strip(), expected):
+        raise HTTPException(status_code=403, detail="Invalid teacher code. Ask the site owner for the correct code.")
+    resp = db.table("profiles").update({"role": "lecturer", "onboarded": True}).eq("id", profile["id"]).execute()
+    if not resp.data:
+        raise HTTPException(status_code=404, detail="Profile not found")
+    return profile_out(resp.data[0])
 
 
 @router.get("/me")
