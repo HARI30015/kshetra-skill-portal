@@ -78,3 +78,8 @@ export const getHealth = () => api.get('/health').then((r) => r.data);
 export const getTodayPlan = () => api.get('/recommendations/me/today').then((r) => r.data);
 export const completeTask = (taskId) =>
   api.post(`/recommendations/me/today/${taskId}/complete`).then((r) => r.data);
+
+export const assignLecturerTask = (payload) => api.post('/lecturer-tasks', payload).then((r) => r.data);
+export const getLecturerTasks = () => api.get('/lecturer-tasks').then((r) => r.data.tasks || []);
+export const completeLecturerTask = (id) => api.post(`/lecturer-tasks/${id}/complete`).then((r) => r.data);
+export const deleteLecturerTask = (id) => api.delete(`/lecturer-tasks/${id}`).then((r) => r.data);

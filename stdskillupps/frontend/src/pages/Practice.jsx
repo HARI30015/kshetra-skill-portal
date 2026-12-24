@@ -3,7 +3,7 @@ import BloomShell from '../components/BloomShell';
 import GlassCard from '../components/GlassCard';
 import { useAuth } from '../context/AuthContext';
 import { readCache, writeCache, DASHBOARD_CACHE_TTL_MS } from '../cache';
-import { getTodayPlan, completeTask } from '../api';
+import { getTodayPlan, completeTask, getLecturerTasks, completeLecturerTask } from '../api';
 
 const errMsg = (e, fallback) => {
   const d = e?.response?.data?.detail;
@@ -47,7 +47,9 @@ const taskLink = (task) => {
 export default function Practice() {
   const { profile } = useAuth();
   const pid = profile?.id;
-  const [view, setView] = useState('daily'); // daily | weekly
+  const [view, setView] = useState('daily');
+  const [lecTasks, setLecTasks] = useState([]);
+  useEffect(() => { getLecturerTasks().then(setLecTasks).catch(() => {}); }, []); // daily | weekly
 
   const [toastMsg, setToastMsg] = useState('');
   const toastTimer = useRef(null);
@@ -202,6 +204,23 @@ export default function Practice() {
         </div>
 
         <div className="min-w-0">
+          {lecTasks.length > 0 && (
+            <GlassCard delay={0.03} className="mb-5">
+              <div className="p-6">
+                <h3 className="bloom-display text-2xl">Tasks from your teacher</h3>
+                <div className="mt-3 space-y-2">
+                  {lecTasks.map((t) => (
+                    <div key={t.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm">
+                      <span>{t.is_completed ? '✅' : '⏳'} <strong>{t.title}</strong>{t.topic ? ` · ${t.topic}` : ''}{t.due_date ? ` · due ${t.due_date}` : ''}{t.description ? <span className="block text-zinc-300">{t.description}</span> : null}</span>
+                      {!t.is_completed && (
+                        <button type="button" data-no-liquid data-no-glass onClick={async () => { await completeLecturerTask(t.id); setLecTasks((rows) => rows.map((r) => (r.id === t.id ? { ...r, is_completed: true } : r))); }} className="rounded-full border border-white/30 px-3 py-1 text-xs font-semibold">Done</button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </GlassCard>
+          )}
           {!todayLoaded && (
             <p className="text-sm text-zinc-300">Loading your problems…</p>
           )}

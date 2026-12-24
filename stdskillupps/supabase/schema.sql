@@ -281,3 +281,14 @@ ALTER TABLE public.login_history ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "login_history_select_own_or_lecturer"
   ON public.login_history FOR SELECT
   USING (user_id = auth.uid() OR public.is_lecturer());
+
+-- Lecturer-assigned tasks (2026-12-24)
+create table if not exists public.lecturer_tasks (
+  id uuid primary key default gen_random_uuid(),
+  lecturer_id uuid references public.profiles(id) on delete set null,
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  title text not null, description text, topic text, due_date date,
+  is_completed boolean not null default false, completed_at timestamptz,
+  created_at timestamptz not null default now()
+);
+alter table public.lecturer_tasks enable row level security;

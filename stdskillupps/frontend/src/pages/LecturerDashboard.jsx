@@ -15,6 +15,9 @@ import {
   updatePlacement,
   deletePlacement,
   syncAllStats,
+  assignLecturerTask,
+  getLecturerTasks,
+  deleteLecturerTask,
 } from '../api';
 
 const EMPTY_PLACEMENT = {
@@ -68,6 +71,21 @@ export default function LecturerDashboard() {
   const [students, setStudents] = useState([]);
   const [studentsLoading, setStudentsLoading] = useState(true);
   const [studentQuery, setStudentQuery] = useState('');
+  const [lecTasks, setLecTasks] = useState([]);
+  const [taskForm, setTaskForm] = useState({ title: '', description: '', topic: '', due_date: '', student_id: '' });
+  const [assigning, setAssigning] = useState(false);
+  const loadLecTasks = useCallback(async () => { try { setLecTasks(await getLecturerTasks()); } catch { /* keep */ } }, []);
+  useEffect(() => { loadLecTasks(); }, [loadLecTasks]);
+  const handleAssignTask = async (e) => {
+    e.preventDefault(); setAssigning(true);
+    try {
+      const r = await assignLecturerTask({ ...taskForm, student_id: taskForm.student_id || null, due_date: taskForm.due_date || null });
+      flash(`Task assigned to ${r.assigned} student(s) ✅`);
+      setTaskForm({ title: '', description: '', topic: '', due_date: '', student_id: '' });
+      loadLecTasks();
+    } catch (err) { flash(err?.response?.data?.detail || 'Could not assign task.'); }
+    finally { setAssigning(false); }
+  };
   const [editStudent, setEditStudent] = useState(null);
   const [syncingAll, setSyncingAll] = useState(false);
   const [studentSaving, setStudentSaving] = useState(false);
@@ -265,6 +283,7 @@ export default function LecturerDashboard() {
           label="Lecturer dashboard sections"
           items={[
             { id: 'lecturer-students', label: 'Students' },
+            { id: 'lecturer-tasks', label: 'Assign tasks' },
             { id: 'lecturer-placements', label: 'Placements' },
           ]}
         />
@@ -360,7 +379,32 @@ export default function LecturerDashboard() {
         </GlassCard>
           </section>
 
-          <section id="lecturer-placements" className="scroll-mt-32">
+          <section id="lecturer-tasks" className="scroll-mt-32 xl:col-span-2">
+        <GlassCard delay={0.15} className="p-6" tone="sage">
+          <h2 className="bloom-display flex items-center gap-2.5 text-2xl"><span className="bloom-icon-chip">T</span><span>Assign a task</span></h2>
+          <form onSubmit={handleAssignTask} className="mt-4 grid gap-3 sm:grid-cols-2">
+            <input required value={taskForm.title} onChange={(e) => setTaskForm({ ...taskForm, title: e.target.value })} placeholder="Task title (e.g. Solve 10 Arrays problems)" className="rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm text-white placeholder-zinc-400 outline-none focus:border-white sm:col-span-2" />
+            <input value={taskForm.topic} onChange={(e) => setTaskForm({ ...taskForm, topic: e.target.value })} placeholder="Topic (optional)" className="rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm text-white placeholder-zinc-400 outline-none focus:border-white" />
+            <input type="date" value={taskForm.due_date} onChange={(e) => setTaskForm({ ...taskForm, due_date: e.target.value })} className="rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm text-white outline-none focus:border-white" />
+            <select value={taskForm.student_id} onChange={(e) => setTaskForm({ ...taskForm, student_id: e.target.value })} className="rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm text-white outline-none focus:border-white sm:col-span-2">
+              <option value="">All students</option>
+              {students.map((st) => <option key={st.id} value={st.id}>{st.full_name} ({st.email})</option>)}
+            </select>
+            <textarea value={taskForm.description} onChange={(e) => setTaskForm({ ...taskForm, description: e.target.value })} placeholder="Instructions (optional)" rows={2} className="rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm text-white placeholder-zinc-400 outline-none focus:border-white sm:col-span-2" />
+            <AnimatedButton type="submit" loading={assigning} className="px-4 py-2.5 text-sm sm:col-span-2">{assigning ? 'Assigning…' : 'Assign task'}</AnimatedButton>
+          </form>
+          <div className="mt-5 space-y-2">
+            <p className="text-sm font-semibold text-zinc-200">Assigned tasks ({lecTasks.length}) · completed {lecTasks.filter((t) => t.is_completed).length}</p>
+            {lecTasks.slice(0, 20).map((t) => (
+              <div key={t.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm">
+                <span className="text-zinc-200">{t.is_completed ? '✅' : '⏳'} {t.title}{t.topic ? ` · ${t.topic}` : ''}{t.due_date ? ` · due ${t.due_date}` : ''} · {(students.find((st) => st.id === t.student_id) || {}).full_name || 'Student'}</span>
+                <button type="button" data-no-liquid onClick={async () => { await deleteLecturerTask(t.id); loadLecTasks(); }} className="text-xs font-semibold text-zinc-300 underline">Delete</button>
+              </div>
+            ))}
+          </div>
+        </GlassCard>
+        </section>
+        <section id="lecturer-placements" className="scroll-mt-32">
         {/* Placements manager */}
         <GlassCard delay={0.15} tone="sage">
           <div className="flex flex-wrap items-center justify-between gap-3">
